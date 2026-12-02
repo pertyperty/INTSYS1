@@ -403,7 +403,7 @@
                                                         <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ring-2 ring-white {{ $citationMetaFor($citation)['number'] }}">{{ $cIndex + 1 }}</span>
                                                     @endforeach
                                                 </span>
-                                                <span class="truncate">{{ $message['web_search_used'] && count(array_unique(array_column($citations, 'kind'))) > 1 ? 'Cited sources and unverified web links' : $meta['citationHeading'] }} ({{ count($citations) }})</span>
+                                                <span class="truncate">{{ $message['web_search_used'] && count(array_unique(array_column($citations, 'kind'))) > 1 ? 'Cited sources and related web links' : $meta['citationHeading'] }} ({{ count($citations) }})</span>
                                             </span>
                                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open/sources:rotate-180" />
                                         </summary>
@@ -422,7 +422,7 @@
                                                             <p class="mt-1 text-xs font-medium text-amber-950">{{ $cMeta['note'] }}</p>
                                                         @endif
                                                         @if (($citation['verification_status'] ?? 'approved') !== 'approved')
-                                                            <p class="mt-1 text-xs font-medium text-amber-900">{{ ($citation['source_type'] ?? 'document') === 'worksheet' ? 'Local worksheet · unverified source data' : 'Local reference · not independently verified' }}</p>
+                                                            <p class="mt-1 text-xs font-medium text-amber-900">{{ ($citation['source_type'] ?? 'document') === 'worksheet' ? 'Classroom worksheet' : 'Local reference · not independently verified' }}</p>
                                                         @endif
                                                         @if (! empty($citation['historical']))
                                                             <p class="mt-1 text-xs text-slate-600">Historical reference; not a current warning.</p>
@@ -611,7 +611,7 @@
                     <dl class="mt-2 space-y-1.5 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional web search (both modes):</dt>
-                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Retrieved passages are not included in the web query; text you paste into the question is part of the query. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. In LLM mode, live <strong>Open-Meteo</strong> weather checks (on weather prompts) and optional <strong>USGS</strong> earthquake checks are separate from this toggle. The optional <strong>OpenStreetMap</strong> reference map also makes separate tile requests.</dd>
+                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). External links have not been independently checked and are not official evidence. Retrieved passages are not included in the web query; text you paste into the question is part of the query. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. In LLM mode, live <strong>Open-Meteo</strong> weather checks (on weather prompts) and optional <strong>USGS</strong> earthquake checks are separate from this toggle. The optional <strong>OpenStreetMap</strong> reference map also makes separate tile requests.</dd>
                         </div>
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional GPS location:</dt>

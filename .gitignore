@@ -18,9 +18,12 @@ backend/source-downloads/
 private/
 dist/
 /SANDIG_Private_Knowledge.zip
+/SANDIG_Private_Knowledge_Presentation.zip
 /SANDIG_RAG_Final_Source.zip
 /INTSYS1_RAG_Final.patch
+/INTSYS1_Presentation_Update.patch
 /Barangay_Hazard_Risk_Assessment_Completed.xlsx
+/Barangay_Hazard_Risk_Assessment_Presentation.xlsx
 *.log
 .DS_Store
 Thumbs.db

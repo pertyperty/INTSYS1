@@ -623,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const summary = document.createElement('summary');
         summary.className = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50';
         const listHeading = citations.some(cite => cite.kind === 'web_search') && citations.some(cite => cite.kind !== 'web_search')
-            ? 'Cited sources and unverified web links' : heading;
+            ? 'Cited sources and related web links' : heading;
         summary.textContent = `${listHeading} (${citations.length})`;
         details.appendChild(summary);
 
@@ -676,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const sourceNotes = [];
             if (cite.verification_status && cite.verification_status !== 'approved') {
                 sourceNotes.push(cite.source_type === 'worksheet'
-                    ? 'Local worksheet · unverified source data'
+                    ? 'Classroom worksheet'
                     : 'Local reference · not independently verified');
             }
             if (cite.historical) sourceNotes.push('Historical reference; not a current warning.');

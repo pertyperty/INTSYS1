@@ -81,9 +81,9 @@ MAPS = {
 }
 
 WORKSHEET_NOTE = (
-    'Provisional, unverified worksheet. Supplied ratings and rough map samples need validation; '
+    'Classroom worksheet. Supplied ratings and rough map samples need validation; '
     'localized exposure or a sample does not rate an entire barangay. '
-    'Needs validation never means safe or Low.'
+    'Not assessed or Needs validation never means safe or Low.'
 )
 
 
@@ -366,8 +366,8 @@ class LocalKnowledgeViews:
                 results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
                 answer = (f'The current worksheet has {len(selected)} of {len(records)} recorded barangays with '
                           f'the single class “{requested.title()}” in {hazard.column}. '
-                          'This is an exact filter of provisional worksheet labels, not a verified citywide safety classification. '
-                          'Mixed class ranges and Needs validation are excluded. Supplied ratings are unverified; '
+                          'This is an exact filter of provisional worksheet labels, not a citywide safety classification. '
+                          'Mixed class ranges, Not assessed and Needs validation are excluded. Supplied ratings need validation; '
                           'map samples and documented exposure describe limited locations or exposure, not every part of a barangay.')
                 if not selected:
                     answer += ' No matching rows were found; this does not establish that no such locations exist.'

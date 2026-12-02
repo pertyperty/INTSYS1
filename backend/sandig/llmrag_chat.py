@@ -352,6 +352,66 @@ def complete_enumeration(text: str, topic: list[str], count: int | None) -> bool
     return False
 
 
+def role_evidence_candidates(question: str, citations: list[dict], candidates: list[dict],
+                             hard_sources: set[str]) -> set[int]:
+    """Prefer documented entity responsibilities over incidental name matches.
+
+    Aliases must be defined beside the queried name in retrieved source text;
+    they never cross source/version boundaries or become generated quote text.
+    Other question forms and role questions without this evidence keep the
+    ordinary ranker, rather than guessing an acronym or a responsibility.
+    """
+    from sandig.local_rag import retrieval_words
+
+    match = re.search(r'\bwhat\s+(?:does|do)\s+(.{1,180}?)\s+do\b', question, re.I)
+    if not match:
+        match = re.search(r'\bwhat\s+(?:is|are)\s+(.{1,180}?)\s+responsible\s+for\b', question, re.I)
+    if not match:
+        return set()
+    entity = retrieval_words(match[1])
+    if not entity or len(entity) > 12:
+        return set()
+
+    def source_key(number: int) -> tuple[str, str | None]:
+        citation = citations[number - 1]
+        return citation.get('source_id') or f'citation-{number}', citation.get('version')
+
+    def contains_entity(words: list[str]) -> bool:
+        return any(words[start:start + len(entity)] == entity
+                   for start in range(len(words) - len(entity) + 1))
+
+    aliases = {}
+    for number, citation in enumerate(citations, 1):
+        key = source_key(number)
+        if hard_sources and key[0] not in hard_sources:
+            continue
+        for source in quotable_source_texts(citation):
+            for definition in re.finditer(r'\(([A-Z][A-Z0-9]{1,11})\)', source):
+                prefix = retrieval_words(source[max(0, definition.start() - 180):definition.start()])
+                if prefix[-len(entity):] == entity:
+                    aliases.setdefault(key, set()).add(definition[1].casefold())
+
+    predicate = re.compile(
+        r'\b(?:responsible\s+for|responsibilit(?:y|ies)\s+(?:(?:also|primarily|mainly)\s+)?'
+        r'(?:includes?|are|is)|serves?\s+as|(?:functions?|roles?)\s+(?:includes?|are|is))\b', re.I,
+    )
+    preferred = set()
+    for candidate in candidates:
+        key = source_key(candidate['citation'])
+        if hard_sources and key[0] not in hard_sources:
+            continue
+        body = quote_body(candidate['text'])
+        for role in predicate.finditer(body):
+            # A name in a previous sentence does not make somebody else's
+            # responsibility an answer about the requested entity.
+            clause = re.split(r'[.!?;]\s+', body[:role.start()])[-1]
+            subject = retrieval_words(clause)[-max(12, len(entity) + 4):]
+            if contains_entity(subject) or set(subject) & aliases.get(key, set()):
+                preferred.add(candidate['id'])
+                break
+    return preferred
+
+
 def rank_quotation_candidates(question: str, citations: list[dict], candidates: list[dict]) -> tuple[list[dict], set[int]]:
     """Rank bounded exact spans by topic, phrasing and answer-bearing structure.
 
@@ -372,6 +432,7 @@ def rank_quotation_candidates(question: str, citations: list[dict], candidates: 
     pairs = set(zip(topic, topic[1:]))
     complete = {candidate['id'] for candidate in candidates
                 if complete_enumeration(candidate['text'], topic, count)}
+    role_evidence = role_evidence_candidates(question, citations, candidates, hard_sources)
     scored = []
     for candidate in candidates:
         words = tokens[candidate['id']]
@@ -390,7 +451,11 @@ def rank_quotation_candidates(question: str, citations: list[dict], candidates: 
         # The source retrieval order breaks otherwise equal scores without
         # allowing an introductory first page to outrank a specific answer.
         scored.append((score, candidate['id'], candidate, bool(set(words) & wanted)))
-    if complete and not facets:
+    if role_evidence:
+        # Keep the original spans/IDs. The model must still select evidence;
+        # a procurement row mentioning the entity is not its documented role.
+        scored = [item for item in scored if item[1] in role_evidence]
+    elif complete and not facets:
         # A simple counted-list question needs the named items, not the
         # introductory paragraphs that happen to announce their count.
         scored = [item for item in scored if item[1] in complete]
