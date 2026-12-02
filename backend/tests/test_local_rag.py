@@ -195,20 +195,28 @@ def test_default_rag_retrieves_vectors_generates_and_cites_real_pdf_page(private
     assert body['source_quotes'][0]['search_text'] in body['source_quotes'][0]['text']
 
 
-def test_web_is_supplementary_and_never_receives_private_passages(private_store):
+@pytest.mark.parametrize('allow_web_search,auto_web_search', [(False, False), (True, False), (False, True)])
+def test_rag_web_toggle_keeps_local_quotes_and_never_sends_private_passages(private_store, allow_web_search, auto_web_search):
     searches = []
     def wiki(request):
         searches.append(request.url.params['srsearch'])
         return httpx.Response(200, json={'query': {'search': [{'title': 'Synthetic reference', 'snippet': 'UNVERIFIED_WEB_SNIPPET'}]}})
-    providers = ExternalInformation(weather_enabled=False, transport=httpx.MockTransport(wiki))
+    providers = ExternalInformation(weather_enabled=False, brave_key='', transport=httpx.MockTransport(wiki))
     question = 'What does the flood plan say?'
     with app_client(private_store, external=providers) as client:
-        result = client.post('/api/v1/chat', headers=AUTH, json={'message': question, 'allow_web_search': True}).json()
-    assert searches == [question]
+        result = client.post('/api/v1/chat', headers=AUTH, json={
+            'message': question, 'answer_mode': 'rag', 'allow_web_search': allow_web_search,
+            'auto_web_search': auto_web_search,
+        }).json()
+    enabled = allow_web_search or auto_web_search
+    assert searches == ([question] if enabled else [])
     assert all('SYNTHETIC_PRIVATE_TOKEN' not in search for search in searches)
-    assert result['web_search_used'] and result['evidence_status'] == 'partially_supported'
-    assert result['citations'][-1]['kind'] == 'web_search'
+    assert result['web_search_used'] is enabled
+    assert result['evidence_status'] == 'partially_supported'
+    assert [cite['kind'] for cite in result['citations']] == (['indexed_document', 'web_search'] if enabled else ['indexed_document'])
+    assert result['source_quotes'] and result['source_quotes'][0]['text'] in SYNTHETIC_TEXT
     sent = next(body for path, body in private_store[1].calls if path == '/api/chat')
+    assert SYNTHETIC_TEXT in json.dumps(sent)
     assert 'UNVERIFIED_WEB_SNIPPET' not in json.dumps(sent)
 
 

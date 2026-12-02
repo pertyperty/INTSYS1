@@ -240,16 +240,53 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     document.querySelectorAll('form[data-confirm]').forEach(bindConfirmForm);
 
+    /* ------------------------------------------------------- Answer mode */
+    const answerModeInputs = [...(chatForm?.querySelectorAll('input[name="answer_mode"]') ?? [])];
+    const activeAnswerMode = document.getElementById('active-answer-mode');
+    const settingsAnswerMode = document.getElementById('settings-answer-mode');
+    const answerModeDescription = document.getElementById('answer-mode-description');
+    const modeIntroduction = document.getElementById('mode-introduction');
+    const selectedAnswerMode = () => {
+        const selected = answerModeInputs.find((input) => input.checked)?.value ?? chatForm?.dataset.answerMode;
+        return selected === 'llm' ? 'llm' : 'rag';
+    };
+    const syncAnswerMode = () => {
+        const mode = selectedAnswerMode();
+        if (chatForm) {
+            chatForm.dataset.answerMode = mode;
+        }
+        if (activeAnswerMode) {
+            activeAnswerMode.textContent = mode === 'llm' ? 'LLM' : 'RAG';
+        }
+        if (settingsAnswerMode) {
+            settingsAnswerMode.value = mode;
+        }
+        if (answerModeDescription) {
+            answerModeDescription.textContent = (mode === 'llm'
+                ? 'LLM: general preparedness assistance from your local model.'
+                : 'RAG: source quotations from your local references, with citations you can check.')
+                + ' Web search is optional in either mode.';
+        }
+        if (modeIntroduction) {
+            modeIntroduction.textContent = 'Ask in English or Filipino. Mention your barangay or a landmark for local context. '
+                + (mode === 'llm'
+                    ? 'LLM offers general preparedness assistance from your local model.'
+                    : 'RAG finds quotations in your local references and shows their source pages.')
+                + ' Ask about preparedness, not a live safety prediction.';
+        }
+        document.querySelectorAll('[data-answer-mode-content]').forEach((element) => {
+            element.hidden = element.dataset.answerModeContent !== mode;
+        });
+    };
+    answerModeInputs.forEach((input) => input.addEventListener('change', syncAnswerMode));
+    syncAnswerMode();
+
     /* --------------------------------------------------------- Web switch */
     const webSwitch = document.getElementById('web-search-switch');
-    const webState = document.getElementById('web-search-state');
     const settingsWebOff = document.getElementById('settings-web-off');
     const syncWebSwitch = () => {
         if (!webSwitch) {
             return;
-        }
-        if (webState) {
-            webState.textContent = webSwitch.checked ? 'On' : 'Off';
         }
         if (settingsWebOff) {
             settingsWebOff.value = webSwitch.checked ? '0' : '1';
@@ -705,9 +742,38 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let isSubmitting = false;
+    const requestControls = [
+        ...answerModeInputs,
+        webSwitch,
+        document.getElementById('chat-send'),
+        ...document.querySelectorAll('#settings-form input:not([type="hidden"]), #settings-form select, #settings-form textarea, #settings-form button'),
+    ].filter(Boolean);
+    const disabledBeforeRequest = new Map();
+    const setRequestControlsDisabled = (disabled) => {
+        requestControls.forEach((control) => {
+            if (disabled) {
+                if (!disabledBeforeRequest.has(control)) {
+                    disabledBeforeRequest.set(control, control.disabled);
+                }
+                control.disabled = true;
+            } else if (disabledBeforeRequest.has(control)) {
+                control.disabled = disabledBeforeRequest.get(control);
+            }
+        });
+        if (!disabled) {
+            disabledBeforeRequest.clear();
+        }
+    };
     if (chatForm && submitStatus) {
         window.addEventListener('pageshow', () => {
-            isSubmitting = false;
+            syncAnswerMode();
+            syncWebSwitch();
+            // A restored page can still have an in-flight request. Keep its
+            // snapshot locked until that request's own finally block runs.
+            if (isSubmitting) {
+                return;
+            }
+            setRequestControlsDisabled(false);
             chatForm.removeAttribute('aria-busy');
             submitStatus.textContent = '';
             submitStatus.hidden = true;
@@ -729,19 +795,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const llmMode = chatForm.dataset.answerMode === 'llm';
+            const answerModeForTurn = selectedAnswerMode();
+            const llmMode = answerModeForTurn === 'llm';
             const webOffForTurn = !webSwitch?.checked;
             const formData = new FormData(chatForm);
             formData.set('message', promptText);
+            formData.set('answer_mode', answerModeForTurn);
             formData.set('web_off', webOffForTurn ? '1' : '0');
             isSubmitting = true;
+            setRequestControlsDisabled(true);
             chatForm.setAttribute('aria-busy', 'true');
             submitStatus.hidden = false;
 
             let locationPayload = null;
             if (llmMode && LOCATION_PROMPT_REGEX.test(promptText)) {
                 submitStatus.textContent = 'Requesting your browser location for this prompt...';
-                locationPayload = await requestBrowserLocationOnce();
+                locationPayload = await requestBrowserLocationOnce().catch(() => null);
             }
 
             submitStatus.textContent = llmMode ? 'Preparing a response with the local model...' : 'Retrieving local document passages and preparing a cited answer...';
@@ -903,6 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 syncComposer();
             } finally {
                 isSubmitting = false;
+                setRequestControlsDisabled(false);
                 chatForm.removeAttribute('aria-busy');
                 submitStatus.textContent = '';
                 submitStatus.hidden = true;

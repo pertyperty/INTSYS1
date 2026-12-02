@@ -3,6 +3,7 @@
 use App\Services\ConversationStore;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
 function chatReply(array $overrides = []): array
 {
@@ -102,21 +103,43 @@ function lastChatPayload(): array
     return $recorded->last()[0]->data();
 }
 
+function assertComposerChoices(TestResponse $response, string $mode, bool $webOff): void
+{
+    $document = new DOMDocument;
+    $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $form = '//form[@id="chat-form"]';
+
+    expect($xpath->query($form.'//input[@name="answer_mode"]'))->toHaveCount(2);
+    foreach (['rag', 'llm'] as $value) {
+        $radio = $xpath->query($form.'//input[@type="radio" and @name="answer_mode" and @value="'.$value.'"]')->item(0);
+        expect($radio)->toBeInstanceOf(DOMElement::class);
+        expect($radio->hasAttribute('checked'))->toBe($mode === $value);
+        expect(trim($radio->parentNode->textContent))->toBe(strtoupper($value));
+    }
+
+    $webSwitch = $xpath->query($form.'//input[@type="checkbox" and @name="web_off" and @value="0" and @role="switch"]')->item(0);
+    expect($webSwitch)->toBeInstanceOf(DOMElement::class);
+    expect($webSwitch->hasAttribute('checked'))->toBe(! $webOff);
+    expect($webSwitch->parentNode->textContent)->toContain('Web search');
+    expect($xpath->query($form.'//input[@type="hidden" and @name="web_off" and @value="1"]'))->toHaveCount(1);
+}
+
 beforeEach(function () {
     config(['services.sandig.token' => 'server-test-token']);
     Http::preventStrayRequests();
     $this->chatInput = ['message' => 'How do I prepare?'];
 });
 
-test('document RAG is the default while Local AI and web search remain independent choices', function () {
+test('document RAG is the default while LLM and web search remain independent choices', function () {
     fakeChat();
 
-    $this->get('/')->assertOk()
+    $response = $this->get('/')->assertOk()
         ->assertSee('data-answer-mode="rag"', false)
         ->assertSee('Document RAG')
         ->assertSee('Local knowledge ready')
-        ->assertSee('3 / 3 documents indexed')
-        ->assertSee('id="web-search-state" class="font-semibold">Off', false);
+        ->assertSee('3 / 3 documents indexed');
+    assertComposerChoices($response, 'rag', true);
 
     $this->post('/chat', $this->chatInput + ['latitude' => 16.4, 'longitude' => 120.6])->assertStatus(303);
     expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => false, 'auto_web_search' => false])
@@ -137,11 +160,134 @@ test('document RAG is the default while Local AI and web search remain independe
     expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => false]);
 });
 
+test('composer mode and web choices apply immediately and persist on reload', function (bool $streaming, string $mode, bool $webOff) {
+    $this->withSession(['sandig.settings' => ['answer_mode' => $mode === 'rag' ? 'llm' : 'rag', 'web_off' => ! $webOff]]);
+    fakeChat([], ['127.0.0.1:8001/api/v1/chat/stream' => Http::response(richEvidenceStream(chatReply()))]);
+    $conversationId = '11111111-1111-4111-8111-111111111111';
+    (new ConversationStore(session()->driver()))->recordExchange(
+        $conversationId,
+        'First question?',
+        chatReply(['answer' => 'First answer.']),
+    );
+    $endpoint = $streaming ? '/chat/stream' : '/chat';
+
+    $response = $this->post($endpoint, [
+        'message' => 'Follow-up question?',
+        'conversation_id' => $conversationId,
+        'answer_mode' => $mode,
+        'web_off' => $webOff ? '1' : '0',
+        'latitude' => 16.4023,
+        'longitude' => 120.596,
+        'accuracy' => 15,
+    ]);
+
+    if ($streaming) {
+        $response->assertOk();
+        expect($response->streamedContent())->toContain('"type":"done"')->not->toContain('"type":"error"');
+    } else {
+        $response->assertStatus(303)->assertRedirect(route('chat.show', ['conversation' => $conversationId]));
+    }
+    $response->assertSessionHas('sandig.settings.answer_mode', $mode)
+        ->assertSessionHas('sandig.settings.web_off', $webOff);
+    $requests = Http::recorded(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:8001/api/v1'.$endpoint);
+    expect($requests)->toHaveCount(1);
+    $payload = $requests->first()[0]->data();
+    expect($payload)->toMatchArray([
+        'answer_mode' => $mode,
+        'allow_web_search' => ! $webOff,
+        'auto_web_search' => ! $webOff,
+    ]);
+    if ($mode === 'llm') {
+        expect($payload['history'])->toBe([
+            ['role' => 'user', 'content' => 'First question?'],
+            ['role' => 'assistant', 'content' => 'First answer.'],
+        ]);
+        expect($payload['location'])->toBe(['latitude' => 16.4023, 'longitude' => 120.596, 'accuracy' => 15.0]);
+    } else {
+        expect($payload)->not->toHaveKeys(['history', 'location']);
+    }
+
+    $reloaded = $this->get(route('chat.show', ['conversation' => $conversationId]))->assertOk()
+        ->assertSee('Follow-up question?')
+        ->assertSee('General preparedness guidance.')
+        ->assertSee('data-answer-mode="'.$mode.'"', false)
+        ->assertViewHas('settings', fn (array $settings): bool => $settings['answer_mode'] === $mode && $settings['web_off'] === $webOff);
+    assertComposerChoices($reloaded, $mode, $webOff);
+})->with(['normal form' => false, 'stream' => true])->with([
+    'RAG with web off' => ['rag', true],
+    'RAG with web on' => ['rag', false],
+    'LLM with web off' => ['llm', true],
+    'LLM with web on' => ['llm', false],
+]);
+
+test('changing composer mode without a web field preserves the chosen web state', function (bool $streaming, bool $webOff) {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'rag', 'web_off' => $webOff]]);
+    fakeChat([], ['127.0.0.1:8001/api/v1/chat/stream' => Http::response(richEvidenceStream(chatReply()))]);
+    $endpoint = $streaming ? '/chat/stream' : '/chat';
+
+    $response = $this->post($endpoint, ['message' => 'How do I prepare?', 'answer_mode' => 'llm']);
+
+    if ($streaming) {
+        $response->assertOk();
+        expect($response->streamedContent())->toContain('"type":"done"');
+    } else {
+        $response->assertStatus(303);
+    }
+    $response->assertSessionHas('sandig.settings.answer_mode', 'llm')
+        ->assertSessionHas('sandig.settings.web_off', $webOff);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:8001/api/v1'.$endpoint
+        && $request['answer_mode'] === 'llm'
+        && $request['allow_web_search'] === ! $webOff
+        && $request['auto_web_search'] === ! $webOff);
+})->with(['normal form' => false, 'stream' => true])->with(['web off' => true, 'web on' => false]);
+
+test('invalid composer modes return 422 without changing preferences or sending a chat request', function (bool $streaming, mixed $mode) {
+    $settings = ['answer_mode' => 'rag', 'web_off' => true, 'detail' => 'brief'];
+    $this->withSession(['sandig.settings' => $settings]);
+    fakeChat();
+
+    $response = $this->post($streaming ? '/chat/stream' : '/chat', [
+        'message' => 'How do I prepare?',
+        'answer_mode' => $mode,
+        'web_off' => '0',
+        'response_detail' => 'detailed',
+    ]);
+
+    $response->assertUnprocessable()->assertSessionHas('sandig.settings', $settings);
+    if ($streaming) {
+        $response->assertJsonPath('detail', 'Choose RAG or LLM, then try again.');
+    } else {
+        $response->assertSee('Choose RAG or LLM, then try again.');
+    }
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/api/v1/chat'));
+    expect(session('sandig.conversations', []))->toBe([]);
+})->with(['normal form' => false, 'stream' => true])->with([
+    'unknown mode' => ['retrieval'],
+    'empty mode' => [''],
+    'array mode' => [['llm']],
+]);
+
+test('invalid questions do not save otherwise valid composer choices', function (bool $streaming) {
+    $settings = ['answer_mode' => 'rag', 'web_off' => true, 'detail' => 'brief'];
+    $this->withSession(['sandig.settings' => $settings]);
+    fakeChat();
+
+    $response = $this->post($streaming ? '/chat/stream' : '/chat', [
+        'message' => '',
+        'answer_mode' => 'llm',
+        'web_off' => '0',
+        'response_detail' => 'detailed',
+    ]);
+
+    $response->assertUnprocessable()->assertSessionHas('sandig.settings', $settings);
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/api/v1/chat'));
+})->with(['normal form' => false, 'stream' => true]);
+
 test('chat shell renders model settings, streaming form and web search off by default', function () {
     $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     Http::fake(['127.0.0.1:8001/api/v1/models' => Http::response(modelsReply())]);
 
-    $this->get('/')
+    $response = $this->get('/')
         ->assertOk()
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertSee('name="_token"', false)
@@ -150,7 +296,6 @@ test('chat shell renders model settings, streaming form and web search off by de
         ->assertSee('New chat')
         ->assertSee('Recent chats')
         ->assertSee('id="web-search-switch"', false)
-        ->assertSee('id="web-search-state" class="font-semibold">Off', false)
         ->assertDontSee('Send with web search (this request only)')
         ->assertSee('id="privacy-disclosure"', false)
         ->assertSee('Privacy &amp; external services', false)
@@ -178,6 +323,7 @@ test('chat shell renders model settings, streaming form and web search off by de
         ->assertDontSee('name="language"', false)
         ->assertDontSee('16.4023')
         ->assertDontSee('server-test-token');
+    assertComposerChoices($response, 'llm', true);
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:8001/api/v1/models'
         && $request->hasHeader('Authorization', 'Bearer server-test-token'));
@@ -284,9 +430,8 @@ test('web search switch off disables web search and is remembered until turned b
     $this->post('/chat', $this->chatInput + ['web_off' => '1'])->assertStatus(303);
     expect(lastChatPayload())->toMatchArray(['allow_web_search' => false, 'auto_web_search' => false]);
 
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('id="web-search-state" class="font-semibold">Off', false);
+    $response = $this->get('/')->assertOk();
+    assertComposerChoices($response, 'llm', true);
     expect(session('sandig.settings')['web_off'])->toBeTrue();
 
     $this->post('/chat', $this->chatInput)->assertStatus(303);
@@ -295,6 +440,7 @@ test('web search switch off disables web search and is remembered until turned b
     $this->post('/chat', $this->chatInput + ['web_off' => '0'])->assertStatus(303);
     expect(lastChatPayload())->toMatchArray(['allow_web_search' => true, 'auto_web_search' => true]);
     expect(session('sandig.settings')['web_off'])->toBeFalse();
+    assertComposerChoices($this->get('/')->assertOk(), 'llm', false);
 });
 
 test('streaming endpoint proxies NDJSON tokens, emits conversation metadata, and persists the reply', function () {

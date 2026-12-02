@@ -13,15 +13,15 @@
     $llmMode = $settings['answer_mode'] === 'llm';
 
     $starterPrompts = [
-        ['prompt' => 'What should I do during an earthquake?', 'label' => 'Earthquake safety', 'description' => 'Drop, cover, and hold on', 'icon' => 'activity', 'tone' => 'teal'],
-        ['prompt' => 'How should I prepare for a landslide?', 'label' => 'Landslide prep', 'description' => 'Warning signs and evacuation planning', 'icon' => 'mountain', 'tone' => 'teal'],
-        ['prompt' => 'How do I prepare my household for a typhoon?', 'label' => 'Typhoon readiness', 'description' => 'Before heavy rain and strong winds', 'icon' => 'cloud-rain', 'tone' => 'teal'],
-        ['prompt' => 'What should I pack in a go-bag?', 'label' => 'Emergency go-bag', 'description' => 'Essentials for your household kit', 'icon' => 'backpack', 'tone' => 'teal'],
-        ['prompt' => 'Ano ang laman ng go-bag?', 'label' => 'Ano ang laman ng go-bag?', 'description' => 'Ask in Filipino or English; replies follow your language', 'icon' => 'languages', 'tone' => 'teal'],
-        ['prompt' => 'Recent USGS earthquake reports', 'label' => 'USGS reports (supplementary)', 'description' => 'Optional non-Philippine feed; confirm with PHIVOLCS', 'icon' => 'radio', 'tone' => 'sky', 'title' => 'Fills an optional supplementary USGS earthquake query without sending; not an official Philippine agency feed.'],
-    ];
-    if (! $llmMode) {
-        $starterPrompts = [
+        'llm' => [
+            ['prompt' => 'What should I do during an earthquake?', 'label' => 'Earthquake safety', 'description' => 'Drop, cover, and hold on', 'icon' => 'activity', 'tone' => 'teal'],
+            ['prompt' => 'How should I prepare for a landslide?', 'label' => 'Landslide prep', 'description' => 'Warning signs and evacuation planning', 'icon' => 'mountain', 'tone' => 'teal'],
+            ['prompt' => 'How do I prepare my household for a typhoon?', 'label' => 'Typhoon readiness', 'description' => 'Before heavy rain and strong winds', 'icon' => 'cloud-rain', 'tone' => 'teal'],
+            ['prompt' => 'What should I pack in a go-bag?', 'label' => 'Emergency go-bag', 'description' => 'Essentials for your household kit', 'icon' => 'backpack', 'tone' => 'teal'],
+            ['prompt' => 'Ano ang laman ng go-bag?', 'label' => 'Ano ang laman ng go-bag?', 'description' => 'Ask in Filipino or English; replies follow your language', 'icon' => 'languages', 'tone' => 'teal'],
+            ['prompt' => 'Recent USGS earthquake reports', 'label' => 'USGS reports (supplementary)', 'description' => 'Optional non-Philippine feed; confirm with PHIVOLCS', 'icon' => 'radio', 'tone' => 'sky', 'title' => 'Fills an optional supplementary USGS earthquake query without sending; not an official Philippine agency feed.'],
+        ],
+        'rag' => [
             ['prompt' => 'What are the four thematic areas of the Baguio disaster risk reduction and management plan?', 'label' => 'Disaster plan priorities', 'description' => 'Four thematic areas in the LDRRM plan', 'icon' => 'book', 'tone' => 'teal'],
             ['prompt' => 'What is the purpose of Baguio\'s earthquake contingency plan?', 'label' => 'Earthquake plan', 'description' => 'Purpose and response planning', 'icon' => 'activity', 'tone' => 'teal'],
             ['prompt' => 'Which cluster manages evacuation camps in Baguio\'s hydrometeorological contingency plan?', 'label' => 'Evacuation camp roles', 'description' => 'Find the responsible response cluster', 'icon' => 'shield', 'tone' => 'teal'],
@@ -29,8 +29,8 @@
             ['prompt' => 'What does "Needs validation" mean in the barangay worksheet?', 'label' => 'Understand worksheet labels', 'description' => 'What Needs validation means', 'icon' => 'help-circle', 'tone' => 'teal'],
             ['prompt' => 'Show the landslide reference map.', 'label' => 'View a reference map', 'description' => 'Open and enlarge the supplied landslide map', 'icon' => 'map', 'tone' => 'teal'],
             ['prompt' => 'Which barangays have Low landslide hazard in the worksheet?', 'label' => 'Filter worksheet entries', 'description' => 'Low landslide entries with their qualifications', 'icon' => 'book', 'tone' => 'teal'],
-        ];
-    }
+        ],
+    ];
 
     $statusMetaFor = fn (string $status): array => match ($status) {
         'emergency' => ['heading' => 'Emergency', 'summary' => 'Contact emergency services now. SANDIG cannot dispatch responders.', 'icon' => 'alert-triangle', 'wrap' => 'border-2 border-red-600 bg-red-50 ring-4 ring-red-600/10', 'band' => 'bg-red-600 text-white', 'iconClass' => 'text-white', 'summaryClass' => 'text-red-50', 'metaClass' => 'text-red-100', 'isEmergency' => true, 'citationHeading' => 'References'],
@@ -138,15 +138,7 @@
                         @csrf
                         <input type="hidden" id="settings-return-to" name="return_to" value="{{ $conversation['id'] ?? '' }}">
                         <input type="hidden" id="settings-web-off" name="web_off" value="{{ $webOff ? '1' : '0' }}">
-
-                        <div>
-                            <label for="setting-answer-mode" class="block font-semibold text-slate-800">Answer mode</label>
-                            <select id="setting-answer-mode" name="answer_mode" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900">
-                                <option value="rag" @selected(! $llmMode)>Document RAG (default)</option>
-                                <option value="llm" @selected($llmMode)>Local AI — general assistance</option>
-                            </select>
-                            <p class="mt-1 text-[11px] text-slate-600">Document RAG retrieves passages from your local documents and asks the local model to answer with citations. Local AI is optional general assistance. Web search is a separate switch.</p>
-                        </div>
+                        <input type="hidden" id="settings-answer-mode" name="answer_mode" value="{{ $settings['answer_mode'] }}">
 
                         <div>
                             <label for="setting-model" class="block font-semibold text-slate-800">Local model (both modes)</label>
@@ -220,7 +212,7 @@
                     <div>
                         <p class="flex items-center gap-1.5 font-semibold text-slate-800"><x-icon name="lock" class="h-3.5 w-3.5" /> Memory &amp; privacy</p>
                         <p class="mt-1 leading-relaxed">
-                            Chats stay in your server-side browser session (up to {{ $limits['conversations'] }} chats and {{ $limits['messages'] }} messages each; conversations expire after {{ $limits['hours'] }}h without activity). Only Local AI forwards up to 16 prior turns to the local model; Document RAG uses the current question and its retrieved passages. Web search is off by default in both modes; turning it on is optional (sending up to 200 characters of eligible questions to Brave Search if configured, or Wikipedia otherwise; toggle it in the composer). Optional browser GPS is permission-gated; if shared on a weather prompt, rounded coordinates (~2 decimal places) are sent to Open-Meteo for that single request and are excluded from structured chat storage. Text you type or the model repeats can still be retained.
+                            Chats stay in your server-side browser session (up to {{ $limits['conversations'] }} chats and {{ $limits['messages'] }} messages each; conversations expire after {{ $limits['hours'] }}h without activity). Only LLM mode forwards up to 16 prior turns to the local model; RAG uses the current question and its retrieved passages. Web search is off by default in both modes; turning it on is optional (sending up to 200 characters of eligible questions to Brave Search if configured, or Wikipedia otherwise; toggle it in the composer). Optional browser GPS is permission-gated; if shared on a weather prompt, rounded coordinates (~2 decimal places) are sent to Open-Meteo for that single request and are excluded from structured chat storage. Text you type or the model repeats can still be retained.
                         </p>
                     </div>
 
@@ -256,7 +248,7 @@
                 {{ $conversation['title'] ?? 'New chat' }}
             </h1>
             <span class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 md:inline-flex" title="Active answer mode">
-                {{ $llmMode ? 'Local AI' : 'Document RAG' }} · {{ $activeModel }}
+                <span id="active-answer-mode">{{ $llmMode ? 'LLM' : 'RAG' }}</span> · {{ $activeModel }}
             </span>
             <a href="{{ route('chat.index') }}" class="btn btn-secondary hidden h-9 sm:inline-flex lg:hidden">
                 <x-icon name="plus" class="h-4 w-4" /> New chat
@@ -270,7 +262,7 @@
         <main id="thread" tabindex="-1" class="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain focus:outline-none">
             <div id="thread-messages" class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:py-8">
                 @if (! $llmMode && isset($knowledgeStatus))
-                    <section id="knowledge-status" aria-labelledby="knowledge-status-heading" data-ready="{{ $knowledgeStatus['ready'] ? 'true' : 'false' }}" class="rounded-xl border px-4 py-3 {{ $knowledgeStatus['ready'] ? 'border-teal-200 bg-teal-50/60' : 'border-amber-200 bg-amber-50/70' }}">
+                    <section id="knowledge-status" aria-labelledby="knowledge-status-heading" data-answer-mode-content="rag" data-ready="{{ $knowledgeStatus['ready'] ? 'true' : 'false' }}" class="rounded-xl border px-4 py-3 {{ $knowledgeStatus['ready'] ? 'border-teal-200 bg-teal-50/60' : 'border-amber-200 bg-amber-50/70' }}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 id="knowledge-status-heading" class="text-sm font-semibold text-slate-900">{{ $knowledgeStatus['ready'] ? 'Local knowledge ready' : 'Document RAG needs attention' }}</h2>
                             <a href="{{ route('sources.index') }}" class="text-xs font-semibold text-teal-800 underline underline-offset-2">View knowledge sources</a>
@@ -301,27 +293,29 @@
                             Baguio City &middot; Earthquake, landslide &amp; typhoon readiness
                         </p>
                         <h2 id="hero-heading" class="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">Prepare before disaster strikes.</h2>
-                        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                            Ask in English or Filipino. Mention your barangay or a landmark for local context. Document RAG uses your indexed references and shows the source page beside its answer. Ask about preparedness, not a live safety prediction.
+                        <p id="mode-introduction" class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                            Ask in English or Filipino. Mention your barangay or a landmark for local context. {{ $llmMode ? 'LLM offers general preparedness assistance from your local model.' : 'RAG finds quotations in your local references and shows their source pages.' }} Ask about preparedness, not a live safety prediction.
                         </p>
                     </section>
 
                     <section aria-label="Example preparedness questions">
                         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Try asking</h2>
-                        <div class="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                            @foreach ($starterPrompts as $starter)
-                                <button type="button" data-starter-prompt="{{ $starter['prompt'] }}" @isset($starter['title']) title="{{ $starter['title'] }}" @endisset
-                                    class="flex items-start gap-3 rounded-xl border bg-white p-3.5 text-left shadow-2xs transition hover:-translate-y-px hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 motion-reduce:transform-none {{ $starter['tone'] === 'sky' ? 'border-sky-200 hover:border-sky-400' : 'border-slate-200 hover:border-teal-600' }}">
-                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $starter['tone'] === 'sky' ? 'bg-sky-50 text-sky-800' : 'bg-teal-50 text-teal-800' }}">
-                                        <x-icon :name="$starter['icon']" class="h-4 w-4" />
-                                    </span>
-                                    <span class="min-w-0">
-                                        <span class="block text-sm font-semibold text-slate-900">{{ $starter['label'] }}</span>
-                                        <span class="mt-0.5 block text-xs leading-snug text-slate-500">{{ $starter['description'] }}</span>
-                                    </span>
-                                </button>
-                            @endforeach
-                        </div>
+                        @foreach ($starterPrompts as $mode => $prompts)
+                            <div data-answer-mode-content="{{ $mode }}" @if ($settings['answer_mode'] !== $mode) hidden @endif class="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                                @foreach ($prompts as $starter)
+                                    <button type="button" data-starter-prompt="{{ $starter['prompt'] }}" @isset($starter['title']) title="{{ $starter['title'] }}" @endisset
+                                        class="flex items-start gap-3 rounded-xl border bg-white p-3.5 text-left shadow-2xs transition hover:-translate-y-px hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 motion-reduce:transform-none {{ $starter['tone'] === 'sky' ? 'border-sky-200 hover:border-sky-400' : 'border-slate-200 hover:border-teal-600' }}">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $starter['tone'] === 'sky' ? 'bg-sky-50 text-sky-800' : 'bg-teal-50 text-teal-800' }}">
+                                            <x-icon :name="$starter['icon']" class="h-4 w-4" />
+                                        </span>
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-semibold text-slate-900">{{ $starter['label'] }}</span>
+                                            <span class="mt-0.5 block text-xs leading-snug text-slate-500">{{ $starter['description'] }}</span>
+                                        </span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endforeach
                     </section>
 
                     <section aria-labelledby="portals-heading" class="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
@@ -523,7 +517,7 @@
                         <button type="button" data-close-location class="btn btn-secondary h-8 w-8 p-0" aria-label="Close location tools"><x-icon name="x" class="h-4 w-4" /></button>
                     </div>
                     <p class="mt-2 text-xs leading-relaxed text-slate-700">
-                        Checking your device position here stays only in this browser. In Local AI mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local AI prompt for that turn only. GPS fields are excluded from web search and chat storage; coordinates typed in a question or repeated in an answer can still be retained as text. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
+                        Checking your device position here stays only in this browser. In LLM mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local model's prompt for that turn only. GPS fields are excluded from web search and chat storage; coordinates typed in a question or repeated in an answer can still be retained as text. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" id="locate-device-btn" class="btn border border-teal-700 bg-white py-1.5 text-teal-800 hover:bg-teal-50">
@@ -552,6 +546,31 @@
                 </section>
 
                 <div class="rounded-2xl border border-slate-300 bg-white shadow-sm transition focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-600/10">
+                    <div class="border-b border-slate-200 px-3 py-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <fieldset aria-describedby="answer-mode-description" class="min-w-0">
+                                <legend class="sr-only">Answer mode</legend>
+                                <div class="flex gap-1 rounded-xl bg-slate-100 p-1">
+                                    @foreach (['rag' => 'RAG', 'llm' => 'LLM'] as $mode => $label)
+                                        <label class="cursor-pointer">
+                                            <input type="radio" id="answer-mode-{{ $mode }}" name="answer_mode" value="{{ $mode }}" class="peer sr-only" @checked($settings['answer_mode'] === $mode)>
+                                            <span class="flex min-h-11 min-w-18 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white peer-checked:bg-teal-700 peer-checked:text-white peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60">{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+
+                            <input type="hidden" name="web_off" value="1">
+                            <label class="inline-flex min-h-11 cursor-pointer select-none items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-slate-700 hover:bg-slate-50" title="Off by default in both modes. Turn on to send eligible question text to an external search provider.">
+                                <input type="checkbox" id="web-search-switch" name="web_off" value="0" role="switch" class="peer sr-only" @checked(! $webOff)>
+                                <span aria-hidden="true" class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-teal-600 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 after:absolute after:left-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-3"></span>
+                                <span class="peer-disabled:opacity-50">Web search</span>
+                                <span id="web-search-state" aria-hidden="true" class="font-semibold peer-disabled:opacity-50 peer-checked:[&_.web-off]:hidden peer-checked:[&_.web-on]:inline"><span class="web-off">Off</span><span class="web-on hidden">On</span></span>
+                            </label>
+                        </div>
+                        <p id="answer-mode-description" aria-live="polite" class="mt-1.5 text-xs leading-relaxed text-slate-600">{{ $llmMode ? 'LLM: general preparedness assistance from your local model.' : 'RAG: source quotations from your local references, with citations you can check.' }} Web search is optional in either mode.</p>
+                    </div>
+
                     <label for="message" class="sr-only">{{ $messages === [] ? 'Ask a preparedness question' : 'Ask a follow-up preparedness question' }}</label>
                     <textarea
                         id="message"
@@ -559,7 +578,7 @@
                         required
                         maxlength="4000"
                         rows="1"
-                        aria-describedby="composer-hint"
+                        aria-describedby="answer-mode-description composer-hint"
                         class="block max-h-[min(15rem,30dvh)] min-h-[3rem] w-full resize-none border-0 bg-transparent px-4 pb-1 pt-3 text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:text-base"
                         placeholder="{{ $messages === [] ? 'Ask about earthquake, landslide, or typhoon preparedness...' : 'Ask a follow-up question...' }}"
                     >{{ $retryMessage ?? '' }}</textarea>
@@ -568,14 +587,6 @@
                         <button type="button" id="location-toggle" aria-controls="location-panel" aria-expanded="false" class="tool-btn">
                             <x-icon name="map-pin" class="h-3.5 w-3.5" /> <span>Location</span>
                         </button>
-
-                            <input type="hidden" name="web_off" value="1">
-                            <label class="tool-btn cursor-pointer select-none" title="Off by default. Turn on to send eligible question text to an external search provider.">
-                                <input type="checkbox" id="web-search-switch" name="web_off" value="0" role="switch" class="peer sr-only" @checked(! $webOff)>
-                                <span aria-hidden="true" class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-teal-600 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-1 after:absolute after:left-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-3"></span>
-                                <span>Web search</span>
-                                <span id="web-search-state" class="font-semibold">{{ $webOff ? 'Off' : 'On' }}</span>
-                            </label>
 
                         <div class="ml-auto flex items-center gap-2">
                             <span id="char-count" class="hidden text-[11px] tabular-nums text-slate-600 sm:inline">0 / 4,000</span>
@@ -600,11 +611,11 @@
                     <dl class="mt-2 space-y-1.5 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional web search (both modes):</dt>
-                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Retrieved passages are not included in the web query; text you paste into the question is part of the query. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. In Local AI mode, live <strong>Open-Meteo</strong> weather checks (on weather prompts) and optional <strong>USGS</strong> earthquake checks are separate from this toggle. The optional <strong>OpenStreetMap</strong> reference map also makes separate tile requests.</dd>
+                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Retrieved passages are not included in the web query; text you paste into the question is part of the query. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. In LLM mode, live <strong>Open-Meteo</strong> weather checks (on weather prompts) and optional <strong>USGS</strong> earthquake checks are separate from this toggle. The optional <strong>OpenStreetMap</strong> reference map also makes separate tile requests.</dd>
                         </div>
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional GPS location:</dt>
-                            <dd class="inline">Never read automatically on page load. Requested only on location-dependent prompts in Local AI mode or in Location tools, and always permission-gated. If granted on a weather prompt, coordinates rounded to 2 decimal places (~1.1 km) are sent to <strong>Open-Meteo</strong> for that single estimate, and rounded coordinates are passed to your local Ollama model for that single turn. GPS fields are not sent to Brave/Wikipedia or stored in chat history. Coordinates typed in a question or repeated in an answer are still part of that text. Denying permission never blocks chat.</dd>
+                            <dd class="inline">Never read automatically on page load. Requested only on location-dependent prompts in LLM mode or in Location tools, and always permission-gated. If granted on a weather prompt, coordinates rounded to 2 decimal places (~1.1 km) are sent to <strong>Open-Meteo</strong> for that single estimate, and rounded coordinates are passed to your local Ollama model for that single turn. GPS fields are not sent to Brave/Wikipedia or stored in chat history. Coordinates typed in a question or repeated in an answer are still part of that text. Denying permission never blocks chat.</dd>
                         </div>
                         <div>
                             <dt class="inline font-semibold text-slate-900">Chat history &amp; retention:</dt>

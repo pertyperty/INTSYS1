@@ -387,11 +387,12 @@ class ChatController extends Controller
     private function validateAndBuildUpstreamPayload(Request $request, ConversationStore $store): array
     {
         $validator = Validator::make($request->only(
-            'message', 'language', 'response_detail', 'conversation_id', 'latitude', 'longitude', 'accuracy',
+            'message', 'language', 'response_detail', 'answer_mode', 'conversation_id', 'latitude', 'longitude', 'accuracy',
         ), [
             'message' => ['required', 'string', 'max:4000'],
             'language' => ['nullable', 'in:auto,en,fil'],
             'response_detail' => ['nullable', 'in:brief,standard,detailed'],
+            'answer_mode' => ['sometimes', 'required', 'string', 'in:rag,llm'],
             'conversation_id' => ['nullable', 'uuid'],
             'latitude' => ['nullable', 'numeric', 'min:-90', 'max:90'],
             'longitude' => ['nullable', 'numeric', 'min:-180', 'max:180'],
@@ -399,6 +400,10 @@ class ChatController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($validator->errors()->has('answer_mode')) {
+                return ['error' => 'Choose RAG or LLM, then try again.'];
+            }
+
             return ['error' => 'Enter a question of up to 4,000 characters, then try again.'];
         }
 
@@ -409,14 +414,18 @@ class ChatController extends Controller
             abort_if($existing === null, 404);
         }
 
-        $llm = $store->settings()['answer_mode'] === 'llm';
         $webPreference = match ($request->input('web_off')) {
             '1' => true,
             '0' => false,
             default => null,
         };
-        $store->saveSettings($input['response_detail'] ?? null, $webPreference);
+        $store->saveSettings(
+            $input['response_detail'] ?? null,
+            $webPreference,
+            isset($input['answer_mode']) ? ['answer_mode' => $input['answer_mode']] : [],
+        );
         $settings = $store->settings();
+        $llm = $settings['answer_mode'] === 'llm';
         $webOff = $settings['web_off'];
         $allowWebSearch = ! $webOff;
         $conversationId = $existing['id'] ?? (string) Str::uuid();

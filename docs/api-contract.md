@@ -40,6 +40,8 @@ Readiness returns `status`, `ready`, `message`, `document_count`, `indexed_docum
 
 Document RAG ignores history and location as evidence. Explicit dictionary mode ignores generation parameters. The schema forbids unknown fields.
 
+The browser composer submits an optional `answer_mode` (`rag` or `llm`) with both normal form and streaming requests. The Laravel gateway validates it before saving preferences, uses the selected mode for that same request, and includes history/location only when that mode is `llm`. Omitting the field preserves the saved mode for older clients. The independent `web_off` preference sets both upstream search booleans together, so switching modes cannot leave a second search flag enabled accidentally.
+
 ## Responses and evidence status
 
 Every completed answer includes `answer`, `language`, `response_type`, `evidence_status`, `citations`, `web_search_used`, `checked_at` and nullable `model`. Rich evidence arrays default to empty: `source_quotes`, `maps`, and `worksheet_results`.
