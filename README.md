@@ -1,6 +1,6 @@
 # SANDIG
 
-A local, document-grounded disaster preparedness assistant for Baguio City. This revision makes **Document RAG** the default and keeps **Local AI** and optional web search available.
+A local, document-grounded disaster preparedness assistant for Baguio City. **RAG** is the default answer mode. The message composer also exposes **LLM** mode and an independent **Web search** switch for either mode.
 
 ## What the default mode does
 
@@ -77,9 +77,20 @@ For an app-only installation, `scripts/setup.py --skip-models` skips model downl
 
 ## Modes and web search
 
-- **Document RAG (default):** returns verified exact quotations from the local documents and workbook. It refuses when no valid quotation can be selected. It does not use GPS or previous conversation turns as evidence.
-- **Local AI:** optional conversational generation with the existing supplementary-provider features. It is not the mode to use when demonstrating source-only RAG.
-- **Web search:** independently Off by default. If enabled in Document RAG, external links are supplementary; the answer remains grounded in the local references. Private retrieved passages are never sent to the search provider.
+Choose **RAG** or **LLM** beside the message box, then set **Web search** independently. New sessions start with RAG selected and web search Off. The submitted choices are saved for subsequent questions and reloads; switching the answer mode does not change the web setting.
+
+| Answer mode | Web search | Behavior for eligible preparedness questions |
+| --- | --- | --- |
+| **RAG** (default) | **Off** (default) | Retrieves local document/workbook evidence and returns validated exact quotations with citations. |
+| **RAG** | **On** | Keeps the same local quotation answer and adds separate related web links when search results are available. |
+| **LLM** | **Off** | Uses the local chat model for general conversational assistance, without a Brave/Wikipedia search. |
+| **LLM** | **On** | Lets the local chat model use supplementary search snippets when available and displays the related links. |
+
+RAG refuses when no valid quotation can be selected and does not treat GPS or earlier conversation turns as document evidence. LLM is the mode previously labeled Local AI; its generated wording is not guaranteed to be findable in a source document. It retains the existing optional supplementary feeds and legacy approved-source configuration. Emergency, local-hazard, and structured-reference routes keep their existing safeguards; selecting Web On does not force a search for every question.
+
+An LLM answer without approved supporting sources retains the `Insufficient evidence` label even when generation succeeds. That label describes the available evidence, not a failed mode switch; it does not rate every claim in the generated answer.
+
+The web switch controls Brave/Wikipedia lookups. Weather and optional USGS feeds in LLM mode remain separate. Private retrieved passages are never sent to the search provider.
 
 The old JSON dictionary remains available through explicit API `answer_mode: retrieval` for compatibility and emergency/preparedness fallback support. It is not presented as the default RAG pipeline.
 

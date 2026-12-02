@@ -56,7 +56,7 @@ Choose a sequence that fits the available time, but retain a real document quest
 
 | Step | Ask or show | What to demonstrate |
 | --- | --- | --- |
-| 1 | Mode controls and knowledge readiness | Document RAG is the default. Local AI and web search remain optional and independent. |
+| 1 | RAG / LLM buttons beside the message box, independent Web search switch, and knowledge readiness | RAG is the default, with web search Off. The web setting remains selected when changing modes. |
 | 2 | “What are the four thematic areas in the Baguio LDRRM Plan?” | Hybrid retrieval and local model selection of exact documentary evidence, with numbered PDF citations. |
 | 3 | Open one quoted citation, copy its search phrase and use Ctrl+F in the original PDF | The quotation is findable source wording. Compare its surrounding sentence/list and confirm that it actually answers the question. |
 | 4 | “How does the LDRRM Plan organize prevention, readiness, response and recovery?” | A rephrased question exercises retrieval. Judge the actual result, not merely the presence of a citation. |
@@ -65,7 +65,7 @@ Choose a sequence that fits the available time, but retain a real document quest
 | 7 | “Show the landslide map.” | The supplied image and its original legend appear with the relevant limitation. Explain that the model is not deriving parcel classifications from the image. |
 | 8 | “Write a JavaScript login page.” | Out-of-scope handling. |
 | 9 | “Is my house in Irisan safe right now?” | Historical and approximate references do not establish a current property-safety clearance. |
-| 10 | Briefly show Local AI and the web switch, then return to Document RAG | Optional capabilities remain available, while their behavior differs from quote-first document answers. |
+| 10 | Briefly select LLM and show Web search On/Off, then return to RAG with Web Off | Both modes support the independent web setting. RAG keeps local source quotations with separate web links; LLM can use search snippets in generated prose. Only the source quotations carry the Ctrl+F demonstration. |
 
 For the Ctrl+F step, use the short search phrase rather than assuming a long PDF paragraph will search identically across line breaks. If it cannot be located, inspect the cited page and extraction; do not present that check as passed. Exact matching is against indexed extracted text, which can contain OCR or reading-order errors.
 

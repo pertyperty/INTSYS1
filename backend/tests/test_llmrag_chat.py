@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+import json
 
 import httpx
 import pytest
@@ -253,38 +254,63 @@ def test_unverified_local_and_official_warning_injects_safety_limitation_and_nev
     assert 'SAFETY LIMITATION (UNVERIFIED LOCAL OR CURRENT CONDITION)' in captured[0]
 
 
-def test_web_search_links_never_upgrade_evidence_status_with_absent_corpus():
+@pytest.mark.parametrize('allow_web_search,auto_web_search', [(False, False), (True, False), (False, True)])
+def test_llm_web_toggle_controls_prompt_context_without_private_document_rag(monkeypatch, allow_web_search, auto_web_search):
+    from sandig.local_rag import LocalRagStore
+
+    captured = []
+    searches = []
+
+    def must_not_lookup_private_documents(*_args, **_kwargs):
+        pytest.fail('LLM mode must not retrieve from the private local document store')
+
+    monkeypatch.setattr(LocalRagStore, 'search', must_not_lookup_private_documents)
+
     def fake_ollama(request: httpx.Request):
         if request.url.path == '/api/show':
             return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [{'name': 'llama3.1:8b', 'size': 4920753328}]})
         if request.url.path == '/api/chat':
+            captured.append(json.loads(request.content))
             return httpx.Response(200, json={
                 'done': True, 'done_reason': 'stop',
                 'message': {'content': 'Prepare water, food, flashlight, and first aid.'},
             })
         return httpx.Response(404)
 
-    def fake_wiki(_request):
+    def fake_wiki(request):
+        searches.append(request.url.params['srsearch'])
         return httpx.Response(200, json={'query': {'search': [
             {'title': 'Emergency kit', 'snippet': 'Basic preparedness kit items.'},
         ]}})
 
     engine = RagChatEngine(chat_model='llama3.1:8b', transport=httpx.MockTransport(fake_ollama))
     ext = ExternalInformation(weather_enabled=False, brave_key='', transport=httpx.MockTransport(fake_wiki))
+    question = 'What should I pack in a go-bag?'
 
     with TestClient(create_app(TOKEN, '', ext, rag_chat=engine)) as client:
         res = client.post('/api/v1/chat', headers=AUTH, json={'answer_mode': 'llm',
-            'message': 'What should I pack in a go-bag?',
-            'allow_web_search': True,
+            'message': question,
+            'allow_web_search': allow_web_search,
+            'auto_web_search': auto_web_search,
         })
 
     assert res.status_code == 200
     body = res.json()
-    assert body['web_search_used'] is True
+    enabled = allow_web_search or auto_web_search
+    assert body['web_search_used'] is enabled
+    assert searches == ([question] if enabled else [])
     assert body['evidence_status'] == 'insufficient_evidence'
-    assert body['citations'][0]['kind'] == 'web_search'
+    assert [cite['kind'] for cite in body['citations']] == (['web_search'] if enabled else [])
+    assert body['source_quotes'] == []
+    assert body['model'] == 'llama3.1:8b'
+    assert body['answer'] == 'Prepare water, food, flashlight, and first aid.'
+    prompt = json.dumps(captured[0]['messages'])
+    assert ('SUPPLEMENTARY WEB SEARCH RESULTS' in prompt) is enabled
+    assert ('Basic preparedness kit items.' in prompt) is enabled
+    assert ('External web search is OFF' in prompt) is not enabled
+    assert 'PRIMARY APPROVED REFERENCE DOCUMENTS' not in prompt
 
 
 def test_provider_and_model_outage_falls_back_safely_on_stream_and_sync():

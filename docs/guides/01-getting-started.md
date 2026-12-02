@@ -48,9 +48,9 @@ py -3.12 scripts/sandig.py start
 
 The launcher checks its fixed ports, starts FastAPI on `127.0.0.1:8001` and Laravel on `127.0.0.1:8000`, and waits for their health responses. Open **http://127.0.0.1:8000**. Keep the terminal and Ollama open. Ctrl+C stops the application servers; it does not close the independently running Ollama app.
 
-Check that **Document RAG** is selected and **Web search** is Off. The knowledge panel should report a usable local index. Open **Knowledge sources**, then ask a question you have verified on a source page or worksheet row. Compare the answer, numbered citation, locator, and excerpt with the original. Reload the chat to verify that the completed result remains visible.
+Check that **RAG** is selected beside the message box and **Web search** is Off. The knowledge panel should report a usable local index. Open **Knowledge sources**, then ask a question you have verified on a source page or worksheet row. Compare the answer, numbered citation, locator, and excerpt with the original. Reload the chat to verify that the completed result remains visible.
 
-Use the [final presentation guide](../final-presentation.md) for the live sequence. Local AI and the web switch remain available, but keep the document-grounded path explicit when explaining RAG.
+Use the [final presentation guide](../final-presentation.md) for the live sequence. Switch to **LLM** for general conversational assistance. Web search is available in both modes and keeps its current setting when you switch modes. Each submitted message saves both choices for the next question and reload. Keep the document-grounded path explicit when explaining RAG; generated LLM wording does not have the same Ctrl+F guarantee as a source quotation.
 
 ## Common problems
 
