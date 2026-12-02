@@ -1193,19 +1193,21 @@ test('source quotes maps and worksheet rows survive normal and streaming submiss
     foreach (['source_quotes', 'maps', 'worksheet_results'] as $field) {
         expect($saved['messages'][1][$field])->toBe($reply[$field]);
     }
+    expect($saved['messages'][1]['citations'][1]['verification_status'])->toBe('unverified');
     $this->get(route('chat.show', ['conversation' => $saved['id']]))->assertOk()
         ->assertSee('Exact source quotes')->assertSee('Copy quote')->assertSee('Copy search phrase')->assertSee('Ctrl+F or Cmd+F')
         ->assertSee('href="/knowledge/documents/sample-plan#page=12"', false)
         ->assertSee('href="/knowledge/documents/sample-workbook"', false)->assertSee('Download XLSX')
         ->assertSee('src="/knowledge/maps/landslide"', false)->assertSee('Enlarge map')
         ->assertSee('Worksheet results (1)')->assertSee('Low (provisional)')->assertSee('Needs validation. Exact qualifier retained.')
+        ->assertSee('Classroom worksheet')->assertDontSee('Local worksheet · unverified source data')
         ->assertSee('href="#answer-1-citation-2"', false)->assertSee('id="answer-1-citation-2"', false)
         ->assertDontSee('server-test-token');
 })->with(['normal form' => false, 'stream' => true]);
 
 test('rich evidence is escaped and local file links cannot use an upstream URL', function () {
     $reply = richEvidenceReply();
-    $reply['source_quotes'][0]['text'] = 'Exact <script>alert(1)</script> phrase.';
+    $reply['source_quotes'][0]['text'] = 'Exact <script>alert(1)</script> unverified phrase.';
     $reply['source_quotes'][0]['search_text'] = '<script>alert(1)</script>';
     $reply['maps'][0]['title'] = '<img src=x onerror=alert(1)>';
     $reply['maps'][0]['alt'] = '" onerror="alert(1)';
@@ -1214,7 +1216,7 @@ test('rich evidence is escaped and local file links cannot use an upstream URL',
     fakeChat($reply);
 
     $this->followingRedirects()->post('/chat', ['message' => 'Show supplied evidence.'])->assertOk()
-        ->assertSee('Exact &lt;script&gt;alert(1)&lt;/script&gt; phrase.', false)
+        ->assertSee('Exact &lt;script&gt;alert(1)&lt;/script&gt; unverified phrase.', false)
         ->assertSee('&lt;svg onload=alert(1)&gt; Low (provisional)', false)
         ->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('<img src=x onerror=', false)
         ->assertDontSee('https://example.invalid/private-map', false);

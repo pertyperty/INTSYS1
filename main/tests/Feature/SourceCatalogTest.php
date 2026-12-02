@@ -274,7 +274,7 @@ test('sources catalog shares the unified chat sidebar shell and displays session
         ->assertDontSee('server-test-token');
 });
 
-test('local documents and unverified worksheets retain their qualifications in the catalog', function () {
+test('classroom worksheet labels retain source qualifications and internal provenance in the catalog', function () {
     Http::fake(['127.0.0.1:8001/api/v1/sources*' => Http::response([
         'items' => [[
             'source_id' => 'local-worksheet', 'title' => 'Local worksheet', 'publisher' => 'Project team',
@@ -291,8 +291,10 @@ test('local documents and unverified worksheets retain their qualifications in t
         ]], 'next_cursor' => null,
     ])]);
 
-    $this->get('/sources')->assertOk()->assertSee('Local worksheet')->assertSee('unverified')
-        ->assertSee('Worksheet data is not verified official hazard or barangay evidence.')
+    $this->get('/sources')->assertOk()->assertSee('Local worksheet')->assertSee('Classroom worksheet')
+        ->assertDontSee('unverified')
+        ->assertViewHas('sources', fn (array $sources): bool => $sources[0]['verification_status'] === 'unverified')
+        ->assertSee('Classroom worksheet estimates need validation and are not an official hazard assessment.')
         ->assertSee('Private local document.')->assertSee('Historical planning reference; not a current advisory.')
         ->assertSee('Pages')->assertSee('42')->assertDontSee('View source document')
         ->assertSee('href="/knowledge/documents/local-worksheet"', false)->assertSee('Download XLSX')

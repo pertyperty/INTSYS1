@@ -78,6 +78,8 @@ def test_profile_preserves_real_row_qualifiers_unknowns_and_one_shared_citation(
     landslide = next(item for item in result['worksheet_results'] if item['hazard'] == 'Landslide Hazard')
     assert landslide['value'] == 'Very High susceptibility exposure (localized; documented)'
     assert 'no whole-barangay rating' in landslide['note']
+    assert landslide['note'].startswith('Classroom worksheet.')
+    assert 'Supplied ratings and rough map samples need validation' in landslide['note']
     assert 'p22' in landslide['note'] and 'p24' in landslide['note']
     assert any(item['value'] == 'Needs validation' for item in result['worksheet_results'])
     citation = result['citations'][0]
@@ -98,6 +100,8 @@ def test_low_class_filter_excludes_ranges_confidence_and_unknown_cells(views):
     ]
     assert '2 of 8' in result['answer']
     assert 'provisional' in result['answer'] and 'Mixed class ranges' in result['answer']
+    assert 'unverified' not in result['answer']
+    assert result['worksheet_results'][0]['value'] == 'Low Risk (supplied; unverified)'
 
 
 def test_high_and_very_high_are_distinct_classes(views):

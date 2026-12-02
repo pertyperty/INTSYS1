@@ -322,3 +322,92 @@ def test_source_preface_does_not_turn_a_single_fact_into_four_quotes():
     assert engine.grounded_quotes('According to the practice guide, how many rehearsals are scheduled?', CITATIONS)
     sent = json.loads(next(request.content for request in requests if request.url.path == '/api/chat'))
     assert sent['format']['properties']['quote_ids']['maxItems'] == 1
+
+
+def role_fixture():
+    metadata = {**CITATIONS[0], 'source_id': 'synthetic-relay-plan', 'title': 'Relay Practice Plan'}
+    passages = ['The Incident Coordination Desk (ICD) operates from the training hall throughout each practice session.']
+    passages += [f'Procurement item {number}: Incident Coordination Desk practice equipment includes '
+                 'a training radio, display cabinet, terminal and storage drawers.' for number in range(1, 9)]
+    passages += [
+        'ICD is responsible for routing practice messages between the volunteer teams.',
+        'The ICD responsibilities include keeping the synthetic exercise register up to date.',
+    ]
+    return [{**metadata, 'page': number, 'passage': passage} for number, passage in enumerate(passages, 1)]
+
+
+@pytest.mark.parametrize('question', [
+    'According to the Relay Practice Plan, what does the Incident Coordination Desk do during a practice?',
+    'According to the Relay Practice Plan, what is ICD responsible for?',
+])
+def test_long_form_and_documented_acronym_role_questions_offer_responsibilities_not_procurement(question):
+    citations = role_fixture()
+    candidates = quotation_candidates(citations, question)
+    ranked, _ = rank_quotation_candidates(question, citations, candidates)
+    expected = {citation['passage'] for citation in citations[-2:]}
+    assert {item['text'] for item in ranked} == expected
+    assert all(item['citation'] in {10, 11} for item in ranked)
+    engine, requests = engine_for(json.dumps({'quote_ids': [ranked[0]['id']]}))
+    result = engine.grounded_quotes(question, citations)
+    assert result and result[0]['text'] in expected
+    assert result[0]['text'] == citations[result[0]['citation'] - 1]['passage']
+    assert result[0]['search_text'] in result[0]['text']
+    sent = json.loads(next(request.content for request in requests if request.url.path == '/api/chat'))
+    assert set(sent['format']['properties']['quote_ids']['items']['enum']) == {item['id'] for item in ranked}
+
+
+@pytest.mark.parametrize('definition_source,definition_version', [
+    ('other-plan', 'v1'), ('relay-plan', 'v2'),
+])
+def test_role_alias_definitions_do_not_cross_source_or_version_boundaries(definition_source, definition_version):
+    metadata = {**CITATIONS[0], 'source_id': 'relay-plan'}
+    own_role = 'The Incident Coordination Desk is responsible for recording the practice attendance register.'
+    citations = [
+        {**metadata, 'source_id': definition_source, 'version': definition_version,
+         'passage': 'The Incident Coordination Desk (ICD) opens in the synthetic training hall.'},
+        {**metadata, 'page': 8, 'passage': 'ICD is responsible for a different task in this separate record.'},
+        {**metadata, 'page': 9, 'passage': own_role},
+    ]
+    question = 'What does the Incident Coordination Desk do?'
+    ranked, _ = rank_quotation_candidates(question, citations, quotation_candidates(citations, question))
+    assert [item['text'] for item in ranked] == [own_role]
+
+
+def test_role_ranker_does_not_invent_an_undefined_acronym_or_use_a_metadata_definition():
+    own_role = 'The Incident Coordination Desk is responsible for recording the practice attendance register.'
+    metadata = {**CITATIONS[0], 'source_id': 'relay-plan',
+                'source_note': 'The Incident Coordination Desk (ICD) is an editorial label.'}
+    citations = [
+        {**metadata, 'passage': 'ICD is responsible for another synthetic task that has no defined alias.'},
+        {**metadata, 'page': 8, 'passage': own_role},
+    ]
+    question = 'What does the Incident Coordination Desk do?'
+    ranked, _ = rank_quotation_candidates(question, citations, quotation_candidates(citations, question))
+    assert [item['text'] for item in ranked] == [own_role]
+
+
+def test_role_name_in_previous_sentence_does_not_authorize_a_different_entitys_responsibility():
+    citations = role_fixture()
+    unrelated = ('The Incident Coordination Desk opens for the practice session. '
+                 'The Equipment Office is responsible for storing the exercise radios.')
+    citations.insert(1, {**citations[0], 'page': 12, 'passage': unrelated})
+    question = 'What does the Incident Coordination Desk do?'
+    ranked, _ = rank_quotation_candidates(question, citations, quotation_candidates(citations, question))
+    assert ranked and all('Equipment Office' not in item['text'] for item in ranked)
+    assert {item['text'] for item in ranked} == {citation['passage'] for citation in citations[-2:]}
+
+
+def test_procurement_questions_keep_procurement_evidence_and_pruned_role_ids_cannot_be_selected():
+    citations = role_fixture()
+    question = 'What procurement equipment is listed for the Incident Coordination Desk?'
+    candidates = quotation_candidates(citations, question)
+    ranked, _ = rank_quotation_candidates(question, citations, candidates)
+    procurement = next(item for item in ranked if 'Procurement item' in item['text'])
+    engine, _ = engine_for(json.dumps({'quote_ids': [procurement['id']]}))
+    assert engine.grounded_quotes(question, citations)[0]['text'] == procurement['text']
+
+    role_question = 'What does the Incident Coordination Desk do?'
+    engine, requests = engine_for(json.dumps({'quote_ids': [procurement['id']]}))
+    assert engine.grounded_quotes(role_question, citations) is None
+    sent = json.loads(next(request.content for request in requests if request.url.path == '/api/chat'))
+    assert procurement['id'] not in sent['format']['properties']['quote_ids']['items']['enum']

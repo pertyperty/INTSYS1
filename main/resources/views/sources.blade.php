@@ -94,7 +94,7 @@
                                 <h3 class="text-base font-semibold leading-snug text-slate-950">{{ $source['title'] }}</h3>
                                 <span class="chip uppercase tracking-wide ring-1 ring-inset {{ $source['verification_status'] === 'approved' ? 'bg-teal-50 text-teal-900 ring-teal-200' : 'bg-amber-50 text-amber-900 ring-amber-200' }}">
                                     <x-icon :name="$source['verification_status'] === 'approved' ? 'check' : 'info'" class="h-3 w-3" />
-                                    {{ $source['verification_status'] === 'approved' ? 'approved' : ($source['verification_status'] === 'local' ? 'local reference' : 'unverified') }}
+                                    {{ $source['verification_status'] === 'approved' ? 'approved' : ($source['verification_status'] === 'local' ? 'local reference' : ($source['source_type'] === 'worksheet' ? 'Classroom worksheet' : 'Source details')) }}
                                 </span>
                             </div>
                             <p class="mt-0.5 text-sm font-medium text-slate-600">{{ $source['publisher'] }}</p>
@@ -105,7 +105,7 @@
                         <div class="mt-3 space-y-1 text-xs text-slate-600">
                             @if ($source['historical'])<p>Historical planning reference; not a current advisory.</p>@endif
                             @if ($source['confidential'])<p>Private local document. Open the original on this computer only; share only with permission.</p>@endif
-                            @if ($source['source_type'] === 'worksheet')<p>Worksheet data is not verified official hazard or barangay evidence.</p>@endif
+                            @if ($source['source_type'] === 'worksheet')<p>Classroom worksheet estimates need validation and are not an official hazard assessment. The original worksheet retains confidence notes and missing information.</p>@endif
                         </div>
                     @endif
                     @if ($source['hazards'] !== [])
