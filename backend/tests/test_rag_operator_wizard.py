@@ -18,6 +18,32 @@ def test_slugify_and_secret_masking():
     assert mask_secret('secret-api-key-1234') == 'se***34 (set)'
 
 
+def test_add_wizard_previews_chunk_objects_after_staging(monkeypatch):
+    from types import SimpleNamespace
+    from sandig import rag_operator_wizard as wizard
+    from sandig.rag_index import Chunk
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def execute(self, *_args):
+            pass
+
+    monkeypatch.setattr(wizard, 'prompt_manifest', lambda **_kwargs: (
+        Path('synthetic.md'), SimpleNamespace(source_id='synthetic', version='v1'), 'a' * 64,
+        [Chunk('Practice section', 'Synthetic preview passage.')],
+    ))
+    monkeypatch.setattr(wizard, 'connect', lambda _dsn: Connection())
+    monkeypatch.setattr(wizard, 'stage', lambda *_args: None)
+    output = []
+    assert wizard.run_add_wizard('unused', input_fn=lambda _prompt: 'n', output_fn=output.append) == 0
+    assert any('[Practice section] Synthetic preview passage.' in line for line in output)
+
+
 def test_settings_helper_toggles_and_preserves_comments(tmp_path: Path):
     env_file = tmp_path / '.env'
     example_file = tmp_path / '.env.example'

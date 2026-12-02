@@ -20,6 +20,8 @@ def offline_engine():
 
 def mock_ai_engine(reply_text='AI answer', *, capture: list | None = None):
     def handler(request: httpx.Request):
+        if request.url.path == '/api/show':
+            return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [
                 {'name': 'llama3.1:8b', 'size': 4920753328},

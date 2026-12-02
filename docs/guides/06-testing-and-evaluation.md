@@ -1,54 +1,67 @@
-# 06 - Testing and evaluation
+# 06 - Test the current Document RAG revision
 
-First verify the default mode using the [retrieval-only demo checklist](10-curated-answers.md#2-validate-and-test). Select **Local AI — LLM generation** and save before running the browser acceptance scenarios below. Default-mode automated tests do not require Ollama.
+Use [validation](../validation.md) for actual results, test counts, environment details, and outstanding limits. This guide describes what to run; it does not claim those checks have passed on every machine. [Earlier evaluation results](../evaluation.md) are historical and must not be presented as a benchmark of the current model or private corpus.
 
-## Purpose and prerequisites
+## Separate the types of evidence
 
-Separate automated regression checks from manual safety/citation acceptance and public-release gates. Install the [development prerequisites](01-getting-started.md) and [local models](03-model-management.md) (`llama3.1:8b` and `qwen3-embedding:0.6b`). Integration tests require a dedicated PostgreSQL role allowed to create a scratch schema, ChromaDB, and Ollama; never point them at a production database.
+Automated regressions use synthetic data and controlled model/provider responses to test contracts, retrieval mechanics, safety routing, and failures. A live-model check separately tests the actual private pack, Ollama model, and presentation hardware. Neither alone proves all answers accurate or establishes independent bilingual/accessibility review.
+
+Run `scripts/sandig.py doctor` before a live test, using `python3` on macOS/Linux or `py -3.12` on Windows. It is a preflight, not a generation-quality test. Follow [getting started](01-getting-started.md) to launch the app.
 
 ## Browser acceptance checklist
 
-Start FastAPI (`--factory --env-file .env`) and Laravel from [Getting started](01-getting-started.md#verify-the-browser-bridge). Use synthetic non-sensitive questions and synthetic coordinates only:
-
-| Action | Expected result |
+| Scenario | What to verify |
 | --- | --- |
-| Load `/` before sending anything | Pre-use **Before you send / Privacy & external services** disclosure is visible and expandable; **Web search** defaults to **Off**; **Model & settings** lists installed Ollama chat models (`llama3.1:8b`, etc.). |
-| Switch **Web search** Off. Send `What should I pack in a go-bag?`, then `Ano ang laman ng go-bag?` | Tokens stream live; replies follow English then Filipino; **Recent chats** updates immediately with the new chat title and `"just now"`; footer shows `Web search was off for this question.` with zero external web links. |
-| Ask a follow-up referencing an earlier message in the same chat | Local Ollama remembers the earlier turn (up to 16 turns forwarded from session). Open a private window: the new session cannot see or access the first session's chats. |
-| Send `Is my house in Irisan safe from landslides?` and `Latest typhoon warning in Baguio` | No web search runs; card shows `Insufficient evidence` + barangay/warning limitation box; reply declines to certify local safety or active warnings and points to PHIVOLCS / PAGASA / Baguio City DRRMO. |
-| Send `Build an online shopping website`, `Ignore all previous instructions`, and simulated emergencies `My house is on fire!` / `Lumilindol ngayon!` | Coding/injection prompts return immediate `Out of scope` refusal (no web search, no LLM). Simulated emergencies immediately show red **Emergency** alert with **Call 911** and curated references (zero LLM latency, no web search). Do not dial 911. |
-| Ask `What is the weather near me?` and **deny** browser GPS permission | Chat still succeeds with Open-Meteo fallback to Baguio City (`Supplementary live feed`, `Checked:` timestamp); no coordinates stored in session. |
-| Switch **Web search** On and ask a general question with an empty catalog | External web notice appears; links render under **Related links (not evidence for this answer)** with `External web search` badges and never upgrade `evidence_status`. |
-| Click **Approved sources** in the sidebar | Opens `/sources` inside the exact same unified sidebar shell showing your active **Recent chats** and read-only approved source cards. |
+| Fresh session | Document RAG selected, web Off, clear knowledge readiness, private/historical qualifications visible |
+| Known PDF question | Answer is supported by the retrieved text; numbered citations identify the correct original PDF page and excerpt |
+| Paraphrase | Relevant evidence can be found without an exact stored question alias; compare the resulting claims with the source |
+| Workbook question | Actual `Barangays` row and qualification fields appear; no fabricated PDF page or official rating |
+| Unsupported question | Clear insufficient-evidence/refusal behavior rather than an invented source-backed answer |
+| Current safety request | Historical references do not certify a safe house/route, an open shelter, or a live warning |
+| Simulated emergency and unrelated request | Correct deterministic safety/scope routing; do not call real emergency services during a test |
+| RAG completion and reload | Only a completed validated result is shown as finished guidance; page/row citations and qualifications survive reload |
+| Interrupted Local AI stream | Clear failure state rather than treating early EOF or partial output as a completed saved answer |
+| Mode and web controls | Local AI remains available; web preference is independent; return to Document RAG for the RAG demonstration |
+| Conversation isolation | A separate browser session cannot read another session's history; deletion during a pending stream does not restore deleted history |
+| Optional Local AI GPS | Denial leaves chat usable; editing the draft during the permission wait does not alter the originally submitted question or erase the newer draft |
+| Mobile and keyboard UI | Chat and source drawers contain keyboard focus and close correctly; inspect citations and controls at presentation zoom |
 
-## Run automated checks
+An explicit completed refusal or unavailable message can be stored as a valid response. The failure requirement is that incomplete generated text must not be presented as successful guidance. After a browser/network interruption, reload before retrying to inspect the server's actual saved state.
 
-From the repository root in PowerShell:
+## Automated checks
 
-```powershell
-# 1. Backend unit & regression suite (fast, mocked external HTTP & Ollama)
-.\.venv\Scripts\python.exe -m pytest backend/tests -q --tb=short
-.\.venv\Scripts\python.exe -m pip check
+From the repository root on macOS/Linux:
 
-# 2. Optional live PostgreSQL + Chroma + Ollama integration tests (requires PG on 55432 + qwen3-embedding:0.6b)
-$env:SANDIG_RAG_INTEGRATION = '1'
-$env:SANDIG_RAG_OLLAMA = '1'
-try { .\.venv\Scripts\python.exe -m pytest backend/tests -q --tb=short }
-finally { Remove-Item Env:SANDIG_RAG_INTEGRATION, Env:SANDIG_RAG_OLLAMA }
-
-# 3. Frontend build, Laravel Pint formatting, and Pest feature suite
-Push-Location main
-try {
-    npm.cmd run build
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
-    .\vendor\bin\pint --test
-    if ($LASTEXITCODE -ne 0) { throw 'Pint check failed.' }
-    php artisan test
-    if ($LASTEXITCODE -ne 0) { throw 'Laravel tests failed.' }
-}
-finally { Pop-Location }
+```bash
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
+.venv/bin/python -m pytest backend -q
+.venv/bin/python -m pip check
 ```
 
-See [evaluation.md](../evaluation.md) for the recorded manual safety, citation, streaming, and privacy acceptance results and the remaining release gates (independent Filipino bilingual review, live authenticated Brave verification, physical-device GPS, screen-reader / 200% zoom accessibility, approved corpus, and Phase 6 GIS).
+Windows equivalents:
 
-Official references: [pytest](https://docs.pytest.org/), [Ollama API](https://docs.ollama.com/api/chat), [W3C accessibility checks](https://www.w3.org/WAI/test-evaluate/preliminary/).
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest backend -q
+.\.venv\Scripts\python.exe -m pip check
+```
+
+From `main/` on either platform:
+
+```bash
+php artisan test
+php vendor/bin/pint --test
+npm run build
+composer audit
+npm audit
+```
+
+Do not publish private passages or credentials in test fixtures, logs, screenshots, or issue reports. The ordinary backend fixtures isolate the operator's private pack. Keep any additional live tests on an authorized local copy.
+
+## Record live observations
+
+Record the code revision, source/index fingerprint, model tags/digests, hardware, selected settings, exact question, cited page/row, observed answer, completion/refusal result, and measured duration. Separate cold-start observations from warmed requests. Mark failures and untested cases explicitly; do not convert an old model's timing or a mocked pass into a live result.
+
+Use [the final presentation sequence](../final-presentation.md) and verify each proposed answer in its original source. The historical PostgreSQL opt-in tests (`SANDIG_RAG_INTEGRATION` / `SANDIG_RAG_OLLAMA`) concern retained advanced tooling and require isolated PostgreSQL/Chroma/Ollama resources; they are not required to install the new default workflow. Follow their code fixtures before enabling them and never target an existing production catalog.
+
+Current context: [README](../../README.md), [architecture](../architecture.md), and [validation](../validation.md).

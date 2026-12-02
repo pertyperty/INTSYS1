@@ -9,8 +9,8 @@
     $pageHazards = collect($sources ?? [])->pluck('hazards')->flatten()->unique()->sort()->values()->all();
 @endphp
 <x-layout
-    title="SANDIG | Approved Sources"
-    heading="Approved Sources"
+    title="SANDIG | Knowledge Sources"
+    heading="Knowledge Sources"
     active="sources"
     :conversations="$conversations ?? []"
     :entries="['resources/css/app.css', 'resources/js/sources.js']"
@@ -19,18 +19,18 @@
     <section aria-labelledby="catalog-heading" class="pt-1 sm:pt-2">
         <p class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200">
             <x-icon name="check-circle" class="h-3.5 w-3.5" />
-            Read-only approved source metadata catalog
+            Local document metadata catalog
         </p>
-        <h2 id="catalog-heading" class="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Approved preparedness sources</h2>
+        <h2 id="catalog-heading" class="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Knowledge sources</h2>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Read-only metadata for approved preparedness references in the SANDIG catalog. Indexed answers prioritize and cite documents listed here.
+            Document RAG retrieves from indexed local references. Source dates, verification labels, and worksheet warnings remain visible so you can interpret each citation. Original files open or download locally on this computer.
         </p>
     </section>
 
     @if (isset($unavailable))
         <div role="alert" class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-950 shadow-xs">
             <x-icon name="alert-triangle" class="mt-0.5 h-5 w-5 text-red-700" />
-            <p>The approved source catalog is temporarily unavailable. Please try again later.</p>
+            <p>The knowledge source catalog is temporarily unavailable. Please try again later.</p>
         </div>
     @elseif (isset($inputError))
         <div role="alert" class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-950 shadow-xs">
@@ -47,8 +47,8 @@
             <span class="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-100">
                 <x-icon name="book" class="h-6 w-6" />
             </span>
-            <p class="mt-3 font-semibold text-slate-950">No approved sources available.</p>
-            <p class="mt-1 max-w-md text-sm text-slate-600">There are currently no approved reference documents published in this catalog page.</p>
+            <p class="mt-3 font-semibold text-slate-950">No knowledge sources available.</p>
+            <p class="mt-1 max-w-md text-sm text-slate-600">Add and index the local documents using the setup guide, then refresh this page.</p>
             @if (! empty($hasCursor))
                 <p class="mt-4 text-sm">
                     <a href="{{ route('sources.index', ($limit ?? 25) !== 25 ? ['limit' => $limit] : []) }}" class="font-semibold text-teal-800 underline hover:text-teal-950">Return to first page</a>
@@ -92,15 +92,22 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <h3 class="text-base font-semibold leading-snug text-slate-950">{{ $source['title'] }}</h3>
-                                <span class="chip bg-teal-50 uppercase tracking-wide text-teal-900 ring-1 ring-inset ring-teal-200">
-                                    <x-icon name="check" class="h-3 w-3" />
-                                    {{ $source['verification_status'] }}
+                                <span class="chip uppercase tracking-wide ring-1 ring-inset {{ $source['verification_status'] === 'approved' ? 'bg-teal-50 text-teal-900 ring-teal-200' : 'bg-amber-50 text-amber-900 ring-amber-200' }}">
+                                    <x-icon :name="$source['verification_status'] === 'approved' ? 'check' : 'info'" class="h-3 w-3" />
+                                    {{ $source['verification_status'] === 'approved' ? 'approved' : ($source['verification_status'] === 'local' ? 'local reference' : 'unverified') }}
                                 </span>
                             </div>
                             <p class="mt-0.5 text-sm font-medium text-slate-600">{{ $source['publisher'] }}</p>
                         </div>
                     </div>
 
+                    @if ($source['historical'] || $source['confidential'] || $source['source_type'] === 'worksheet')
+                        <div class="mt-3 space-y-1 text-xs text-slate-600">
+                            @if ($source['historical'])<p>Historical planning reference; not a current advisory.</p>@endif
+                            @if ($source['confidential'])<p>Private local document. Open the original on this computer only; share only with permission.</p>@endif
+                            @if ($source['source_type'] === 'worksheet')<p>Worksheet data is not verified official hazard or barangay evidence.</p>@endif
+                        </div>
+                    @endif
                     @if ($source['hazards'] !== [])
                         <div class="mt-4 flex flex-wrap gap-1.5" aria-label="Hazards">
                             @foreach ($source['hazards'] as $hazard)
@@ -118,6 +125,12 @@
                             <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Version</dt>
                             <dd class="mt-0.5 text-slate-900">{{ $source['version'] }}</dd>
                         </div>
+                        @if ($source['page_count'] !== null)
+                            <div>
+                                <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pages</dt>
+                                <dd class="mt-0.5 text-slate-900">{{ $source['page_count'] }}</dd>
+                            </div>
+                        @endif
                         @if ($source['jurisdiction'] !== null)
                             <div>
                                 <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Jurisdiction</dt>
@@ -144,6 +157,11 @@
                         @endif
                     </dl>
 
+                    @if (\App\Services\KnowledgeEvidence::validSourceId($source['source_id']) && ($source['verification_status'] !== 'approved' || $source['source_type'] === 'worksheet' || $source['page_count'] !== null))
+                        <div class="mt-4 border-t border-slate-100 pt-3 text-sm">
+                            <a href="{{ route('knowledge.document', ['source' => $source['source_id']], false) }}{{ $source['source_type'] === 'worksheet' ? '' : '#page=1' }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-semibold text-teal-800 hover:text-teal-950 hover:underline">{{ $source['source_type'] === 'worksheet' ? 'Download XLSX' : 'Open local PDF' }} <x-icon name="external" class="h-3 w-3" /></a>
+                        </div>
+                    @endif
                     @if ($source['url'] !== null)
                         <p class="mt-auto pt-4 text-sm">
                             <a href="{{ $source['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-semibold text-teal-800 hover:text-teal-950 hover:underline">

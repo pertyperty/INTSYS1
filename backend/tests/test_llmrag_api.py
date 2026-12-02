@@ -16,6 +16,8 @@ AUTH = {'Authorization': f'Bearer {TOKEN}'}
 
 def fake_ollama_transport(reply_text: str = 'Mock AI reply from llama3.1:8b.'):
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == '/api/show':
+            return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [
                 {'name': 'llama3.1:8b', 'size': 4920753328},
@@ -151,4 +153,4 @@ def test_generated_contract_matches_routes_fields_and_auth(client):
     for name, schema in declared['components']['schemas'].items():
         generated = actual['components']['schemas'][name]
         assert generated['properties'].keys() == schema['properties'].keys()
-        assert set(generated['required']) == set(schema['required'])
+        assert set(generated.get('required', [])) == set(schema.get('required', []))

@@ -1,43 +1,149 @@
 # SANDIG
 
-SANDIG is a local-first disaster preparedness prototype for Baguio City. It is **not** an official government service, an emergency responder, or a disaster prediction/warning system.
+A local, document-grounded disaster preparedness assistant for Baguio City. This revision makes **Document RAG** the default and keeps **Local AI** and optional web search available.
 
-### What works today (local prototype)
-- **Default: RAG — retrieval only, with web search off.** FastAPI matches questions against the [English/Filipino answer dictionaries](backend/data/answers/) and returns stored text and citations. No Ollama, embeddings, external search, location forwarding, or live feeds. See the [dictionary editor and demo guide](docs/guides/10-curated-answers.md).
-- **Optional Local AI streaming chat:** Choose **Local AI — LLM generation** in Model & settings to opt in. Laravel (`main/`, port `8000`) proxies live NDJSON token streams from FastAPI (`backend/`, port `8001`) backed by local **Ollama** (default **`llama3.1:8b`**, switchable in the UI to installed chat models like `gemma3:4b` or `qwen3:4b` with tunable temperature, top-P, max tokens, context window, and optional system prompt).
-- **Deterministic safety guardrails:** Active life-threatening emergencies (`911`, shaking, structure fire, flooding, trapped) short-circuit immediately without LLM latency or external calls. Explicit prompt-injection and unrelated coding/shopping requests return deterministic `out_of_scope` refusals. Unverified local safety claims and current official warning requests receive explicit limitation prompts and direct users to PHIVOLCS, PAGASA, or Baguio City DRRMO.
-- **Local AI: approved-document RAG and live supplementary sources.** Approved, active, unexpired Philippine documents published in PostgreSQL + ChromaDB (`qwen3-embedding:0.6b`) are prioritized and cited (labeled `partially_supported` for generated prose). Live **Open-Meteo** weather estimates (and optional server-enabled **USGS** earthquake feeds) supplement answers without replacing PAGASA/PHIVOLCS.
-- **Web search is opt-in in either mode.** For eligible questions, search sends up to 200 characters of trimmed query text to **Brave Search** (if configured) or **Wikipedia** (free fallback). In RAG mode it adds related links without changing the stored answer or its evidence status.
-- **Local AI: session memory and optional browser GPS.** Up to 16 prior turns from the active browser session are forwarded to local Ollama for conversation memory (sessions are isolated, bounded, and deletable). Browser GPS is optional and permission-gated: if granted on a location-dependent prompt, coordinates rounded to 2 decimal places (~1.1 km) may be sent to Open-Meteo for that single weather estimate and are never stored in chat history.
-- **Unified UI & offline fallback:** Chat and the read-only **Approved sources** catalog share the same sidebar shell. If local Ollama is offline, FastAPI degrades safely to PostgreSQL excerpts or offline `rag_curated_answers.py` checklists.
-- **Intentionally deferred:** Phase 6 Baguio GIS hazard-zone polygon/raster layers (not ingested or classified from JPGs), machine-readable PHIVOLCS/PAGASA official alert connectors, and public internet deployment.
+## What the default mode does
 
-### Documentation
-- [Codebase and architecture map (presentation reference)](docs/project-map.md)
-- [Implementation status and pre-deployment review](docs/implementation-status.md)
-- [Architecture and implementation sequence](docs/architecture.md)
-- [API contract](docs/api-contract.md) & [OpenAPI v1 spec](docs/openapi.v1.yaml)
-- [Source and provider review](docs/data-sources.md) & [Risk register](docs/risk-register.md)
-- [Windows quickstart: database, backend and browser](docs/guides/01-getting-started.md)
-- [Document intake, approval and retrieval](docs/guides/02-document-ingestion.md)
-- [Model management](docs/guides/03-model-management.md), [Location & deferred GIS](docs/guides/04-gis-data-integration.md), [External APIs](docs/guides/05-external-api-integrations.md)
-- [Testing, evaluation and manual acceptance checks](docs/evaluation.md) & [Testing guide](docs/guides/06-testing-and-evaluation.md)
-- [Local demonstration and recovery](docs/guides/07-deployment-and-maintenance.md), [Admin workflows](docs/guides/08-administrator-workflows.md), and [Easy operator cheat sheet](docs/guides/09-easy-operator-cheat-sheet.md)
+SANDIG extracts text from your PDFs and the `Barangays` sheet of your Excel workbook, preserves page or worksheet-row references, splits text into 320-word chunks with a 60-word overlap, and embeds the chunks with local Ollama. Chroma stores the vectors on your computer. Retrieval combines vector similarity, BM25 word matching, explicit source names and bounded page continuations. The backend prepares numbered exact source spans from those passages and ranks a bounded set against the question. The local language model selects span IDs; the backend inserts the corresponding original text and verifies it before displaying numbered citations.
 
-## Prepare Laravel on Windows
+This **extractive RAG** mode is designed for the instructor's Ctrl+F requirement. Use **Copy search phrase**, open the cited PDF page, and search for the original wording. The backend retains the source language and punctuation; the model does not rewrite quotation text. Worksheet quotations stay within an original text cell, with a search phrase present in that cell. Selecting a real quote does not prove it completely answers the question, so review its context and qualifications as well.
 
-From the repository root in PowerShell:
+| Component | Choice |
+| --- | --- |
+| Browser / gateway | Laravel 13, Blade, JavaScript, Tailwind |
+| Internal API | FastAPI / Python |
+| Embedding model | `qwen3-embedding:0.6b` |
+| Answer model | `qwen2.5:3b`, selectable from installed chat models |
+| Vector store | Embedded Chroma, cosine distance |
+| Default retrieval | Hybrid lexical/vector ranking; up to 4 passages for brief/standard and 5 for detailed |
+| Default answer | Model-selected exact quotations, validated against retrieved text |
+| Citation locators | Original PDF page or actual Excel worksheet row |
+| Local application state | SQLite for Laravel scaffolding; file sessions/cache in the setup script |
 
-```powershell
-Set-Location main
-composer install --no-interaction
-if (-not (Test-Path -LiteralPath .env)) {
-    Copy-Item .env.example .env
-    php artisan key:generate
-}
-npm.cmd ci --ignore-scripts
-npm.cmd run build
-php artisan test
+The normal document workflow does **not** require PostgreSQL. The older PostgreSQL source-approval tools remain available as an advanced workflow; they are not the default presentation setup.
+
+## Before first setup
+
+Install **Python 3.12**, **PHP 8.4.1 or newer** (8.5 tested), **Composer 2**, **Node.js 22.12+ or 24**, and [Ollama](https://ollama.com/download). Open the Ollama app, or run `ollama serve` in a separate terminal.
+
+The first setup downloads dependencies and approximately 2.6 GB of model weights. Complete this before the presentation. The models and indexed documents then run locally; web search is optional.
+
+You receive two packages:
+
+1. **Source package:** this repository, with no credentials or confidential source content.
+2. **Private knowledge package:** a `backend/source-downloads/` folder containing the supplied PDFs, their page text, the completed workbook, source maps, verified supplementary references, and a manifest.
+
+Extract the private package into the repository root, merging its `backend/` folder with the existing one. Confirm that `backend/source-downloads/manifest.json` exists. Do not put the source files inside `main/public/`.
+
+```text
+SANDIG/
+  backend/
+    source-downloads/      # ignored by Git
+      manifest.json
+      ... PDF and XLSX sources ...
+      maps/
+  docs/
+  main/
+  scripts/
+  private/                 # ignored by Git; generated local index
+    index/
 ```
 
-Follow the [quickstart](docs/guides/01-getting-started.md) to configure sessions and start both services for local or trusted ZeroTier testing. Install Ollama models only for Local AI or document indexing. Keep `APP_DEBUG=false`, follow the guide's firewall restrictions, and do not regenerate an existing `APP_KEY`.
+Two supplied PDFs are marked Confidential Copy. The complete private pack, extracted text, model vectors, local databases, and credentials are excluded from Git. This setup is for a local, authorized classroom demonstration.
+
+## Run it
+
+From the repository root on macOS/Linux:
+
+```bash
+python3 scripts/setup.py
+python3 scripts/sandig.py doctor
+python3 scripts/sandig.py start
+```
+
+On Windows, use `py -3.12` instead of `python3`:
+
+```powershell
+py -3.12 scripts/setup.py
+py -3.12 scripts/sandig.py doctor
+py -3.12 scripts/sandig.py start
+```
+
+Open **http://127.0.0.1:8000**. Keep the start terminal open. Ctrl+C stops the local application servers; keep Ollama running while using the chatbot.
+
+Setup creates a project virtual environment, installs the locked Laravel and JavaScript dependencies, creates and synchronizes the backend service token, prepares the local database, builds the frontend, pulls the two model tags, and builds the private document index. It preserves an existing app key and does not print the token. Run `doctor` before the demo; the readiness panel must show that the knowledge is indexed and the models are available.
+
+For an app-only installation, `scripts/setup.py --skip-models` skips model downloads and indexing. That option is useful for development; it does not prepare a working RAG demo.
+
+## Modes and web search
+
+- **Document RAG (default):** returns verified exact quotations from the local documents and workbook. It refuses when no valid quotation can be selected. It does not use GPS or previous conversation turns as evidence.
+- **Local AI:** optional conversational generation with the existing supplementary-provider features. It is not the mode to use when demonstrating source-only RAG.
+- **Web search:** independently Off by default. If enabled in Document RAG, external links are supplementary; the answer remains grounded in the local references. Private retrieved passages are never sent to the search provider.
+
+The old JSON dictionary remains available through explicit API `answer_mode: retrieval` for compatibility and emergency/preparedness fallback support. It is not presented as the default RAG pipeline.
+
+## Maps and complete worksheet lookups
+
+The default mode also has structured local-reference tools:
+
+- **"Show me the Baguio hazard map for landslide."** Displays the supplied landslide image with an enlarge link.
+- **"What are the risks in Irisan?"** Displays its recorded worksheet values, actual row number, source notes and unresolved fields.
+- **"Show all low risk areas in Baguio for landslide."** Scans all 129 workbook rows and returns the entries whose recorded landslide class is Low. It excludes mixed ranges and unknowns, and preserves every estimate qualifier.
+
+These tools read the actual images/workbook directly. They are deterministic lookups alongside the vector RAG pipeline; they do not ask the LLM to invent a geographic classification. The supplied file called `Flood Hazard map.webp` is correctly presented as **Physical-Environmental Vulnerability**, because that is its map title. No georeferenced boundaries, property-level risk assessment or claim of complete official low-risk coverage is implied.
+
+Original PDFs, the XLSX and maps can be opened through the authenticated local backend and loopback-only Laravel asset gateway. They are not copied into public static assets. The six maps retain their original filenames and imagery.
+
+## Update the workbook or documents
+
+Edit `backend/source-downloads/Barangay_Hazard_Risk_Assessment_Completed.xlsx`, save it, and rebuild:
+
+```bash
+python3 scripts/sandig.py index
+python3 scripts/sandig.py doctor
+```
+
+The XLSX importer reads the `Barangays` sheet directly and preserves its value qualifiers, sources, confidence, and notes. Structured row/class lookups read the saved workbook on each request; general vector retrieval requires the rebuilt index. Formula cells need cached results: recalculate and save them in Excel or LibreOffice before indexing. The other workbook tabs are not silently indexed as duplicate evidence.
+
+Document or workbook changes make the existing index stale. Rebuild after changes; unchanged passages can reuse their previously published embeddings when the embedding model identity is unchanged. For a replacement PDF, verify the intended file and update its manifest checksum. Regenerate its matching page-text sidecar, or remove `pages_file` so the new PDF is extracted directly; never pair a new PDF with old extracted text. Use the existing `manifest.json` as the local source manifest; no source upload through the browser is required.
+
+## What the evidence means
+
+- The earthquake and hydrometeorological contingency plans are dated **November 2025**.
+- The LDRRM plan covers **2023-2025**.
+- Contingency scenarios and projected casualties are planning assumptions, not live incident reports.
+- The worksheet distinguishes supplied values, document exposure evidence, approximate map-location estimates, and cells needing validation. A localized exposure finding is not a whole-barangay risk classification.
+- A map legend or uncolored area alone does not establish a barangay rating or absence of risk.
+- The chatbot cannot certify a house or route as safe, verify an open shelter, dispatch responders, or turn these references into a current warning.
+
+Quoted answers remain labeled as partially supported: exact text validation establishes that the words occur in a retrieved passage, not that the selected passage fully answers the question or describes current conditions. The application checks completed structured output and valid, unique span IDs, then assembles exact quote text and a contained search phrase from the source. It accepts no model-authored replacement quotation text. PDF line wrapping is normalized; scanned text, table reading order and PDF-viewer search behavior can still affect Ctrl+F.
+
+Supplementary online references retain their real publisher, title, source URL, edition where known, and retrieval date. Any locally prepared web-reference copy is explicitly labeled as an academic archive. It is not a fabricated CDRRMO issuance, endorsement or new government publication. See [source provenance](docs/data-sources.md).
+
+## Presentation and contribution guides
+
+- [Final presentation guide](docs/final-presentation.md): architecture, demonstration sequence, and Q&A tied to the 70-point rubric.
+- [Architecture](docs/architecture.md): ingestion, retrieval, generation, and failure behavior.
+- [API contract](docs/api-contract.md) and [OpenAPI schema](docs/openapi.v1.yaml).
+- [GitHub handoff](docs/github-handoff.md): after accepting your collaborator invitation, apply the incremental patch to a branch in the shared repository and create a real pull request/merge commit.
+- [Validation](docs/validation.md): the checks performed on this revision and their limits.
+
+## Development checks
+
+```bash
+# macOS/Linux: run in the repository root
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
+.venv/bin/python -m pytest backend -q
+
+# Laravel and frontend: run inside main/
+php artisan test
+php vendor/bin/pint --test
+npm run build
+composer audit
+npm audit
+```
+
+On Windows the virtual environment interpreter is `.venv\Scripts\python.exe`. Tests use synthetic sources and isolate the operator's private pack. The default test suite exercises the new embedded-Chroma pipeline with controlled model responses; live-model validation is reported separately.
+
+Chroma is embedded and is not exposed as an HTTP server. The pinned Chroma version has server/authorization advisories with no patched version established in this review. See the validation notes before changing that deployment boundary.

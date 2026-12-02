@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from pydantic import ValidationError
 
 from sandig.rag_catalog import SCHEMA, CatalogError, Manifest, connect
-from sandig.rag_index import OllamaEmbedder, deactivate, extract, publish, stage
+from sandig.rag_index import Chunk, OllamaEmbedder, deactivate, extract, publish, stage
 from sandig.rag_source_cli import ROOT, open_collection
 
 
@@ -21,7 +21,7 @@ SETTINGS_SPEC = [
     ('SANDIG_ENABLE_LLM_FALLBACK', 'bool', 'true', 'Allow local Ollama general preparedness fallback when no document matches yet'),
     ('SANDIG_ENABLE_WEATHER', 'bool', 'true', 'Enable live weather feed'),
     ('SANDIG_ENABLE_USGS', 'bool', 'false', 'Enable supplementary USGS earthquake feed'),
-    ('SANDIG_CHAT_MODEL', 'str', 'llama3.1:8b', 'Local Ollama chat model'),
+    ('SANDIG_CHAT_MODEL', 'str', 'qwen2.5:3b', 'Local Ollama chat model'),
     ('SANDIG_EMBEDDING_MODEL', 'str', 'qwen3-embedding:0.6b', 'Local Ollama embedding model'),
     ('SANDIG_CPU_ONLY', 'bool', 'false', 'Force CPU-only mode for Ollama'),
     ('SANDIG_CHROMA_DIR', 'str', '.sandig-index', 'Local vector index folder'),
@@ -109,7 +109,7 @@ def ask(
 def prompt_manifest(
     input_fn: Callable[[str], str] = input,
     output_fn: Callable[[str], None] = print,
-) -> tuple[Path, Manifest, str, list[tuple[str | None, str]]]:
+) -> tuple[Path, Manifest, str, list[Chunk]]:
     while True:
         raw_path = ask('Path to reviewed .txt or .md file (you can drag & drop it here)', input_fn=input_fn)
         doc_path = Path(raw_path.strip().strip('"').strip("'"))
@@ -202,9 +202,9 @@ def run_add_wizard(
 
     output_fn(f'\nStaged as DRAFT: {manifest.source_id} (version {manifest.version}), {len(chunks)} passages.')
     output_fn('Preview of first passages:')
-    for idx, (section, passage) in enumerate(chunks[:3], start=1):
-        snippet = passage.replace('\n', ' ')[:120]
-        label = f' [{section}]' if section else ''
+    for idx, chunk in enumerate(chunks[:3], start=1):
+        snippet = chunk.passage.replace('\n', ' ')[:120]
+        label = f' [{chunk.section}]' if chunk.section else ''
         output_fn(f'  {idx}.{label} {snippet}...')
 
     publish_now = ask('\nPublish this document now so it is active in SANDIG? (y/n)', 'n', input_fn=input_fn).lower()

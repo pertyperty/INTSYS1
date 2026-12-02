@@ -11,3 +11,16 @@ __pycache__/
 /main/.claude/
 /main/.mcp.json
 /main/boost.json
+
+# SANDIG local runtime and private knowledge
+/.venv
+backend/source-downloads/
+private/
+dist/
+/SANDIG_Private_Knowledge.zip
+/SANDIG_RAG_Final_Source.zip
+/INTSYS1_RAG_Final.patch
+/Barangay_Hazard_Risk_Assessment_Completed.xlsx
+*.log
+.DS_Store
+Thumbs.db

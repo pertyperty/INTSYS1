@@ -138,7 +138,7 @@ class SourceCatalogController extends Controller
             }
         }
 
-        if (($item['verification_status'] ?? null) !== 'approved') {
+        if (! in_array($item['verification_status'] ?? null, ['approved', 'local', 'unverified'], true)) {
             return null;
         }
 
@@ -177,7 +177,11 @@ class SourceCatalogController extends Controller
             'jurisdiction' => $optionalValues['jurisdiction'],
             'hazards' => $hazards,
             'version' => $item['version'],
-            'verification_status' => 'approved',
+            'verification_status' => $item['verification_status'],
+            'historical' => ($item['historical'] ?? false) === true,
+            'confidential' => ($item['confidential'] ?? false) === true,
+            'source_type' => ($item['source_type'] ?? null) === 'worksheet' ? 'worksheet' : 'document',
+            'page_count' => is_int($item['page_count'] ?? null) && $item['page_count'] > 0 ? $item['page_count'] : null,
             'usage_restrictions' => $optionalValues['usage_restrictions'],
         ];
     }
@@ -236,7 +240,7 @@ class SourceCatalogController extends Controller
     {
         return response()->view('sources', [
             'conversations' => $this->conversationsForSidebar($request),
-            'inputError' => 'Invalid catalog page parameters. Return to the first page to browse approved sources.',
+            'inputError' => 'Invalid catalog page parameters. Return to the first page to browse knowledge sources.',
         ], 422)->header('Cache-Control', 'no-store');
     }
 

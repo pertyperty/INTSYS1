@@ -1,0 +1,402 @@
+"""Deterministic views of the operator's supplied maps and editable worksheet.
+
+These views quote recorded worksheet values; they do not classify coordinates,
+infer a whole-barangay rating, or ask a model to manufacture a complete list.
+Only fixed map IDs and manifest source IDs can resolve downloadable assets.
+"""
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+
+from sandig.local_rag import (
+    DocumentSpec, LocalRagError, LocalRagStore, PageText, extract_worksheet,
+    relative_private_file, source_query,
+)
+
+
+MAX_RESULTS = 129
+MAX_VALUE_CHARS = 1000
+MAX_NOTE_CHARS = 1500
+MAX_PASSAGE_CHARS = 8000
+
+
+@dataclass(frozen=True)
+class Hazard:
+    id: str
+    column: str
+    aliases: tuple[str, ...]
+    detail_labels: tuple[str, ...]
+    primary: bool = True
+
+
+HAZARDS = (
+    Hazard('physical-environmental', 'Physical-Environmental Vulnerability Hazard',
+           ('physical environmental', 'physical vulnerability', 'environmental vulnerability',
+            'vulnerability'), ('physical environmental',)),
+    Hazard('forest-fire', 'Forest Fire Hazard',
+           ('forest fire', 'wildfire', 'wild fire', 'fire'), ('forest fire',)),
+    Hazard('landslide', 'Landslide Hazard', ('landslide', 'landslides', 'pagguho'), ('landslide',)),
+    Hazard('sinkhole', 'Sinkhole Hazard', ('sinkhole', 'sinkholes'), ('sinkhole',)),
+    Hazard('seismic', 'Seismic Hazard',
+           ('seismic', 'earthquake', 'earthquakes', 'ground shaking', 'lindol'), ('seismic',)),
+    Hazard('flood', 'Documented flood exposure', ('flood', 'flooding', 'baha'), ('flood',), False),
+    Hazard('fault-lines', 'Fault proximity', ('fault', 'faults', 'fault line', 'fault lines'),
+           ('fault',), False),
+)
+
+
+MAPS = {
+    'landslide': {
+        'file': 'landslide map.webp', 'title': 'Baguio landslide map',
+        'alt': 'Supplied Baguio landslide map, including its legend and boundary outlines.',
+        'note': 'Static supplied map. Classes and boundaries require local validation; the image does not establish a property or route safety rating.',
+    },
+    'seismic': {
+        'file': 'seismic hazard map.webp', 'title': 'Baguio seismic hazard map',
+        'alt': 'Supplied Baguio seismic hazard map with its original legend.',
+        'note': 'Static supplied seismic reference. It does not predict an earthquake or establish building safety.',
+    },
+    'sinkhole': {
+        'file': 'sinkhole hazard map.webp', 'title': 'Baguio sinkhole hazard map',
+        'alt': 'Supplied Baguio sinkhole hazard map with its original legend.',
+        'note': 'Static supplied map. A color at a map location is not a site investigation or a parcel clearance.',
+    },
+    'forest-fire': {
+        'file': 'forest fire hazard map.webp', 'title': 'Baguio forest fire hazard map',
+        'alt': 'Supplied Baguio forest fire hazard map with colored and uncolored areas.',
+        'note': 'Uncolored areas are unclassified in the supplied image; they do not mean zero fire risk. This is not a current fire alert.',
+    },
+    'physical-environmental': {
+        'file': 'Flood Hazard map.webp', 'title': 'Baguio physical-environmental vulnerability map',
+        'alt': 'Supplied physical-environmental vulnerability map, originally uploaded under a flood-map filename.',
+        'note': 'The uploaded filename says Flood Hazard, but the legend describes physical-environmental vulnerability. Do not interpret this image as a direct flood susceptibility map.',
+    },
+    'fault-lines': {
+        'file': 'local fault lines.webp', 'title': 'Baguio local fault lines map',
+        'alt': 'Supplied Baguio map showing local fault traces and its original legend.',
+        'note': 'Fault trace reference only. Exact distances, property boundaries, and site safety cannot be established from this image.',
+    },
+}
+
+WORKSHEET_NOTE = (
+    'Provisional, unverified worksheet. Supplied ratings and rough map samples need validation; '
+    'localized exposure or a sample does not rate an entire barangay. '
+    'Needs validation never means safe or Low.'
+)
+
+
+def _normal(value: str) -> str:
+    value = unicodedata.normalize('NFKD', value).casefold()
+    value = ''.join(char for char in value if not unicodedata.combining(char))
+    return ' '.join(re.findall(r'[a-z0-9]+', value))
+
+
+def _contains(text: str, phrase: str) -> bool:
+    return f' {_normal(phrase)} ' in f' {text} '
+
+
+_HEADERS = {_normal(hazard.column): hazard.column for hazard in HAZARDS}
+_HEADERS.update({
+    'barangay': 'Barangay',
+    'per hazard status confidence': 'status',
+    'source page locators': 'sources',
+    'scope and validation notes': 'scope',
+    'scope validation notes': 'scope',
+})
+
+
+def _fields(page: PageText) -> dict[str, str]:
+    """Parse the known worksheet headers without splitting nested note labels."""
+    start = re.search(r'\bBarangay\s*:', page.text, re.IGNORECASE)
+    if start is None:
+        raise LocalRagError('manifest_invalid', 'A worksheet record has no Barangay field.')
+    fields: dict[str, str] = {}
+    active = None
+    for line in page.text[start.start():].splitlines():
+        label, separator, value = line.partition(':')
+        key = _HEADERS.get(_normal(label)) if separator else None
+        if key is not None:
+            active = key
+            fields[key] = value.strip()
+        elif active is not None and line.strip():
+            fields[active] += '\n' + line.strip()
+    return fields
+
+
+def _detail(value: str, labels: tuple[str, ...]) -> str:
+    for line in value.splitlines():
+        label, separator, detail = line.partition(':')
+        if separator and _normal(label) in labels:
+            return detail.strip()
+    return ''
+
+
+_CLASS = re.compile(r'\b(?:very\s+(?:low|high)|low|moderate|medium|high)\b', re.IGNORECASE)
+
+
+def _classes(text: str) -> list[str]:
+    return ['moderate' if _normal(match.group()) == 'medium' else _normal(match.group())
+            for match in _CLASS.finditer(text)]
+
+
+def _single_class(value: str) -> str | None:
+    # Qualifiers such as "low confidence" are not risk classes. Mixed ranges
+    # cannot establish the single Low/High/etc. class requested by a filter.
+    label = re.split(r'[([]', value, maxsplit=1)[0].strip()
+    match = _CLASS.match(label)
+    if not match or re.match(r'\s*(?:confidence|certainty)\b', label[match.end():], re.IGNORECASE):
+        return None
+    classes = _classes(label)
+    return classes[0] if len(classes) == 1 else None
+
+
+def _aliases(name: str) -> set[str]:
+    aliases = {_normal(name), _normal(re.sub(r'\([^)]*\)', '', name))}
+    aliases.update(_normal(part) for part in re.findall(r'\(([^)]+)\)', name))
+    return {alias for alias in aliases if len(alias) >= 3}
+
+
+class LocalKnowledgeViews:
+    def __init__(self, store: LocalRagStore):
+        self.store = store
+
+    def _prefers_document_rag(self, question: str, *, map_request: bool) -> bool:
+        """Do not replace an explicit document question with a worksheet profile.
+
+        Even an ambiguous "the plan" refers to documentary evidence. Strong
+        source names come from the manifest, not a list of specific plan IDs.
+        Explicit image viewing can still use the fixed supplied-map viewer.
+        """
+        text = _normal(question)
+        worksheet = bool(re.search(r'\b(?:worksheet|spreadsheet|workbook|excel|xlsx|sheet)\b', text))
+        if re.search(r'\b(?:pdfs?|plans?|reports?|manuals?|handbooks?|guides?|cp)\b', text):
+            return True
+        if not worksheet and re.search(
+            r'\b(?:documents?|sources?|references?|according to|based on|as stated in|ayon sa|batay sa)\b', text,
+        ):
+            return True
+        if map_request:
+            # A fixed map can be opened even when an unrelated workbook or the
+            # manifest is unreadable. No model or index is needed for the image.
+            return False
+        try:
+            manifest = self.store.manifest()
+        except LocalRagError as error:
+            if error.code == 'manifest_missing':
+                return False
+            raise
+        selected, _, _ = source_query(question, manifest.documents)
+        query_words = set(text.split())
+        for spec in manifest.documents:
+            if spec.source_id not in selected or spec.source_type == 'worksheet':
+                continue
+            aliases = (spec.title, spec.source_id, Path(spec.file).name)
+            if any(len(_normal(alias).split()) >= 2 and _contains(text, alias) for alias in aliases):
+                return True
+            # The source ID can carry an acronym absent from the expanded title.
+            # Do not treat a bare filename stem as explicit intent: a file such
+            # as "ridge.pdf" may share a word with a named worksheet place.
+            abbreviations = set(_normal(spec.source_id).split()) - set(_normal(spec.title).split())
+            if any(word in query_words and word.isalpha() and 3 <= len(word) <= 8 for word in abbreviations):
+                return True
+        return False
+
+    def map_asset(self, map_id: str) -> tuple[Path, str, str]:
+        record = MAPS.get(map_id)
+        if record is None:
+            raise LocalRagError('not_found', 'The requested map is unavailable.')
+        try:
+            path = relative_private_file(self.store.manifest_path.parent, 'maps/' + record['file'])
+        except LocalRagError:
+            raise LocalRagError('not_found', 'The requested map is unavailable.') from None
+        return path, 'image/webp', path.name
+
+    def document_asset(self, source_id: str) -> tuple[Path, str, str]:
+        try:
+            spec = next((item for item in self.store.manifest().documents if item.source_id == source_id), None)
+            if spec is None or Path(spec.file).suffix.lower() not in {'.pdf', '.xlsx'}:
+                raise LocalRagError('not_found', 'The requested document is unavailable.')
+            path = relative_private_file(self.store.manifest_path.parent, spec.file)
+            if '\r' in path.name or '\n' in path.name:
+                raise LocalRagError('not_found', 'The requested document is unavailable.')
+        except LocalRagError:
+            raise LocalRagError('not_found', 'The requested document is unavailable.') from None
+        mime = ('application/pdf' if path.suffix.lower() == '.pdf' else
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        return path, mime, path.name
+
+    def _worksheet(self) -> tuple[DocumentSpec, list[dict]] | None:
+        try:
+            manifest = self.store.manifest()
+        except LocalRagError as error:
+            if error.code == 'manifest_missing':
+                return None
+            raise
+        candidates = [item for item in manifest.documents if Path(item.file).suffix.lower() == '.xlsx']
+        spec = next((item for item in candidates if item.source_id == 'barangay-worksheet'), None)
+        if spec is None:
+            if not candidates:
+                return None
+            if len(candidates) != 1:
+                raise LocalRagError('manifest_invalid', 'Use source ID barangay-worksheet to select the barangay workbook.')
+            spec = candidates[0]
+        path = relative_private_file(self.store.manifest_path.parent, spec.file)
+        sheet = spec.sheet_name or 'Barangays'
+        pages = extract_worksheet(path, sheet)
+        if len(pages) > MAX_RESULTS:
+            raise LocalRagError('manifest_invalid', 'The worksheet exceeds the 129-row structured-view limit; no partial list was returned.')
+        records = []
+        for page in pages:
+            fields = _fields(page)
+            name = fields['Barangay']
+            if not name or len(name) > 120 or len(page.text) > MAX_PASSAGE_CHARS:
+                raise LocalRagError('manifest_invalid', 'A worksheet record exceeds the structured-view text limit.')
+            if any(len(fields.get(hazard.column, '')) > MAX_VALUE_CHARS for hazard in HAZARDS):
+                raise LocalRagError('manifest_invalid', 'A hazard cell exceeds the display limit; shorten the cell without removing its qualifications.')
+            prefix = sheet + ' row '
+            locator = page.section or ''
+            try:
+                row = int(locator.removeprefix(prefix).split(' — ', 1)[0]) if locator.startswith(prefix) else 0
+            except ValueError:
+                row = 0
+            if row < 1:
+                raise LocalRagError('manifest_invalid', 'A worksheet record has no valid row locator.')
+            records.append({'name': name, 'row': row, 'fields': fields, 'page': page})
+        return spec, records
+
+    @staticmethod
+    def _citation(spec: DocumentSpec, record: dict) -> dict:
+        return {
+            'kind': 'indexed_document', 'source_id': spec.source_id, 'version': spec.version,
+            'title': spec.title, 'publisher': spec.publisher, 'url': None, 'page': None,
+            'section': record['page'].section, 'publication_date': (
+                spec.publication_date.isoformat() if spec.publication_date else None),
+            'observed_at': None, 'passage': record['page'].text,
+            'historical': spec.historical, 'confidential': spec.confidential,
+            'source_type': 'worksheet', 'verification_status': 'unverified',
+            'source_note': spec.description or WORKSHEET_NOTE,
+        }
+
+    @staticmethod
+    def _item(spec: DocumentSpec, record: dict, hazard: Hazard, citation: int) -> dict:
+        fields = record['fields']
+        value = fields.get(hazard.column, '')
+        notes = [WORKSHEET_NOTE]
+        if not value:
+            value = 'Needs validation'
+            notes.append('The worksheet cell is blank or its hazard column is absent.')
+        status = _detail(fields.get('status', ''), hazard.detail_labels)
+        source = _detail(fields.get('sources', ''), hazard.detail_labels)
+        if status:
+            notes.append('Status/confidence: ' + status)
+        if source:
+            notes.append('Source locator: ' + source)
+        scope = fields.get('scope', '')
+        if scope:
+            notes.append('Worksheet scope: ' + scope)
+        note = ' '.join(notes)
+        if len(note) > MAX_NOTE_CHARS:
+            suffix = ' … Further notes remain in the cited worksheet row.'
+            note = note[:MAX_NOTE_CHARS - len(suffix)].rstrip() + suffix
+        return {'barangay': record['name'], 'row': record['row'], 'hazard': hazard.column,
+                'value': value, 'note': note, 'source_id': spec.source_id, 'citation': citation}
+
+    @staticmethod
+    def _reply(answer: str, *, results: list[dict] | None = None,
+               citations: list[dict] | None = None, maps: list[dict] | None = None) -> dict:
+        results, citations, maps = results or [], citations or [], maps or []
+        return {'answer': answer, 'language': 'en',
+                'response_type': 'hazard_assessment' if results else 'general_information',
+                'evidence_status': 'partially_supported' if results or maps else 'insufficient_evidence',
+                'citations': citations, 'web_search_used': False, 'checked_at': None, 'model': None,
+                'maps': maps, 'worksheet_results': results}
+
+    def query(self, question: str) -> dict | None:
+        text = _normal(question)
+        hazards = [hazard for hazard in HAZARDS if any(_contains(text, alias) for alias in hazard.aliases)]
+        map_word = bool(re.search(r'\b(?:map|maps|mapa)\b', text))
+        show_word = bool(re.search(r'\b(?:show|display|open|view|see|send|load|image|images|picture|pictures|ipakita|pakita)\b', text))
+        map_request = ((map_word and (show_word or len(text.split()) <= 10))
+                       or (show_word and bool(hazards) and bool(re.search(r'\b(?:image|images|picture|pictures)\b', text))))
+        document_request = self._prefers_document_rag(question, map_request=map_request)
+        if document_request and not map_request:
+            return None
+        maps = []
+        missing_maps = 0
+        if map_request:
+            wanted = {('physical-environmental' if hazard.id == 'flood' else hazard.id) for hazard in hazards}
+            wanted = wanted or set(MAPS)
+            for map_id, details in MAPS.items():
+                if map_id not in wanted:
+                    continue
+                try:
+                    self.map_asset(map_id)
+                except LocalRagError:
+                    missing_maps += 1
+                    continue
+                maps.append({'id': map_id, **{key: details[key] for key in ('title', 'alt', 'note')}})
+
+        # Do not infer an operator such as "at least" or "not Low" as an
+        # equality filter. Those questions continue to the ordinary RAG path.
+        class_question = re.sub(r'\b(?:very\s+)?(?:low|moderate|medium|high)\s+confidence\b', '', text)
+        classes = _classes(class_question)
+        collective = bool(re.search(r'\b(?:all|list|which|where|barangays|areas|places|locations|lahat|alin)\b', text))
+        equality = not bool(re.search(r'\b(?:not|except|excluding|without|above|below|least|unknown|between)\b', text))
+        spatial = bool(re.search(r'\b(?:near|nearest|within|meters?|metres?|kilometers?|kilometres?|km|coordinates?|latitude|longitude|gps|parcel|lot|property|house)\b', text))
+        filter_request = collective and len(hazards) == 1 and len(classes) == 1 and equality and not spatial
+        profile_request = bool(re.search(r'\b(?:risk|risks|hazard|hazards|profile|worksheet|assessment|panganib)\b', text)) or bool(hazards)
+        # Displaying a fixed image does not require opening an unrelated XLSX.
+        wants_profile_with_map = bool(re.search(r'\b(?:risk|risks|profile|worksheet|assessment|panganib)\b', text))
+        worksheet = self._worksheet() if not document_request and (
+            filter_request or (profile_request and (not map_request or wants_profile_with_map))) else None
+        if worksheet:
+            spec, records = worksheet
+            named = [record for record in records if any(_contains(text, alias) for alias in _aliases(record['name']))]
+            # A name also found inside a longer matched name should not add an
+            # unrelated row (e.g. a hypothetical "Camp" and "Camp Seven").
+            named = [record for record in named if not any(
+                other is not record and _contains(_normal(other['name']), _normal(record['name']))
+                and len(other['name']) > len(record['name']) for other in named)]
+            if filter_request and not named:
+                hazard, requested = hazards[0], classes[0]
+                selected = [record for record in records if _single_class(record['fields'].get(hazard.column, '')) == requested]
+                citations = [self._citation(spec, record) for record in selected]
+                results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
+                answer = (f'The current worksheet has {len(selected)} of {len(records)} recorded barangays with '
+                          f'the single class “{requested.title()}” in {hazard.column}. '
+                          'This is an exact filter of provisional worksheet labels, not a verified citywide safety classification. '
+                          'Mixed class ranges and Needs validation are excluded. Supplied ratings are unverified; '
+                          'map samples and documented exposure describe limited locations or exposure, not every part of a barangay.')
+                if not selected:
+                    answer += ' No matching rows were found; this does not establish that no such locations exist.'
+                if maps:
+                    answer += ' The supplied map is shown separately and has not been used to classify parcels.'
+                elif map_request:
+                    answer += ' The requested map image is unavailable; the worksheet results remain available.'
+                return self._reply(answer, results=results, citations=citations, maps=maps)
+            if named and profile_request:
+                selected_hazards = hazards or [hazard for hazard in HAZARDS if hazard.primary]
+                if len(named) * len(selected_hazards) > MAX_RESULTS:
+                    return self._reply('This request would exceed the 129-result view limit. Ask about one hazard or fewer named barangays; no partial profile was returned.', maps=maps)
+                citations = [self._citation(spec, record) for record in named]
+                results = [self._item(spec, record, hazard, index)
+                           for index, record in enumerate(named, 1) for hazard in selected_hazards]
+                answer = ('Recorded worksheet values for ' + ', '.join(record['name'] for record in named) + '. '
+                          'The table quotes the current editable workbook and retains its uncertainty. '
+                          + WORKSHEET_NOTE)
+                if any(hazard.id == 'physical-environmental' for hazard in selected_hazards):
+                    answer += ' Physical-environmental vulnerability is not direct flood susceptibility.'
+                if map_request and not maps:
+                    answer += ' The requested map image is unavailable; the worksheet results remain available.'
+                return self._reply(answer, results=results, citations=citations, maps=maps)
+        if map_request:
+            answer = ('Here ' + ('is the supplied map.' if len(maps) == 1 else 'are the supplied maps.')
+                      + ' Read each original legend and its qualification below. These static references do not establish current conditions or property safety.') if maps else 'The requested supplied map images are not available in the local knowledge folder.'
+            if missing_maps and maps:
+                answer += f' {missing_maps} requested map image(s) are unavailable.'
+            if any(item['id'] == 'physical-environmental' for item in maps):
+                answer += ' The file uploaded as a flood map shows physical-environmental vulnerability, not direct flood susceptibility.'
+            return self._reply(answer, maps=maps)
+        return None

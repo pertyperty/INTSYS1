@@ -9,7 +9,7 @@ beforeEach(function () {
 });
 
 test('chat page links to the approved sources catalog without leaking the token', function () {
-    Http::fake(['127.0.0.1:8001/api/v1/models' => Http::response([
+    Http::fake(['127.0.0.1:8001/api/v1/knowledge/status' => Http::response(['status' => 'ready', 'ready' => true, 'message' => 'Ready.', 'document_count' => 3, 'indexed_documents' => 3, 'chunk_count' => 24]), '127.0.0.1:8001/api/v1/models' => Http::response([
         'default_model' => 'llama3.1:8b',
         'models' => [['name' => 'llama3.1:8b', 'size' => 0]],
     ])]);
@@ -17,7 +17,7 @@ test('chat page links to the approved sources catalog without leaking the token'
     $this->get('/')
         ->assertOk()
         ->assertSee(route('sources.index'), false)
-        ->assertSee('Approved sources')
+        ->assertSee('Knowledge sources')
         ->assertDontSee('server-test-token');
 });
 
@@ -43,7 +43,7 @@ test('sources catalog requests default limit 25 with bearer token and renders so
 
     $response->assertOk()
         ->assertHeader('Cache-Control', 'no-store, private')
-        ->assertSee('Approved Sources')
+        ->assertSee('Knowledge Sources')
         ->assertSee('Earthquake Preparedness Guide')
         ->assertSee('PHIVOLCS')
         ->assertSee('phivolcs-eq-2025')
@@ -83,7 +83,7 @@ test('sources catalog forwards only validated limit and opaque cursor', function
         'extra' => 'drop-me',
     ]))
         ->assertOk()
-        ->assertSee('No approved sources available.')
+        ->assertSee('No knowledge sources available.')
         ->assertSee('Return to first page')
         ->assertDontSee('server-test-token');
 
@@ -105,7 +105,7 @@ test('sources catalog renders empty state cleanly', function () {
 
     $this->get('/sources')
         ->assertOk()
-        ->assertSee('No approved sources available.')
+        ->assertSee('No knowledge sources available.')
         ->assertDontSee('Next page')
         ->assertDontSee('server-test-token');
 });
@@ -191,7 +191,7 @@ test('missing service token fails with 503 without a backend request', function 
 
     $this->get('/sources')
         ->assertServiceUnavailable()
-        ->assertSee('The approved source catalog is temporarily unavailable.');
+        ->assertSee('The knowledge source catalog is temporarily unavailable.');
 
     Http::assertNothingSent();
 });
@@ -201,7 +201,7 @@ test('unavailable or unexpected upstream replies show a generic 503 error', func
 
     $this->get('/sources')
         ->assertServiceUnavailable()
-        ->assertSee('The approved source catalog is temporarily unavailable.')
+        ->assertSee('The knowledge source catalog is temporarily unavailable.')
         ->assertDontSee('upstream secret detail')
         ->assertDontSee('server-test-token');
 })->with([
@@ -228,7 +228,7 @@ test('connection failure does not leak transport details or token', function () 
 
     $this->get('/sources')
         ->assertServiceUnavailable()
-        ->assertSee('The approved source catalog is temporarily unavailable.')
+        ->assertSee('The knowledge source catalog is temporarily unavailable.')
         ->assertDontSee('private transport detail')
         ->assertDontSee('server-test-token');
 });
@@ -272,4 +272,30 @@ test('sources catalog shares the unified chat sidebar shell and displays session
         ->assertSee('aria-current="page"', false)
         ->assertSee('href="tel:911"', false)
         ->assertDontSee('server-test-token');
+});
+
+test('local documents and unverified worksheets retain their qualifications in the catalog', function () {
+    Http::fake(['127.0.0.1:8001/api/v1/sources*' => Http::response([
+        'items' => [[
+            'source_id' => 'local-worksheet', 'title' => 'Local worksheet', 'publisher' => 'Project team',
+            'version' => '1', 'verification_status' => 'unverified', 'source_type' => 'worksheet',
+            'historical' => true, 'confidential' => true, 'page_count' => null, 'hazards' => [],
+        ], [
+            'source_id' => 'local-plan', 'title' => 'Local plan', 'publisher' => 'Planning office',
+            'version' => '2015', 'verification_status' => 'local', 'source_type' => 'document',
+            'historical' => true, 'confidential' => true, 'page_count' => 42, 'hazards' => [],
+        ], [
+            'source_id' => 'local-pending-index', 'title' => 'Local document awaiting index', 'publisher' => 'Planning office',
+            'version' => '1', 'verification_status' => 'local', 'source_type' => 'document',
+            'historical' => true, 'confidential' => true, 'page_count' => null, 'hazards' => [],
+        ]], 'next_cursor' => null,
+    ])]);
+
+    $this->get('/sources')->assertOk()->assertSee('Local worksheet')->assertSee('unverified')
+        ->assertSee('Worksheet data is not verified official hazard or barangay evidence.')
+        ->assertSee('Private local document.')->assertSee('Historical planning reference; not a current advisory.')
+        ->assertSee('Pages')->assertSee('42')->assertDontSee('View source document')
+        ->assertSee('href="/knowledge/documents/local-worksheet"', false)->assertSee('Download XLSX')
+        ->assertSee('href="/knowledge/documents/local-plan#page=1"', false)->assertSee('Open local PDF')
+        ->assertSee('href="/knowledge/documents/local-pending-index#page=1"', false);
 });

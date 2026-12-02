@@ -21,16 +21,24 @@
         ['prompt' => 'Recent USGS earthquake reports', 'label' => 'USGS reports (supplementary)', 'description' => 'Optional non-Philippine feed; confirm with PHIVOLCS', 'icon' => 'radio', 'tone' => 'sky', 'title' => 'Fills an optional supplementary USGS earthquake query without sending; not an official Philippine agency feed.'],
     ];
     if (! $llmMode) {
-        array_pop($starterPrompts);
+        $starterPrompts = [
+            ['prompt' => 'What are the four thematic areas of the Baguio disaster risk reduction and management plan?', 'label' => 'Disaster plan priorities', 'description' => 'Four thematic areas in the LDRRM plan', 'icon' => 'book', 'tone' => 'teal'],
+            ['prompt' => 'What is the purpose of Baguio\'s earthquake contingency plan?', 'label' => 'Earthquake plan', 'description' => 'Purpose and response planning', 'icon' => 'activity', 'tone' => 'teal'],
+            ['prompt' => 'Which cluster manages evacuation camps in Baguio\'s hydrometeorological contingency plan?', 'label' => 'Evacuation camp roles', 'description' => 'Find the responsible response cluster', 'icon' => 'shield', 'tone' => 'teal'],
+            ['prompt' => 'According to the barangay worksheet, what is the landslide information for Irisan?', 'label' => 'Irisan worksheet', 'description' => 'Landslide information and its qualifications', 'icon' => 'mountain', 'tone' => 'teal'],
+            ['prompt' => 'What does "Needs validation" mean in the barangay worksheet?', 'label' => 'Understand worksheet labels', 'description' => 'What Needs validation means', 'icon' => 'help-circle', 'tone' => 'teal'],
+            ['prompt' => 'Show the landslide reference map.', 'label' => 'View a reference map', 'description' => 'Open and enlarge the supplied landslide map', 'icon' => 'map', 'tone' => 'teal'],
+            ['prompt' => 'Which barangays have Low landslide hazard in the worksheet?', 'label' => 'Filter worksheet entries', 'description' => 'Low landslide entries with their qualifications', 'icon' => 'book', 'tone' => 'teal'],
+        ];
     }
 
     $statusMetaFor = fn (string $status): array => match ($status) {
         'emergency' => ['heading' => 'Emergency', 'summary' => 'Contact emergency services now. SANDIG cannot dispatch responders.', 'icon' => 'alert-triangle', 'wrap' => 'border-2 border-red-600 bg-red-50 ring-4 ring-red-600/10', 'band' => 'bg-red-600 text-white', 'iconClass' => 'text-white', 'summaryClass' => 'text-red-50', 'metaClass' => 'text-red-100', 'isEmergency' => true, 'citationHeading' => 'References'],
-        'supported' => ['heading' => 'Supported by approved sources', 'summary' => 'Grounded in the approved sources listed below.', 'icon' => 'check-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-teal-100 bg-teal-50/70 text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
-        'partially_supported' => ['heading' => 'Partially supported', 'summary' => 'Some points could not be confirmed by approved sources. Treat them with caution.', 'icon' => 'alert-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-amber-100 bg-amber-50/80 text-amber-950', 'iconClass' => 'text-amber-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
+        'supported' => ['heading' => 'Supported by cited sources', 'summary' => 'Grounded in the sources listed below.', 'icon' => 'check-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-teal-100 bg-teal-50/70 text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
+        'partially_supported' => ['heading' => 'Partially supported', 'summary' => 'Based on the cited material; generated wording still needs checking.', 'icon' => 'alert-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-amber-100 bg-amber-50/80 text-amber-950', 'iconClass' => 'text-amber-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
         'out_of_scope' => ['heading' => 'Out of scope', 'summary' => 'SANDIG answers disaster preparedness questions only.', 'icon' => 'ban', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-slate-100 bg-slate-50 text-slate-900', 'iconClass' => 'text-slate-600', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
         'not_applicable' => ['heading' => 'SANDIG', 'summary' => null, 'icon' => 'shield', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'bg-white text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
-        default => ['heading' => 'Insufficient evidence', 'summary' => 'Approved sources did not contain enough information to answer reliably.', 'icon' => 'help-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-slate-100 bg-slate-50 text-slate-900', 'iconClass' => 'text-slate-600', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
+        default => ['heading' => 'Insufficient evidence', 'summary' => 'Knowledge sources did not contain enough information to answer reliably.', 'icon' => 'help-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-slate-100 bg-slate-50 text-slate-900', 'iconClass' => 'text-slate-600', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
     };
 
     $citationMetaFor = fn (array $citation): array => match (true) {
@@ -117,7 +125,7 @@
         <div class="space-y-1 border-t border-slate-200 px-3 py-3">
             <a href="{{ route('sources.index') }}" class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
                 <x-icon name="book" class="h-4 w-4 text-slate-500" />
-                Approved sources
+                Knowledge sources
             </a>
 
             <details id="settings-panel" class="group/settings rounded-lg">
@@ -134,14 +142,14 @@
                         <div>
                             <label for="setting-answer-mode" class="block font-semibold text-slate-800">Answer mode</label>
                             <select id="setting-answer-mode" name="answer_mode" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900">
-                                <option value="retrieval" @selected(! $llmMode)>RAG — retrieval only (default)</option>
-                                <option value="llm" @selected($llmMode)>Local AI — LLM generation</option>
+                                <option value="rag" @selected(! $llmMode)>Document RAG (default)</option>
+                                <option value="llm" @selected($llmMode)>Local AI — general assistance</option>
                             </select>
-                            <p class="mt-1 text-[11px] text-slate-600">Retrieval returns reviewed dictionary answers without an AI model or live lookups. Model settings apply only in Local AI mode.</p>
+                            <p class="mt-1 text-[11px] text-slate-600">Document RAG retrieves passages from your local documents and asks the local model to answer with citations. Local AI is optional general assistance. Web search is a separate switch.</p>
                         </div>
 
                         <div>
-                            <label for="setting-model" class="block font-semibold text-slate-800">Local AI model</label>
+                            <label for="setting-model" class="block font-semibold text-slate-800">Local model (both modes)</label>
                             <select id="setting-model" name="model" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20">
                                 @foreach ($availableModels as $m)
                                     <option value="{{ $m['name'] }}" @selected($activeModel === $m['name'])>
@@ -192,8 +200,8 @@
                         </div>
 
                         <div>
-                            <label for="setting-system-prompt" class="block font-semibold text-slate-800">System prompt (optional)</label>
-                            <textarea id="setting-system-prompt" name="system_prompt" rows="3" maxlength="2000" placeholder="Leave blank for default SANDIG instructions..." class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20">{{ $settings['system_prompt'] }}</textarea>
+                            <label for="setting-system-prompt" class="block font-semibold text-slate-800">Additional instructions (optional)</label>
+                            <textarea id="setting-system-prompt" name="system_prompt" rows="3" maxlength="2000" placeholder="Example: use a short checklist. Core safety and source rules always apply." class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20">{{ $settings['system_prompt'] }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-secondary w-full">Save chat settings</button>
@@ -212,7 +220,7 @@
                     <div>
                         <p class="flex items-center gap-1.5 font-semibold text-slate-800"><x-icon name="lock" class="h-3.5 w-3.5" /> Memory &amp; privacy</p>
                         <p class="mt-1 leading-relaxed">
-                            Chats stay in your server-side browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each, {{ $limits['hours'] }}h); only in Local AI mode are up to 16 prior turns sent to your local model. Web search is off by default in both modes; turning it on is optional (sending up to 200 characters of eligible questions to Brave Search if configured, or Wikipedia otherwise; toggle it in the composer). Optional browser GPS is permission-gated; if shared on a weather prompt, rounded coordinates (~2 decimal places) are sent to Open-Meteo for that single request and are never stored in chat history.
+                            Chats stay in your server-side browser session (up to {{ $limits['conversations'] }} chats and {{ $limits['messages'] }} messages each; conversations expire after {{ $limits['hours'] }}h without activity). Only Local AI forwards up to 16 prior turns to the local model; Document RAG uses the current question and its retrieved passages. Web search is off by default in both modes; turning it on is optional (sending up to 200 characters of eligible questions to Brave Search if configured, or Wikipedia otherwise; toggle it in the composer). Optional browser GPS is permission-gated; if shared on a weather prompt, rounded coordinates (~2 decimal places) are sent to Open-Meteo for that single request and are excluded from structured chat storage. Text you type or the model repeats can still be retained.
                         </p>
                     </div>
 
@@ -248,7 +256,7 @@
                 {{ $conversation['title'] ?? 'New chat' }}
             </h1>
             <span class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 md:inline-flex" title="Active answer mode">
-                {{ $llmMode ? $activeModel : 'RAG: retrieval only' }}
+                {{ $llmMode ? 'Local AI' : 'Document RAG' }} · {{ $activeModel }}
             </span>
             <a href="{{ route('chat.index') }}" class="btn btn-secondary hidden h-9 sm:inline-flex lg:hidden">
                 <x-icon name="plus" class="h-4 w-4" /> New chat
@@ -261,6 +269,25 @@
 
         <main id="thread" tabindex="-1" class="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain focus:outline-none">
             <div id="thread-messages" class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:py-8">
+                @if (! $llmMode && isset($knowledgeStatus))
+                    <section id="knowledge-status" aria-labelledby="knowledge-status-heading" data-ready="{{ $knowledgeStatus['ready'] ? 'true' : 'false' }}" class="rounded-xl border px-4 py-3 {{ $knowledgeStatus['ready'] ? 'border-teal-200 bg-teal-50/60' : 'border-amber-200 bg-amber-50/70' }}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 id="knowledge-status-heading" class="text-sm font-semibold text-slate-900">{{ $knowledgeStatus['ready'] ? 'Local knowledge ready' : 'Document RAG needs attention' }}</h2>
+                            <a href="{{ route('sources.index') }}" class="text-xs font-semibold text-teal-800 underline underline-offset-2">View knowledge sources</a>
+                        </div>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-700">{{ $knowledgeStatus['message'] }}</p>
+                        @if ($knowledgeStatus['document_count'] > 0)
+                            <p class="mt-1 text-xs text-slate-600">{{ $knowledgeStatus['indexed_documents'] }} / {{ $knowledgeStatus['document_count'] }} documents indexed · {{ $knowledgeStatus['chunk_count'] }} passages</p>
+                        @endif
+                        @if ($knowledgeStatus['historical'])
+                            <p class="mt-1 text-xs text-slate-600">Historical planning references describe their publication period; they are not current warnings.</p>
+                        @endif
+                        @if ($knowledgeStatus['confidential'])
+                            <p class="mt-1 text-xs text-slate-600">Private source material: answer excerpts stay within this local session. Share them only with permission.</p>
+                        @endif
+                    </section>
+                @endif
+
                 @if (! empty($statusMessage))
                     <p role="status" class="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-sm font-medium text-teal-900">
                         <x-icon name="check" class="h-4 w-4" /> {{ $statusMessage }}
@@ -275,7 +302,7 @@
                         </p>
                         <h2 id="hero-heading" class="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">Prepare before disaster strikes.</h2>
                         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                            Ask in English or Filipino. Mention your barangay or a landmark for local context. Every answer is labeled by how well approved sources support it.
+                            Ask in English or Filipino. Mention your barangay or a landmark for local context. Document RAG uses your indexed references and shows the source page beside its answer. Ask about preparedness, not a live safety prediction.
                         </p>
                     </section>
 
@@ -354,6 +381,8 @@
 
                                 <p id="answer-text-{{ $index }}" lang="{{ $message['language'] ?? 'en' }}" class="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-900 sm:text-base">{{ $message['content'] }}</p>
 
+                                <x-knowledge-evidence :message="$message" :prefix="'answer-'.$index" />
+
                                 @if ($meta['isEmergency'])
                                     <div class="mt-4 flex flex-col gap-3 rounded-xl bg-white p-4 ring-1 ring-red-200 sm:flex-row sm:items-center sm:justify-between">
                                         <p class="text-sm font-medium text-red-950">In the Philippines and in immediate danger? Call the national emergency hotline.</p>
@@ -372,7 +401,7 @@
                                 @endif
 
                                 @if ($citations !== [])
-                                    <details class="group/sources mt-4 rounded-xl border {{ $meta['isEmergency'] ? 'border-red-200 bg-white' : 'border-slate-200' }}" @if ($meta['isEmergency']) open @endif>
+                                    <details class="group/sources mt-4 rounded-xl border {{ $meta['isEmergency'] ? 'border-red-200 bg-white' : 'border-slate-200' }}" @if ($meta['isEmergency'] || collect($citations)->contains(fn ($c) => $c['kind'] === 'indexed_document' && $c['page'] !== null)) open @endif>
                                         <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
                                             <span class="flex min-w-0 items-center gap-2">
                                                 <span class="flex -space-x-1" aria-hidden="true">
@@ -384,10 +413,10 @@
                                             </span>
                                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open/sources:rotate-180" />
                                         </summary>
-                                        <ol class="space-y-2.5 border-t border-slate-100 p-3">
+                                        <ol class="max-h-[36rem] space-y-2.5 overflow-y-auto border-t border-slate-100 p-3">
                                             @foreach ($citations as $cIndex => $citation)
                                                 @php $cMeta = $citationMetaFor($citation); @endphp
-                                                <li class="flex items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm">
+                                                <li id="answer-{{ $index }}-citation-{{ $cIndex + 1 }}" tabindex="-1" class="flex scroll-mt-3 items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
                                                     <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $cMeta['number'] }}" aria-hidden="true">{{ $cIndex + 1 }}</span>
                                                     <div class="min-w-0 flex-1">
                                                         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -397,6 +426,18 @@
                                                         <p class="mt-0.5 text-xs font-medium text-slate-700">{{ $citation['publisher'] }}</p>
                                                         @if ($cMeta['note'] !== null)
                                                             <p class="mt-1 text-xs font-medium text-amber-950">{{ $cMeta['note'] }}</p>
+                                                        @endif
+                                                        @if (($citation['verification_status'] ?? 'approved') !== 'approved')
+                                                            <p class="mt-1 text-xs font-medium text-amber-900">{{ ($citation['source_type'] ?? 'document') === 'worksheet' ? 'Local worksheet · unverified source data' : 'Local reference · not independently verified' }}</p>
+                                                        @endif
+                                                        @if (! empty($citation['historical']))
+                                                            <p class="mt-1 text-xs text-slate-600">Historical reference; not a current warning.</p>
+                                                        @endif
+                                                        @if (! empty($citation['confidential']))
+                                                            <p class="mt-1 text-xs text-slate-600">Private source · share only with permission.</p>
+                                                        @endif
+                                                        @if (! empty($citation['source_note']))
+                                                            <p class="mt-1 text-xs text-slate-600">{{ $citation['source_note'] }}</p>
                                                         @endif
                                                         @if ($citation['passage'] !== null)
                                                             <blockquote class="mt-2 whitespace-pre-wrap border-l-2 border-slate-300 pl-3 text-xs leading-relaxed text-slate-700">{{ $citation['passage'] }}</blockquote>
@@ -411,6 +452,10 @@
                                                                 @endif
                                                             @endforeach
                                                         </dl>
+                                                        @php $documentUrl = \App\Services\KnowledgeEvidence::documentUrl($citation); @endphp
+                                                        @if ($documentUrl !== null)
+                                                            <p class="mt-2 text-xs"><a href="{{ $documentUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">{{ $citation['source_type'] === 'worksheet' ? 'Download XLSX' : 'Open PDF at page '.$citation['page'] }}</a></p>
+                                                        @endif
                                                         @if ($citation['url'] !== null)
                                                             <p class="mt-2 text-xs">
                                                                 <a href="{{ $citation['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">
@@ -464,7 +509,7 @@
         </main>
 
         <div class="max-h-[65%] shrink-0 overflow-y-auto overscroll-y-contain border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-            <form id="chat-form" data-answer-mode="{{ $settings['answer_mode'] }}" action="{{ route('chat.submit') }}" data-stream-url="{{ route('chat.stream') }}" method="post" class="group mx-auto max-w-3xl px-3 pb-2 pt-3 sm:px-4">
+            <form id="chat-form" data-answer-mode="{{ $settings['answer_mode'] }}" data-document-template="{{ route('knowledge.document', ['source' => 'asset-placeholder'], false) }}" data-map-template="{{ route('knowledge.map', ['map' => 'asset-placeholder'], false) }}" action="{{ route('chat.submit') }}" data-stream-url="{{ route('chat.stream') }}" method="post" class="group mx-auto max-w-3xl px-3 pb-2 pt-3 sm:px-4">
                 @csrf
                 <input type="hidden" id="conversation-id-input" name="conversation_id" value="{{ $conversation['id'] ?? '' }}">
 
@@ -478,7 +523,7 @@
                         <button type="button" data-close-location class="btn btn-secondary h-8 w-8 p-0" aria-label="Close location tools"><x-icon name="x" class="h-4 w-4" /></button>
                     </div>
                     <p class="mt-2 text-xs leading-relaxed text-slate-700">
-                        Checking your device position here stays only in this browser. In Local AI mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local AI prompt for that turn only. Coordinates are <strong>never</strong> sent to web search (Brave/Wikipedia) or saved in your chat history. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
+                        Checking your device position here stays only in this browser. In Local AI mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local AI prompt for that turn only. GPS fields are excluded from web search and chat storage; coordinates typed in a question or repeated in an answer can still be retained as text. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" id="locate-device-btn" class="btn border border-teal-700 bg-white py-1.5 text-teal-800 hover:bg-teal-50">
@@ -548,22 +593,22 @@
                 <details id="privacy-disclosure" class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 text-[11px] leading-relaxed text-slate-600">
                     <summary id="composer-hint" class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 gap-y-1 text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
                         <span>
-                            <strong>Before you send:</strong> Web search is off by default in both answer modes. In RAG mode, turning it on adds related links without changing the stored answer. GPS is optional and permission-gated. Academic prototype; check PHIVOLCS/PAGASA for official advisories.
+                            <strong>Before you send:</strong> Web search is off by default in both answer modes. Document RAG answers from local sources; optional web results are shown separately as related links. GPS is optional and permission-gated. Academic prototype; check PHIVOLCS/PAGASA for official advisories.
                         </span>
                         <span class="font-semibold text-teal-800 underline underline-offset-2">Privacy &amp; external services</span>
                     </summary>
                     <dl class="mt-2 space-y-1.5 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional web search (both modes):</dt>
-                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. Live <strong>Open-Meteo</strong> weather checks (on weather prompts), optional <strong>USGS</strong> earthquake checks (when server-enabled and requested), and opt-in <strong>OpenStreetMap</strong> map tiles are separate from this toggle.</dd>
+                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Retrieved passages are not included in the web query; text you paste into the question is part of the query. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. In Local AI mode, live <strong>Open-Meteo</strong> weather checks (on weather prompts) and optional <strong>USGS</strong> earthquake checks are separate from this toggle. The optional <strong>OpenStreetMap</strong> reference map also makes separate tile requests.</dd>
                         </div>
                         <div>
                             <dt class="inline font-semibold text-slate-900">Optional GPS location:</dt>
-                            <dd class="inline">Never read automatically on page load. Requested only on location-dependent prompts in Local AI mode or in Location tools, and always permission-gated. If granted on a weather prompt, coordinates rounded to 2 decimal places (~1.1 km) are sent to <strong>Open-Meteo</strong> for that single estimate, and rounded coordinates are passed to your local Ollama model for that single turn. Coordinates are never sent to Brave/Wikipedia and are never stored in session chat history or PostgreSQL. Denying permission never blocks chat.</dd>
+                            <dd class="inline">Never read automatically on page load. Requested only on location-dependent prompts in Local AI mode or in Location tools, and always permission-gated. If granted on a weather prompt, coordinates rounded to 2 decimal places (~1.1 km) are sent to <strong>Open-Meteo</strong> for that single estimate, and rounded coordinates are passed to your local Ollama model for that single turn. GPS fields are not sent to Brave/Wikipedia or stored in chat history. Coordinates typed in a question or repeated in an answer are still part of that text. Denying permission never blocks chat.</dd>
                         </div>
                         <div>
                             <dt class="inline font-semibold text-slate-900">Chat history &amp; retention:</dt>
-                            <dd class="inline">Messages and model settings are stored in your server-side browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each, {{ $limits['hours'] }} hours) and can be deleted anytime from the sidebar. Avoid typing sensitive personal data; server-side sessions in PostgreSQL may persist in database backups until rotated.</dd>
+                            <dd class="inline">Messages and model settings are stored in your server-side browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each, expiring after {{ $limits['hours'] }} hours without conversation activity) and can be deleted anytime from the sidebar. Avoid typing sensitive personal data; server-side sessions in PostgreSQL may persist in database backups until rotated.</dd>
                         </div>
                     </dl>
                 </details>

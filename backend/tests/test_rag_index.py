@@ -13,6 +13,7 @@ from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
 from sandig.llmrag_api import create_app
+from sandig.llmrag_chat import RagChatEngine
 from sandig.rag_catalog import SCHEMA, CatalogError, Manifest, connect, list_sources
 from sandig.rag_index import Chunk, OllamaEmbedder, cleanup, deactivate, extract, passages, publish, retrieve, stage, version
 from sandig.rag_source_cli import ROOT, open_collection
@@ -133,15 +134,16 @@ def test_public_chat_filters_and_withdraws_excerpts(isolated_catalog):
             stage(connection, manifest, '0' * 64, [Chunk('Synthetic exercises', excerpt)])
             if source_id != 'draft':
                 publish(connection, collection, embedder, source_id, 'v1', 'test', 'synthetic')
-    with TestClient(create_app('token', isolated_catalog)) as client:
+    offline = RagChatEngine(transport=httpx.MockTransport(lambda _request: httpx.Response(503)))
+    with TestClient(create_app('token', isolated_catalog, rag_chat=offline)) as client:
         request = {'answer_mode': 'llm', 'message': 'What is the landslide preparation exercise?', 'response_detail': 'detailed'}
         headers = {'Authorization': 'Bearer token'}
         kit_reply = client.post('/api/v1/chat', headers=headers, json={'answer_mode': 'llm', 'message': 'What goes in a go-bag?'}).json()
-        assert [item['source_id'] for item in kit_reply['citations']] == ['kit-fixture']
+        assert kit_reply['citations'][0]['kind'] == 'curated_guidance'
         response = client.post('/api/v1/chat', headers=headers, json=request)
         assert response.status_code == 200
         body = response.json()
-        assert body['evidence_status'] == 'partially_supported'
+        assert body['evidence_status'] == 'insufficient_evidence'
         assert [item['source_id'] for item in body['citations']] == ['eligible']
         assert body['citations'][0]['passage'] == excerpt
         assert 'safe street' not in body['answer']

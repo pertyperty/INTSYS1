@@ -1,38 +1,91 @@
-# Laravel-FastAPI contract (v1)
+# Laravel–FastAPI contract (v1)
 
-The Python service implements the [OpenAPI definition](openapi.v1.yaml) for liveness, installed-model discovery, synchronous and streaming chat, and read-only source and barangay catalogs. FastAPI provides `/openapi.json` on loopback, and `backend/tests/test_llmrag_api.py` enforces route, field, and security parity with `docs/openapi.v1.yaml`. Laravel throttles browser requests and reports upstream failures without exposing internal details or tokens.
+[openapi.v1.yaml](openapi.v1.yaml) is the machine-readable contract. The backend exposes the same schema at `/openapi.json`; automated tests compare routes, fields, required properties and authentication. The default answer mode is **`rag`**.
 
-## Security & transport boundaries
-- The browser talks only to Laravel (`main/`). FastAPI binds on loopback/local interfaces with no public CORS and no public Ollama exposure.
-- `GET /api/v1/health` is liveness-only (`200 {"status": "ok"}`). All other endpoints (`GET /api/v1/models`, `POST /api/v1/chat`, `POST /api/v1/chat/stream`, `GET /api/v1/sources`, `GET /api/v1/locations/barangays`) require the server-only Bearer token (`SANDIG_SERVICE_TOKEN`).
-- Laravel enforces CSRF, per-session serialization locks (`block(120, 10)` on chat routes), rate limits (`20/min` on `/chat` and `/chat/stream`; `30/min` on `/sources`, `/settings`, and delete routes), strict upstream payload validation, HTML escaping, and HTTPS-only link rendering.
+## Endpoints and authentication
 
-## Model discovery (`GET /api/v1/models`)
-- Returns `{default_model: string, models: [{name: string, size: int}]}` from local Ollama `/api/tags`, excluding embedding models (`*embed*`). Defaults to `SANDIG_CHAT_MODEL` (`llama3.1:8b`).
+The browser calls Laravel. FastAPI is a loopback service with a server-only `SANDIG_SERVICE_TOKEN`; the token must match the Laravel setting. `/api/v1/health` is public liveness. All other application API routes require `Authorization: Bearer <token>`.
 
-## Chat (`POST /api/v1/chat` and `POST /api/v1/chat/stream`)
-- **Request fields:**
-  - `message` (required, 1–4,000 non-whitespace chars), `conversation_id` (optional UUID), `barangay_id` (optional listed PSA code; unknown IDs return `422` on non-emergency routes), `language` (`en` | `fil` | `auto`, default `en` at raw API, `auto` from Laravel), `response_detail` (`brief` | `standard` | `detailed`, default `standard`).
-  - `answer_mode`: `retrieval` (default) or `llm`. Retrieval returns the stored answer with `model: null`, `checked_at: null`, and `web_search_used: false` by default. It ignores history, GPS, and model parameters. Opt-in web search appends related links for eligible prompts without changing the answer or evidence status. On the NDJSON route, it emits one `token` between `meta` and `done`.
-  - `allow_web_search` and `auto_web_search` (strict booleans, default `false` at raw API; Laravel defaults both to `false` in either mode and persists the composer switch in session).
-  - `history` (optional list of up to 20 `{role: 'user'|'assistant', content}` turns; Laravel forwards up to the last 16 turns from the active session for local LLM memory).
-  - Optional LM Studio-style parameters: `model`, `temperature` (`0.0–1.5`), `top_p` (`0.1–1.0`), `max_tokens` (`64–2048`), `num_ctx` (`1024–16384`), `system_prompt` (up to 2,000 chars).
-  - Optional `location`: `{latitude, longitude, accuracy?}`. Sent by Laravel only for a single location-dependent request when the user grants browser geolocation permission; **never** persisted to Laravel session history or PostgreSQL.
-- **Streaming format (`POST /api/v1/chat/stream`):** Returns `application/x-ndjson` lines:
-  1. `{"type": "meta", "language": ..., "response_type": ..., "evidence_status": ..., "citations": [...], "web_search_used": ..., "checked_at": ..., "model": ...}`
-  2. Zero or more `{"type": "token", "text": "..."}` chunks (live `<think>...</think>` blocks are stripped before emission)
-  3. `{"type": "done", "answer": "..."}`
-  - Laravel's `POST /chat/stream` emits an initial `{"type": "conversation", "id", "title", "url", "delete_url"}` event for real-time sidebar updates, proxies sanitized `meta`, `token`, and `done` events, and saves the completed turn to the session.
-- **Deterministic routing & evidence semantics (document and provider paths apply only to Local AI):**
-  - **Active emergencies (`emergency` / `emergency`):** Short-circuit immediately before retrieval, external calls, or Ollama (`web_search_used: false`, `model: null`).
-  - **Explicit unrelated / prompt-injection (`refusal` / `out_of_scope`):** Deterministic refusal without web search or LLM invocation (`web_search_used: false`, `model: null`).
-  - **Primary RAG (`preparedness` / `partially_supported`):** Semantic retrieval via ChromaDB + `qwen3-embedding:0.6b` enforces the strict browser publication gate (`ACTIVE`, `chat_language == language`, `jurisdiction == 'philippines'`, requested `hazard` in `hazards`), with PostgreSQL lexical fallback (`rag_chat_evidence.py`). Because generated prose is not claim-level verified, LLM answers grounded in indexed documents are labeled `partially_supported` (`supported` remains reserved).
-  - **Live supplementary weather / USGS (`live_update` / `partially_supported`):** Weather prompts query **Open-Meteo** (`api.open-meteo.com`) when `SANDIG_ENABLE_WEATHER=true`, rounding any shared GPS coordinates to 2 decimal places (`~1.1 km`) or using Baguio's fixed reference point (`16.4023, 120.5960`) when no GPS is provided. `Recent USGS earthquake reports` queries USGS when `SANDIG_ENABLE_USGS=true`. Both are separate from the Web search toggle and never replace official PAGASA/PHIVOLCS warnings.
-  - **Unverified local hazard claims & official warning requests (`hazard_assessment` / `insufficient_evidence`):** Skip web search (`web_search_used: false`), inject a mandatory safety-limitation prompt prohibiting local safety or active-warning claims, and direct users to PHIVOLCS, PAGASA, or Baguio City DRRMO.
-  - **Supplementary web search (`web_search` citations):** When enabled and eligible, `external.py` sends up to 200 characters of trimmed query text to **Brave Search** (if `SANDIG_BRAVE_SEARCH_KEY` is configured) or **Wikipedia** (`en.wikipedia.org` / `tl.wikipedia.org`, free fallback). Coordinates and chat history are never sent to web search. Web search links never upgrade `evidence_status` (absent-corpus replies remain `insufficient_evidence`) and are displayed under `Related links (not evidence for this answer)`.
-  - **Greetings / thanks (`general_information` / `not_applicable`):** Skip web search and render without an evidence warning banner.
-  - **Offline Ollama fallback:** If Ollama is unreachable, `fallback_when_ollama_offline()` returns live weather context, a matching PostgreSQL excerpt, bundled offline `rag_curated_answers.py` (for narrowly matched go-bag/landslide prompts), or an explicit Ollama-offline notice.
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/v1/health` | Liveness only: `{"status":"ok"}`. It does not assert model/index readiness. |
+| `GET /api/v1/knowledge/status` | Local manifest, index freshness, configured model availability and counts. |
+| `GET /api/v1/knowledge/maps/{map_id}` | One of the six allowlisted original map images; private/no-store. |
+| `GET /api/v1/knowledge/documents/{source_id}` | A manifest-listed PDF or XLSX original; private/no-store. |
+| `GET /api/v1/models` | Verified installed local chat models, excluding embedding and cloud/remote models, and default model. |
+| `POST /api/v1/chat` | Complete structured response. |
+| `POST /api/v1/chat/stream` | NDJSON response. RAG prose is buffered until validated. |
+| `GET /api/v1/sources` | Paginated source metadata, including private local and provisional worksheet sources. |
+| `GET /api/v1/locations/barangays` | Pinned 129-name roster; no geometry or hazard classifications. |
 
-## Catalogs (`GET /api/v1/locations/barangays` and `GET /api/v1/sources`)
-- `GET /api/v1/locations/barangays` returns `{barangays: [{id, name}], source: {publisher, url, as_of}}` from the pinned local PSA snapshot (129 Baguio barangays, `2025-07-31`), without PostgreSQL or internet access. No geometry or hazard classifications are returned.
-- `GET /api/v1/sources` lists active, approved, unexpired source metadata in stable `source_id` order with opaque HMAC-signed continuation cursors (`422` on tampered cursor, `503` if configured DB is unreachable, empty list if `SANDIG_DATABASE_URL` is blank).
+Readiness returns `status`, `ready`, `message`, `document_count`, `indexed_documents`, `chunk_count`, `embedding_model`, `chat_model`, `historical` and `confidential`. Failure states distinguish missing/invalid manifests, missing/stale indexes and unavailable models. The response exposes no filesystem paths or raw source text. A ready result means the prerequisites are available; a cited live answer is still required for demonstration acceptance.
+
+## Chat request
+
+| Field | Meaning |
+| --- | --- |
+| `message` | Required nonblank string, up to 4,000 characters. |
+| `answer_mode` | `rag` by default; optional `llm`; explicit legacy `retrieval`. |
+| `language` | `en`, `fil` or `auto`. Raw API default is `en`; Laravel requests `auto`. |
+| `response_detail` | `brief`, `standard` (default) or `detailed`. RAG retrieves up to 4, 4 or 5 passages. |
+| `allow_web_search`, `auto_web_search` | Strict booleans; both default false. The browser exposes one independent switch. |
+| `conversation_id` | Optional UUID used by the gateway. |
+| `barangay_id` | Optional listed identifier; invalid IDs receive 422 outside emergency short-circuits. |
+| `history` | Up to 20 user/assistant turns; Laravel forwards at most 16 and only in Local AI mode. |
+| `model` | Optional installed chat-model name; default `qwen2.5:3b`. |
+| `temperature`, `top_p` | Optional generation settings: 0–1.5 and 0.1–1.0. Exact-quote RAG fixes temperature at zero. |
+| `max_tokens`, `num_ctx` | Optional 64–2,048 output tokens and 1,024–16,384 context tokens for Local AI. Quote selection uses a fixed 64-token budget for span IDs and at least 8,192 context tokens. |
+| `system_prompt` | Optional style preference, up to 2,000 characters; cannot replace the invariant source/safety rules. |
+| `location` | Optional latitude, longitude and accuracy. Used only for a single consented Local AI request; never persisted in conversation history. |
+
+Document RAG ignores history and location as evidence. Explicit dictionary mode ignores generation parameters. The schema forbids unknown fields.
+
+## Responses and evidence status
+
+Every completed answer includes `answer`, `language`, `response_type`, `evidence_status`, `citations`, `web_search_used`, `checked_at` and nullable `model`. Rich evidence arrays default to empty: `source_quotes`, `maps`, and `worksheet_results`.
+
+| Result | Response type / evidence status |
+| --- | --- |
+| Validated model-selected source quotations | `preparedness` / `partially_supported` |
+| Supplied reference map or provisional workbook lookup | `hazard_assessment` / `partially_supported` |
+| Missing/insufficient evidence or rejected generation | `refusal` / `insufficient_evidence` |
+| Historical sources cannot establish current local safety | `hazard_assessment` / `insufficient_evidence` |
+| Explicit unrelated task | `refusal` / `out_of_scope` |
+| Matched active emergency | `emergency` / `emergency` |
+| Greeting/thanks | `general_information` / `not_applicable` |
+
+`checked_at` is null for local references; index time and webpage retrieval date are not observations of current hazards. The model selects source span IDs in completed structured JSON. Invalid, repeated or out-of-range IDs reject the entire result. The backend assembles the original text, citation indices and contained search phrases and checks them against whitespace-normalized source passages; it does not accept rewritten quotation text from the model. Exact text can still be irrelevant, incomplete or dated, so the result remains partially supported.
+
+`source_quotes` contains at most four objects with `citation` (one-based), `text` (at most 1,200 characters/100 words), and `search_text` (at most 240 characters/24 words). Source-language spelling and punctuation are retained even when the surrounding interface is Filipino. The browser provides copy buttons and a local PDF-page link.
+
+`maps` contains up to six objects with a fixed `id`, `title`, `alt`, and `note`. Valid IDs are `landslide`, `seismic`, `sinkhole`, `forest-fire`, `physical-environmental`, and `fault-lines`. A map result does not invent a document citation or infer a barangay classification from pixels.
+
+`worksheet_results` contains up to 129 records with `barangay`, actual `row`, `hazard`, qualified `value`, `note`, `source_id`, and one-based `citation`. Structured queries scan the current XLSX directly and can return all matching rows; nearest-neighbor retrieval is not treated as a complete filtered list. Class filters match the recorded class, not words such as “low confidence,” and preserve uncertainty. Named-area results are records from the provisional worksheet, not a safety determination.
+
+Citation fields include `kind`, `source_id`, `version`, `title`, `publisher`, optional HTTPS `url`, `page`, `section`, `publication_date`, `observed_at`, `passage`, `historical`, `confidential`, `source_type`, `verification_status` and `source_note`. PDF pages are one-based physical PDF pages. Workbook citations use `section: "Barangays row N — Name"` with `page: null`. Workbook status is forced to `unverified`; importing a worksheet cannot turn it into an approved hazard assessment.
+
+Web links have `kind: web_search` and remain supplementary. Enabling web search in RAG sends only the original question to the provider; retrieved private passages are not sent. Search results do not replace local evidence or upgrade its status.
+
+## NDJSON lifecycle
+
+FastAPI emits:
+
+1. `{"type":"meta", ...validated response metadata...}`
+2. One or more `{"type":"token","text":"..."}` events
+3. `{"type":"done","answer":"..."}`
+
+Document RAG performs quote selection and validation first, then sends its completed answer through this transport. Rich evidence is carried in the `meta` event and retained on reload. Structured map/worksheet responses use the same contract without model inference. Local AI can stream progressively. A Local AI failure after partial output emits `error` and no successful `done`; a partial response is not stored as a completed exchange. Model output ending without an explicit completion is an error.
+
+Laravel also emits a provisional `conversation` event containing the conversation identifier and URLs. The browser commits navigation/sidebar state only after successful completion. The gateway requires valid metadata before tokens and an explicit terminal `done` before saving. It reloads the latest session under a lock and checks the pending stream token before recording the exchange; a deleted conversation or canceled stream cannot be restored by a late response.
+
+Laravel sanitizes metadata rather than forwarding arbitrary upstream fields, escapes text, renders only HTTPS citation links, and preserves source locators and provisional flags on reload. An upstream HTML/JSON error, malformed stream or missing completion returns a visible error instead of a success-shaped answer.
+
+## Catalogs and route controls
+
+The source catalog combines local manifest metadata with any separately configured legacy PostgreSQL sources. Metadata is sorted by source ID and paginated with HMAC-signed cursors; malformed cursors return 422. Official online supplements retain HTTPS source URLs and retrieval dates. Private originals are available only through the authenticated backend and the loopback-only Laravel `/knowledge/documents/{source}` and `/knowledge/maps/{map}` proxies. These routes validate identifiers, MIME types and byte ranges, reject redirects and use no-store headers. They do not expose arbitrary filesystem paths or public static copies. Local index unavailability is shown separately from the existence of manifest metadata.
+
+The gateway validates at most 160 citations and preserves row/quote citation indices. Rich metadata is bounded to 1 MiB; conversation history has a 4 MiB budget that evicts older complete exchanges. A partially-supported map response may have no textual citation only when validated map metadata is present. Document RAG uses a 210-second upstream timeout and 240-second PHP/route lock; the private quote selector has a 180-second read timeout. Local AI retains its shorter 90/120-second request timeouts.
+
+The barangay roster is a pinned PSA-name snapshot dated 2025-07-31. It identifies names only and must not be interpreted as current geographic boundaries or a hazard dataset.
+
+Laravel uses CSRF, session serialization and separate throttle groups: chat submissions are limited to 20/minute; settings, deletion and source-page routes each have their own 30/minute group. The default launcher keeps Laravel, FastAPI and Ollama on loopback. See [architecture](architecture.md) for data boundaries and [validation](validation.md) for tested behavior and limits.
