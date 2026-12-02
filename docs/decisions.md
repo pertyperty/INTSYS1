@@ -1,6 +1,8 @@
 # Architecture decisions
 
-- **Chat overhaul: separate history, location and fallback.** Persist recent turns only in the Laravel session, which avoids accounts and cross-device storage for the prototype. Do not forward chat history or browser GPS to FastAPI. Infer reply language with a small deterministic cue set rather than depend on model availability or send personal content to another provider. Default automatic web fallback on in the browser, but constrain requests to preset searches for general preparedness without eligible indexed evidence. Keep curated guidance, search links and current reports distinctly labeled.
+- **Post-defense: default to curated retrieval with web search off.** Load and validate reviewed bilingual answer JSON files recursively at startup. Keep safety rules separate from answer data. Treat outbound search as an independent opt-in that supplies related links, not answer evidence. Only separately selected Local AI mode may use the model, session context, or permission-gated coordinates.
+
+- **Chat overhaul: separate history, location and fallback.** Persist recent turns only in the Laravel session, which avoids accounts and cross-device storage for the prototype. Infer reply language without requiring a model. Keep curated guidance, search links and current reports distinctly labeled. The post-defense decision supersedes the previous browser search defaults.
 
 - **Phase 5: keep external results separate by purpose.** Prefer a documented, bounded supplementary feed to fragile scraping of authoritative bulletin pages. Link Philippine agencies without claiming their current status. General web search is an explicit, link-only operation behind the evidence boundary; unverified results never alter evidence strength. Use process-local throttles for this workstation; require budget and egress controls before distributed deployment.
 

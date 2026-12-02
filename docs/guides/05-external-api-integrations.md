@@ -1,45 +1,43 @@
 # 05 - External API integrations
 
+The default **RAG — retrieval only** mode uses the local [answer dictionary](10-curated-answers.md). The model, search, feeds, and GPS forwarding described below apply only after choosing **Local AI — LLM generation** and saving the setting.
+
 ## Purpose and prerequisites
 
-Test supplementary observations and optional search without presenting SANDIG as an official service. Start FastAPI and Laravel using [Getting started](01-getting-started.md). External services are not required for preparedness chat or emergency routing. Keep credentials in the ignored root `.env` only.
+SANDIG uses optional outbound providers to supplement local RAG documents without claiming official government endorsement. Start FastAPI and Laravel using [Getting started](01-getting-started.md). Keep API keys in the ignored root `.env` only — never in Laravel, browser assets, or Git.
 
-## Enable and verify USGS observations
+## Web search (Off by default, opt-in)
 
-1. Set `SANDIG_ENABLE_USGS=true` in the root `.env` and restart FastAPI. No key is required. Leave it false for offline demos or when outbound access is prohibited.
-2. Send `Recent USGS earthquake reports` in chat. Expect labeled supplementary reports or a no-match notice with a checked time. The feed covers M2.5+ reports in the past day; SANDIG filters to 116–128 degrees E and 4–22 degrees N, a broad rectangle, not Philippine jurisdiction or barangay boundaries. Up to three event times are returned in UTC. A matching observation does not establish local shaking or safety; no match does not establish that there were no earthquakes.
-3. Send `Latest earthquake bulletin in Baguio` and `Latest typhoon warning in Baguio`. Expect no claim of verification, with directions to PHIVOLCS or PAGASA. For disabled, stale or failed USGS, expect an explicit verification limitation and no checked timestamp. If the network recovers, retry after 60 seconds.
+- **Default behavior:** In the browser composer, **Web search** defaults to **Off** in either mode (`allow_web_search: false`, `auto_web_search: false`). A pre-use **Before you send / Privacy & external services** disclosure appears below the composer before the first message.
+- **What is sent:** For eligible non-emergency, non-greeting, non-blocked, non-unverified-local/warning questions, FastAPI sends up to **200 characters of trimmed query text** to:
+  1. **Brave Search API** (`api.search.brave.com`) when `SANDIG_BRAVE_SEARCH_KEY` is configured in root `.env`, or
+  2. **Wikipedia Search API** (`en.wikipedia.org` / `tl.wikipedia.org`) as a free zero-key fallback when `SANDIG_BRAVE_SEARCH_KEY` is blank.
+- **Privacy limits:** Browser GPS coordinates and prior chat history (`history`) are **never** sent to Brave or Wikipedia.
+- **Turning Web search Off:** Toggle **Web search** to **Off** in the composer before sending. The setting is remembered in your browser session, prevents all Brave/Wikipedia calls (`web_search_used: false`), and instructs the local LLM not to claim online searches or invent URLs.
+- **Evidence boundary:** RAG mode only adds related links; it discards snippets and keeps the stored reply unchanged. Web search links never upgrade `evidence_status` (absent-corpus replies stay `insufficient_evidence`) and render under **Related links (not evidence for this answer)** with an amber external-search notice.
+- **Untested live key caveat:** Authenticated live Brave Search has not been verified with a paid key in this review pass (automated tests mock HTTP responses). Review [Brave pricing](https://api-dashboard.search.brave.com/documentation/pricing) and [privacy notice](https://api-dashboard.search.brave.com/documentation/resources/privacy-notice) before using a real key.
 
-The [USGS summary feed](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) is documented as updating every minute. No key or service guarantee is assumed. SANDIG performs at most one refresh attempt per minute per process and uses only a validated snapshot. Follow [USGS attribution guidance](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits).
+## Live weather estimates (Open-Meteo — separate from Web search toggle)
 
-## Check Baguio weather
+1. Enabled by default (`SANDIG_ENABLE_WEATHER=true` in root `.env`; set `false` and restart FastAPI to disable).
+2. Asking a weather question (e.g., `How is the weather in Baguio?`, `What is the weather near me?`, `May bagyo ba dito ngayon?`) fetches a model-based estimate from **Open-Meteo** (`api.open-meteo.com`, cached 60s per rounded coordinate pair).
+3. If the user grants optional browser GPS permission on a location prompt, coordinates are **rounded to 2 decimal places (~1.1 km)** before calling Open-Meteo. If GPS is denied or absent, Open-Meteo uses Baguio City's fixed reference point (`16.4023, 120.5960`).
+4. Results are labeled `Supplementary live feed` with a `Checked:` timestamp and never substitute for official **PAGASA** warnings. Asking `Latest typhoon warning in Baguio` skips web search, states that SANDIG has no live PAGASA feed, and directs the user to PAGASA.
 
-1. Start your local services and send `Is there a storm happening here?` or `May bagyo ba dito ngayon?`. Expect a Baguio City model estimate with a Philippine time, or an explicit unavailable notice. No location permission is needed; the request uses a fixed city point, never your device coordinates.
-2. Check the PAGASA pointer separately. An Open-Meteo estimate cannot confirm that a storm or official warning is active or that an area is safe. `Latest typhoon warning in Baguio` still directs you to PAGASA without claiming to have checked its bulletin.
-3. To disable outbound weather lookups, set `SANDIG_ENABLE_WEATHER=false` in the root `.env` and restart FastAPI. If the feed fails or its data is stale, SANDIG does not show an old estimate as current.
+## Optional USGS earthquake reports (separate from Web search toggle)
 
-## Enable and verify web fallback
+1. Disabled by default (`SANDIG_ENABLE_USGS=false`). Set `SANDIG_ENABLE_USGS=true` in root `.env` and restart FastAPI to enable.
+2. Sending `Recent USGS earthquake reports` fetches the past-24h M2.5+ summary feed filtered to `116–128° E, 4–22° N` (a broad bounding box, not Philippine jurisdiction) with a 60s cache and strict freshness validation.
+3. Labeled `Supplementary live feed`; never replaces official **PHIVOLCS** bulletins.
 
-1. If approved, create a Brave Search API subscription/key for **Web Search**. Review [pricing and quotas](https://api-dashboard.search.brave.com/documentation/pricing) and the [privacy notice](https://api-dashboard.search.brave.com/documentation/resources/privacy-notice). Add the key as `SANDIG_BRAVE_SEARCH_KEY` to the ignored root `.env`, then restart FastAPI. Keep the key empty to disable search. Never put it in Laravel, browser code, output, or screenshots.
-2. With **Web search** on, use **Send with web search (this request only)** for `How do I prepare for earthquakes?`. Expect up to four links from approved publisher domains, with Philippine publishers prioritized, or a notice if none are available. Ordinary **Send** searches automatically only when general preparedness is eligible and neither the approved catalog nor bundled guidance matches. Switching **Web search** off prevents both Brave paths, but does not disable a separately requested weather check. Brave receives a preset topic, a Baguio/Philippines keyword bias and optional language terms, not the message, transcript, barangay, or coordinates.
-3. For `My house is on fire` as a simulated question, verify emergency priority with search enabled. Do not dial any number during testing. Find the backend regression tests with `./.venv/Scripts/python.exe -m pytest backend/tests/test_external.py -q`. They use controlled HTTP responses without spending credits.
-4. An authenticated live Brave check still requires an approved key. If the check returns no links, wait five seconds, check your subscription/authentication and network access, and leave the feature disabled if verification fails. The per-process throttle is not a distributed budget. Review provider terms and enforce a shared budget before a multi-worker rollout.
-
-## Provider selection and safety
+## Provider summary
 
 | Provider | Status and limits |
 | --- | --- |
-| [PAGASA](https://www.pagasa.dost.gov.ph/) and [PHIVOLCS](https://earthquake.phivolcs.dost.gov.ph/) | Authoritative bulletin pointers only. Public pages were reachable; a stable approved warning API or republication agreement was not confirmed. Obtain agency approval and validate coverage/issue timestamps before building a connector. |
-| [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search) | Optional authenticated, prepaid API. SANDIG makes at most one attempt per five seconds per process. Results are transient, unverified links with no snippets, page content, or publication dates. |
-| [SearXNG](https://docs.searxng.org/dev/search_api.html) | Deferred. Running a private instance with JSON enabled adds maintenance, engine usage terms, and availability requirements. Public instances need not support JSON. |
-| [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Enabled by default for the local prototype. Supplementary model estimates only, never official warnings. Checks a fixed Baguio City point at most once a minute per process. Review [terms and attribution](https://open-meteo.com/en/terms) before deployment. |
+| [PAGASA](https://www.pagasa.dost.gov.ph/) & [PHIVOLCS](https://earthquake.phivolcs.dost.gov.ph/) | Static official portal pointers only. No machine-readable official warning API is integrated (deferred). |
+| [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search) | Optional authenticated API (`SANDIG_BRAVE_SEARCH_KEY`). Sends up to 200 chars of trimmed eligible query text; returns up to 4 HTTPS links + plain-text snippets as unverified supplementary context. |
+| [Wikipedia API](https://www.mediawiki.org/wiki/API:Search) | Free zero-key fallback (`en.wikipedia.org` / `tl.wikipedia.org`) when `SANDIG_BRAVE_SEARCH_KEY` is blank. Sends up to 200 chars of trimmed eligible query text; returns up to 3 HTTPS links + stripped text snippets. |
+| [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Enabled by default (`SANDIG_ENABLE_WEATHER=true`). Model-based estimates only; uses 2-decimal rounded GPS if granted, else fixed Baguio point; separate from Web search toggle. |
+| [USGS GeoJSON Feed](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | Disabled by default (`SANDIG_ENABLE_USGS=false`). Supplementary regional M2.5+ reports only; separate from Web search toggle. |
 
-Outbound calls use fixed HTTPS hosts, refuse redirects and never fetch result pages. Do not use search links as evidence for critical or current claims.
-
-## Completion checklist
-
-- [ ] Default chat works with external services disabled and no location selected.
-- [ ] USGS shows separate provenance, scope limits and a safe offline fallback.
-- [ ] If enabled, authenticated search was verified, indexed evidence took precedence, and the off setting prevented all general search.
-- [ ] Keys and personal data are absent from the repository, browser and provider requests.
-- [ ] No official data ingestion, deployment approval, or agency endorsement is inferred.
+All outbound calls use fixed HTTPS hosts, refuse redirects, enforce strict byte/time budgets, and never follow/scrape result URLs.

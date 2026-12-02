@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from sandig.benchmark import CASES, run_case
+from sandig.llm_benchmark import CASES, run_case
 
 
 @pytest.mark.parametrize('with_evidence', [False, True])

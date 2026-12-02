@@ -166,6 +166,7 @@ components:
         barangay_id: { type: [string, 'null'], minLength: 1, maxLength: 64, default: null }
         language: { type: string, enum: [en, fil, auto], default: en }
         response_detail: { type: string, enum: [brief, standard, detailed], default: standard }
+        answer_mode: { type: string, enum: [retrieval, llm], default: retrieval }
         allow_web_search: { type: boolean, default: false }
         auto_web_search: { type: boolean, default: false }
         history:

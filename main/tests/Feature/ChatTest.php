@@ -50,7 +50,39 @@ beforeEach(function () {
     $this->chatInput = ['message' => 'How do I prepare?'];
 });
 
-test('chat shell renders model settings, streaming form, web search on by default, and no explicit web button', function () {
+test('retrieval without web search is the default and model settings stay LLM only', function () {
+    fakeChat();
+
+    $this->get('/')->assertOk()
+        ->assertSee('data-answer-mode="retrieval"', false)
+        ->assertSee('RAG: retrieval only')
+        ->assertSee('id="web-search-switch"', false)
+        ->assertSee('id="web-search-state" class="font-semibold">Off', false);
+    Http::assertNothingSent();
+
+    $this->post('/chat', $this->chatInput + ['latitude' => 16.4, 'longitude' => 120.6])
+        ->assertStatus(303);
+    expect(lastChatPayload())->toHaveKey('answer_mode', 'retrieval')
+        ->toMatchArray(['allow_web_search' => false, 'auto_web_search' => false])
+        ->not->toHaveKeys(['history', 'location', 'model', 'temperature']);
+
+    $this->post('/chat', $this->chatInput + ['web_off' => '0'])->assertStatus(303);
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'retrieval', 'allow_web_search' => true, 'auto_web_search' => true]);
+
+    $this->post(route('chat.settings'), ['response_detail' => 'standard', 'answer_mode' => 'llm'])->assertStatus(303);
+    $this->post('/chat', $this->chatInput)->assertStatus(303);
+    expect(lastChatPayload())->toHaveKey('answer_mode', 'llm')->toHaveKey('allow_web_search', true);
+
+    $this->post('/chat', $this->chatInput + ['web_off' => '1'])->assertStatus(303);
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'llm', 'allow_web_search' => false, 'auto_web_search' => false]);
+
+    $this->post(route('chat.settings'), ['response_detail' => 'standard', 'answer_mode' => 'retrieval'])->assertStatus(303);
+    $this->post('/chat', $this->chatInput)->assertStatus(303);
+    expect(lastChatPayload())->toHaveKey('answer_mode', 'retrieval');
+});
+
+test('chat shell renders model settings, streaming form and web search off by default', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     Http::fake(['127.0.0.1:8001/api/v1/models' => Http::response(modelsReply())]);
 
     $this->get('/')
@@ -62,8 +94,13 @@ test('chat shell renders model settings, streaming form, web search on by defaul
         ->assertSee('New chat')
         ->assertSee('Recent chats')
         ->assertSee('id="web-search-switch"', false)
-        ->assertSee('id="web-search-state" class="font-semibold">On', false)
+        ->assertSee('id="web-search-state" class="font-semibold">Off', false)
         ->assertDontSee('Send with web search (this request only)')
+        ->assertSee('id="privacy-disclosure"', false)
+        ->assertSee('Privacy &amp; external services', false)
+        ->assertSee('up to 200 characters of your trimmed question text')
+        ->assertSee('Open-Meteo')
+        ->assertSee('never stored in session chat history')
         ->assertSee('data-stream-url="'.route('chat.stream').'"', false)
         ->assertSee('id="setting-model"', false)
         ->assertSee('llama3.1:8b')
@@ -104,11 +141,13 @@ test('a greeting is rendered without an evidence warning', function () {
         ->assertDontSee('Out of scope');
 });
 
-test('chat enables web search by default, forwards optional location without persisting coordinates, and drops barangay_id', function () {
+test('chat enables web search on request, forwards optional location without persisting coordinates, and drops barangay_id', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     fakeChat(['answer' => 'Pack water and a flashlight.']);
 
     $response = $this->post('/chat', $this->chatInput + [
         'barangay_id' => '1430300050',
+        'web_off' => '0',
         'latitude' => 16.4023,
         'longitude' => 120.596,
         'accuracy' => 15,
@@ -161,6 +200,7 @@ test('legacy language and response detail values are still forwarded', function 
 })->with(['en', 'fil', 'auto']);
 
 test('follow-up reuses the conversation id and forwards earlier turns as conversation memory', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     fakeChat(['answer' => 'First answer about water storage.']);
     $this->post('/chat', ['message' => 'First question?'])->assertStatus(303);
     $id = lastChatPayload()['conversation_id'];
@@ -182,6 +222,7 @@ test('follow-up reuses the conversation id and forwards earlier turns as convers
 });
 
 test('web search switch off disables web search and is remembered until turned back on', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     fakeChat();
 
     $this->post('/chat', $this->chatInput + ['web_off' => '1'])->assertStatus(303);
@@ -260,6 +301,7 @@ test('streaming endpoint fails cleanly on invalid input or backend error', funct
 });
 
 test('streaming endpoint respects web_off=1 and disables upstream web search', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     $ndjson = implode("\n", [
         json_encode([
             'type' => 'meta',
@@ -290,6 +332,43 @@ test('streaming endpoint respects web_off=1 and disables upstream web search', f
     expect($sent['allow_web_search'])->toBeFalse()
         ->and($sent['auto_web_search'])->toBeFalse()
         ->and(session('sandig.settings')['web_off'])->toBeTrue();
+});
+
+test('gps denied or no-location submission omits location cleanly on sync and stream', function () {
+    $ndjson = implode("\n", [
+        json_encode([
+            'type' => 'meta',
+            'response_type' => 'live_update',
+            'evidence_status' => 'partially_supported',
+            'citations' => [[
+                'kind' => 'supplementary_live',
+                'title' => 'Model-based weather estimate (Baguio City)',
+                'publisher' => 'Open-Meteo',
+                'url' => 'https://open-meteo.com/',
+            ]],
+            'web_search_used' => false,
+            'language' => 'en',
+            'checked_at' => '2026-11-24T06:00:00Z',
+            'model' => 'llama3.1:8b',
+        ]),
+        json_encode(['type' => 'token', 'text' => 'Baguio weather fallback.']),
+        json_encode(['type' => 'done', 'answer' => 'Baguio weather fallback.']),
+    ])."\n";
+
+    fakeChat(
+        ['answer' => 'Baguio weather fallback.'],
+        ['127.0.0.1:8001/api/v1/chat/stream' => Http::response($ndjson, 200, ['Content-Type' => 'application/x-ndjson'])]
+    );
+
+    $this->post('/chat', ['message' => 'What is the weather near me?'])->assertStatus(303);
+    expect(array_key_exists('location', lastChatPayload()))->toBeFalse();
+
+    $streamRes = $this->post('/chat/stream', ['message' => 'What is the weather near me?']);
+    $streamRes->assertOk();
+    $streamRes->streamedContent();
+
+    $streamRecorded = Http::recorded(fn (Request $r): bool => $r->url() === 'http://127.0.0.1:8001/api/v1/chat/stream');
+    expect(array_key_exists('location', $streamRecorded->last()[0]->data()))->toBeFalse();
 });
 
 test('conversations are isolated to the session that created them', function () {
@@ -355,6 +434,7 @@ test('settings update LM Studio model parameters and forward them for later ques
 
     $this->post(route('chat.settings'), [
         'response_detail' => 'detailed',
+        'answer_mode' => 'llm',
         'model' => 'gemma3:4b',
         'temperature' => '0.75',
         'top_p' => '0.85',
@@ -697,6 +777,7 @@ test('official and supplementary live feeds render distinctly', function () {
 });
 
 test('external search results are labelled and escaped', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm']]);
     fakeChat([
         'citations' => [
             [
@@ -738,6 +819,7 @@ test('the answer language is marked on the rendered response', function () {
 });
 
 test('automatic web search may report web_search_used with the external notice', function () {
+    $this->withSession(['sandig.settings' => ['answer_mode' => 'llm', 'web_off' => false]]);
     fakeChat([
         'answer' => 'No verified or external web results were found.',
         'response_type' => 'refusal',

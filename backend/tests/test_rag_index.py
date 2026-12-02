@@ -12,10 +12,10 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
-from sandig.api import create_app
-from sandig.catalog import SCHEMA, CatalogError, Manifest, connect, list_sources
-from sandig.rag import Chunk, OllamaEmbedder, cleanup, deactivate, extract, passages, publish, retrieve, stage, version
-from sandig.source_cli import ROOT, open_collection
+from sandig.llmrag_api import create_app
+from sandig.rag_catalog import SCHEMA, CatalogError, Manifest, connect, list_sources
+from sandig.rag_index import Chunk, OllamaEmbedder, cleanup, deactivate, extract, passages, publish, retrieve, stage, version
+from sandig.rag_source_cli import ROOT, open_collection
 
 
 def metadata(**changes):
@@ -73,7 +73,7 @@ def test_catalog_database_failure_is_generic(monkeypatch):
     def unavailable(*_args):
         raise psycopg.OperationalError('private connection detail')
 
-    monkeypatch.setattr('sandig.api.list_sources', unavailable)
+    monkeypatch.setattr('sandig.llmrag_api.list_sources', unavailable)
     with TestClient(create_app('token', 'configured')) as client:
         response = client.get('/api/v1/sources', headers={'Authorization': 'Bearer token'})
         assert response.status_code == 503
@@ -134,9 +134,9 @@ def test_public_chat_filters_and_withdraws_excerpts(isolated_catalog):
             if source_id != 'draft':
                 publish(connection, collection, embedder, source_id, 'v1', 'test', 'synthetic')
     with TestClient(create_app('token', isolated_catalog)) as client:
-        request = {'message': 'What is the landslide preparation exercise?', 'response_detail': 'detailed'}
+        request = {'answer_mode': 'llm', 'message': 'What is the landslide preparation exercise?', 'response_detail': 'detailed'}
         headers = {'Authorization': 'Bearer token'}
-        kit_reply = client.post('/api/v1/chat', headers=headers, json={'message': 'What goes in a go-bag?'}).json()
+        kit_reply = client.post('/api/v1/chat', headers=headers, json={'answer_mode': 'llm', 'message': 'What goes in a go-bag?'}).json()
         assert [item['source_id'] for item in kit_reply['citations']] == ['kit-fixture']
         response = client.post('/api/v1/chat', headers=headers, json=request)
         assert response.status_code == 200

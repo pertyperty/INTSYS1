@@ -1,5 +1,7 @@
 # 01 - Getting started on Windows
 
+**For the defense demo:** Start FastAPI and Laravel, leave the browser in **RAG — retrieval only**, and use the examples in the [dictionary guide](10-curated-answers.md). You can skip Ollama and model downloads unless you are testing Local AI or indexing documents.
+
 ## Purpose and prerequisites
 
 Run the local browser prototype with curated emergency guidance, scope enforcement, and approved excerpts. Requires Python 3.12, PowerShell, PostgreSQL, PHP with `pdo_pgsql`, and the Laravel dependencies in the [repository README](../../README.md). Ollama is needed for model-backed browser answers and operator semantic retrieval. Basic chat checks and fallback answers do not require it.
@@ -25,9 +27,9 @@ These steps do not start a server. Use [Verify the browser bridge](#verify-the-b
 Invoke-RestMethod http://127.0.0.1:11434/api/version
 (Invoke-RestMethod http://127.0.0.1:11434/api/tags).models | Select-Object name
 $env:PYTHONPATH = 'backend'
-.\.venv\Scripts\python.exe -m sandig.smoke ollama
+.\.venv\Scripts\python.exe -m sandig.llmrag_smoke ollama
 $env:SANDIG_CPU_ONLY = 'true'
-.\.venv\Scripts\python.exe -m sandig.smoke ollama
+.\.venv\Scripts\python.exe -m sandig.llmrag_smoke ollama
 Remove-Item Env:SANDIG_CPU_ONLY
 ```
 
@@ -66,7 +68,7 @@ From the repo root:
 
 ```powershell
 $env:PYTHONPATH = 'backend'
-.\.venv\Scripts\python.exe -m sandig.smoke postgres
+.\.venv\Scripts\python.exe -m sandig.llmrag_smoke postgres
 Set-Location main
 php artisan config:clear --no-interaction
 php artisan migrate --no-interaction
@@ -75,7 +77,7 @@ php artisan migrate:status --no-interaction
 
 Expect `PostgreSQL OK` and all three Laravel migrations marked `Ran`.
 
-For catalog setup, return to the repo root, set `PYTHONPATH=backend`, and run `.\.venv\Scripts\python.exe -m sandig.source_cli init`. The [ingestion guide](02-document-ingestion.md) covers approval for browser excerpts. Laravel stores recent chats in its session; FastAPI gets only the current message and does not store a transcript. Use a server-side session driver and a lock-capable cache (the local configuration uses PostgreSQL for both).
+For catalog setup, return to the repo root, set `PYTHONPATH=backend`, and run `.\.venv\Scripts\python.exe -m sandig.rag_source_cli init`. The [ingestion guide](02-document-ingestion.md) covers approval for browser excerpts. Laravel stores recent chats and model settings in its server-side session (up to 10 chats, 20 messages each, 24h) and forwards up to 16 prior turns of the active chat to local FastAPI/Ollama for conversation memory; FastAPI does not persist chat transcripts or GPS coordinates. Use a server-side session driver and a lock-capable cache (the local configuration uses PostgreSQL for both).
 
 ## Verify the browser bridge
 
@@ -106,7 +108,7 @@ Set `APP_DEBUG=false`, `BOOST_BROWSER_LOGS_WATCHER=false`, and `SESSION_ENCRYPT=
 
 ```powershell
 Remove-Item Env:SANDIG_SERVICE_TOKEN -ErrorAction SilentlyContinue
-.\.venv\Scripts\python.exe -m uvicorn sandig.api:create_app --factory --app-dir backend --host 0.0.0.0 --port 8001 --env-file .env --no-proxy-headers
+.\.venv\Scripts\python.exe -m uvicorn sandig.llmrag_api:create_app --factory --app-dir backend --host 0.0.0.0 --port 8001 --env-file .env --no-proxy-headers
 ```
 
 In a second terminal from the repo root:

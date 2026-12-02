@@ -6,9 +6,9 @@ from threading import Lock
 
 import httpx
 
-from sandig.catalog import ACTIVE, Manifest, connect
-from sandig.rag import OllamaEmbedder
-from sandig.source_cli import open_collection
+from sandig.rag_catalog import ACTIVE, Manifest, connect
+from sandig.rag_index import OllamaEmbedder
+from sandig.rag_source_cli import open_collection
 
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -213,6 +213,7 @@ class RagChatEngine:
         location_context: str | None = None,
         web_snippets: list[str] | None = None,
         web_search_enabled: bool = True,
+        unverified_local_or_warning: bool = False,
         language: str = 'en',
         response_detail: str = 'standard',
         system_prompt: str | None = None,
@@ -229,6 +230,17 @@ class RagChatEngine:
             f'Response language preference: {target_language} (follow the user\'s language naturally).',
             f'Length preference: {detail_hint}',
         ]
+        if unverified_local_or_warning:
+            context_blocks.append(
+                'SAFETY LIMITATION (UNVERIFIED LOCAL OR CURRENT CONDITION): '
+                'SANDIG has NO approved Baguio City barangay hazard-zone maps, parcel-level safety assessments, '
+                'or live PAGASA/PHIVOLCS official warning feeds. '
+                'You MUST NOT state that any specific house, barangay, or road is safe or unsafe, and you MUST NOT '
+                'claim an official typhoon signal, warning, or bulletin is active or inactive. '
+                'State this verification limitation clearly and direct the user to official PHIVOLCS '
+                '(https://earthquake.phivolcs.dost.gov.ph/), PAGASA (https://www.pagasa.dost.gov.ph/), '
+                'or Baguio City DRRMO channels, then offer only general preparedness advice if helpful.'
+            )
         if not web_search_enabled:
             context_blocks.append(
                 'Web search status: External web search is OFF for this message. '

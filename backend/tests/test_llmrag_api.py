@@ -5,9 +5,9 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from sandig.api import create_app
 from sandig.external import ExternalInformation
-from sandig.rag_chat import RagChatEngine
+from sandig.llmrag_api import create_app
+from sandig.llmrag_chat import RagChatEngine
 
 
 TOKEN = 'test-service-token'

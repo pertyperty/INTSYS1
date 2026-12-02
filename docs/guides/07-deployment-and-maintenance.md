@@ -1,5 +1,7 @@
 # 07 - Local demonstration and maintenance
 
+Keep the browser in **RAG — retrieval only** for a no-model defense demonstration. Back up the versioned JSON files under `backend/data/` along with the source checkout. Follow the [dictionary guide](10-curated-answers.md) to validate and reload them. Ollama is only needed for the Local AI and vector indexing checks below.
+
 ## Purpose and prerequisites
 
 Use the dedicated local PostgreSQL cluster, Ollama and [bootstrap steps](01-getting-started.md) for a local or trusted ZeroTier demonstration. Laravel and FastAPI bind to `0.0.0.0`; follow the [ZeroTier firewall guidance](01-getting-started.md#test-from-a-phone-over-zerotier) before starting them. Keep PostgreSQL and Ollama on loopback. Docker images and a Compose stack are not implemented or validated. Do not expose development services to the public internet.

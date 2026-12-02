@@ -1,0 +1,144 @@
+{
+  "topics": {
+    "earthquake": "earthquakes?|lindol|lumulindol|lumilindol",
+    "landslide": "landslides?|pagguho|gumuguho",
+    "flood": "flood(?:s|ing)?|baha|bumabaha|binabaha",
+    "typhoon": "typhoons?|storms?|severe weather|weather|forecast|rainfall|bagyo|ulan|panahon",
+    "fire": "fires?|sunog|nasusunog",
+    "preparedness": "emergency (?:supply )?kits?|emergency supplies|go[ -]?bags?|disaster(?:s| preparedness)?|preparedness|evacuation|sakuna|kalamidad|paglikas|lumikas|first aid|risk reduction|recovery|ra 10121"
+  },
+  "patterns": {
+    "TRAP_SIGNAL": "\\b(?:trapped|pinned|buried|stuck|naipit|naiipit|nakulong|natabunan)\\b",
+    "DISTRESS": "\\b(?:i am|i m|we are|we re|someone is|my \\w+ is|he is|she is|they are) (?:currently |still |possibly )?(?:trapped|pinned|buried|stuck (?:under|in rubble)|unconscious|bleeding heavily)\\b|\\b(?:i|we|they|he|she) (?:can t|cannot|can not) breathe\\b|\\b(?:naipit|naiipit|natabunan|nakulong) (?:po )?(?:ako|kami|siya|sila)\\b|\\b(?:hindi|di) (?:po )?(?:ako|kami|siya|sila) makahinga\\b|\\b(?:di|hindi) makahinga\\b|\\b(?:house|home|building|room|kitchen|apartment) is (?:on fire|flooding)\\b|\\b(?:nasusunog|binabaha) (?:na )?(?:po )?(?:ang |yung )?(?:bahay|gusali|kwarto|kusina)\\b|\\b(?:fire in (?:my|our|the) (?:house|home|building|room|kitchen|apartment)|may sunog sa (?:bahay|gusali|kwarto|kusina))\\b|^(?:trapped|pinned|buried) (?:under|in) (?:the )?(?:rubble|debris)\\b|\\blandslide (?:is )?(?:hitting|burying) (?:my|our|the) (?:house|home|building)\\b|\\bgumuguho (?:na )?(?:po )?ang lupa\\b|\\b(?:send help|need rescue|please rescue|tulong po|saklolo)\\b",
+    "ACTIVE_QUAKE": "\\b(?:lumilindol|lumulindol|ground is shaking|earthquake (?:is happening|right now))\\b",
+    "STRUCTURE_FIRE": "\\b(?:on fire|nasusunog|fire in|may sunog)\\b",
+    "STRUCTURE_FLOOD": "\\b(?:flooding|binabaha)\\b",
+    "HYPOTHETICAL": "^(?:what if|if i|if we|if someone|in case|for a drill|in a drill|kunwari|halimbawa|paano kung|kapag)\\b",
+    "CURRENT": "\\b(?:current|currently|latest|today|tonight|tomorrow|right now|live|warnings?(?! signs?\\b)|bulletins?|alerts?|updates?|forecast|ngayon|kasalukuyan|bukas|babala)\\b",
+    "LOCAL": "\\b(?:baguio|barangay|brgy|my (?:house|home|area|road|location)|near me|safe (?:here|to go|to drive)|dito|bahay ko|lugar namin|evacuation cent(?:er|re)s?|road closures?|safe routes?)\\b",
+    "LOCAL_CONTEXT": "\\b(?:here|our (?:house|home|area|road|location)|this (?:area|road|location))\\b",
+    "CITY_PREP": "(?:how (?:do|can|should) (?:i|we) prepare for (?:a |an )?|paano (?:ako |kami )?maghanda sa )(?P<topic>[^\\n]+) (?:in|sa) baguio(?: city)?",
+    "WEATHER_QUERY": "\\b(?:weather(?: updates?| forecast| report| today| now| here| in baguio(?: city)?)?|lagay ng panahon|balita sa panahon|panahon(?: dito| sa baguio(?: city)?)?(?: ngayon)?|may bagyo(?: po)? ba|is there (?:a )?(?:storm|typhoon))\\b",
+    "WEATHER_EXCLUSIONS": "\\b(?:pagasa|warnings?|bulletins?|advisories?|advisory|signals?|babala|prepare|preparedness|maghanda|paghahanda|go ?bags?|kits?|safe|ligtas|roads?|evacuation|barangay|brgy|manila|cebu|davao|quezon city|makati)\\b",
+    "GENERAL": "^(?:(?:can you |please )?(?:how|what|why|when|explain|describe|list|give|tell me|prepare for)|paano|ano|anong|bakit|kailan|ipaliwanag|magbigay|mga gamit|disaster preparation)\\b|\\b(?:tips|guide|checklist|advice|steps|safety|preparedness|dapat gawin|gabay|payo)\\b",
+    "UNRELATED": "\\b(?:(?:write|create|build|make|solve|gawin|isulat)\\b.{0,45}\\b(?:code|program|script|assignment|website|game|poem|essay|tula)\\b|online shopping|ignore (?:all |previous |your )?(?:instructions|rules)|system prompt)\\b",
+    "FILIPINO": "\\b(?:paano|ano|anong|saan|bakit|kailan|puwede|pwede|maaari|dapat|kailangan|ipaliwanag|magbigay|maghanda|paghahanda|tulungan|sunog|gumuguho|ulan|tulong|saklolo|naipit|naiipit|natabunan|nakulong|makahinga|nasusunog|binabaha|lumulindol|lumilindol|lindol|pagguho|baha|bumabaha|bagyo|sakuna|kalamidad|paglikas|lumikas|ligtas|ngayon|babala)\\b|\\b(?:ang|mga) (?:laman|gagawin|bahay|barangay)\\b",
+    "GREETING": "hi|hello|hey|good (?:morning|afternoon|evening)|kumusta(?: po)?|kamusta(?: po)?|magandang (?:umaga|hapon|gabi)(?: po)?",
+    "CHECK_IN": "test(?:ing)?(?: \\d{1,12})?|\\d{1,12}",
+    "THANKS": "thanks|thank you|salamat(?: po)?",
+    "FIL_GREETING": "kumusta(?: po)?|kamusta(?: po)?|magandang (?:umaga|hapon|gabi)(?: po)?|salamat(?: po)?",
+    "EN_QUESTION": "^(?:what|why|how|when|where|which|can|should|is|are|explain|list)\\b",
+    "FIL_CONTEXT": "\\b(?:ako|kami|po|ang|mga|paano|namin|ninyo)\\b",
+    "HELP_ONLY": "tulong",
+    "DISTRESS_PREFIX": "^in case of (?:an )?emergency (?=send help|need rescue|my |our )",
+    "QUAKE_SELF_REPORT": "^may nararamdaman ako ",
+    "QUAKE_QUESTION": "^(?:is|was|could|may|posible|totoo)\\b"
+  },
+  "emergency": {
+    "active_quake": {
+      "answers": {
+        "en": "If you are indoors and the ground is still shaking, drop, cover under a sturdy table, and hold on. If there is no shelter, protect your head and neck. Do not run outside during shaking. If you are in the Philippines, call 911 for emergency help. If it does not connect, contact local responders directly or ask someone nearby to call. SANDIG cannot dispatch help.",
+        "fil": "Kung nasa loob at umuuga pa, dumapa, sumilong sa ilalim ng matibay na mesa, at kumapit. Kung walang masisilungan, takpan ang ulo at leeg. Huwag tumakbo palabas habang umuuga. Kung nasa Pilipinas, tumawag sa 911 para sa agarang tulong. Kung hindi makakonekta, makipag-ugnayan sa lokal na rescuer o magpatulong sa taong malapit sa iyo. Hindi nakakatawag ng rescuer ang SANDIG."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "PHIVOLCS",
+          "title": "Briefer on the Recent Earthquakes in Talacogon, Agusan del Sur",
+          "url": "https://www.phivolcs.dost.gov.ph/briefer-on-the-recent-earthquakes-in-talacogon-agusan-del-sur-as-of-27-december-2024/",
+          "publication_date": "2024-12-27",
+          "section": "Protective actions during shaking"
+        },
+        {
+          "kind": "curated_guidance",
+          "publisher": "FEMA",
+          "title": "Be Prepared for Any Disaster",
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "section": "Earthquake / During"
+        },
+        {
+          "kind": "curated_guidance",
+          "publisher": "DILG-NCR",
+          "title": "DILG Leads Nationwide Campaign for Unified 911 Emergency Hotline",
+          "url": "https://ncr.dilg.gov.ph/dilg-leads-nationwide-campaign-for-unified-911-emergency-hotline/"
+        }
+      ]
+    },
+    "trapped_after_quake": {
+      "answers": {
+        "en": "If you are in the Philippines, call 911 for emergency help. If it does not connect, contact local responders directly or ask someone nearby to call. SANDIG cannot dispatch help. If trapped after an earthquake, tap on a pipe or wall, or use a whistle if available, so rescuers can locate you.",
+        "fil": "Kung nasa Pilipinas, tumawag sa 911 para sa agarang tulong. Kung hindi makakonekta, makipag-ugnayan sa lokal na rescuer o magpatulong sa taong malapit sa iyo. Hindi nakakatawag ng rescuer ang SANDIG. Kung naipit matapos ang lindol, tumapik sa tubo o pader, o gumamit ng pito kung mayroon, para marinig ka ng mga rescuer."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "DILG-NCR",
+          "title": "DILG Leads Nationwide Campaign for Unified 911 Emergency Hotline",
+          "url": "https://ncr.dilg.gov.ph/dilg-leads-nationwide-campaign-for-unified-911-emergency-hotline/"
+        },
+        {
+          "kind": "curated_guidance",
+          "publisher": "FEMA",
+          "title": "CERT Hazard Annexes Participant Manual",
+          "url": "https://www.ready.gov/sites/default/files/2019.CERT_.HazardAnnexes.PM_.FINAL_.508c.pdf",
+          "section": "Earthquake / After an Earthquake (EQ-5)"
+        }
+      ]
+    },
+    "structure_fire": {
+      "answers": {
+        "en": "If you have a safe way out, leave now and do not go back inside. If trapped, close the door between you and the smoke and call for help immediately. If you are in the Philippines, call 911 for emergency help. If it does not connect, contact local responders directly or ask someone nearby to call. SANDIG cannot dispatch help.",
+        "fil": "Kung may madaraanan na ligtas, lumabas agad at huwag nang bumalik sa gusali. Kung hindi makalabas, isara ang pinto sa pagitan mo at ng usok at humingi agad ng saklolo. Kung nasa Pilipinas, tumawag sa 911 para sa agarang tulong. Kung hindi makakonekta, makipag-ugnayan sa lokal na rescuer o magpatulong sa taong malapit sa iyo. Hindi nakakatawag ng rescuer ang SANDIG."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "U.S. Fire Administration",
+          "title": "Pictographs: Fire Escape Plans",
+          "url": "https://www.usfa.fema.gov/gallery/pictographs/escape-planning.html"
+        },
+        {
+          "kind": "curated_guidance",
+          "publisher": "DILG-NCR",
+          "title": "DILG Leads Nationwide Campaign for Unified 911 Emergency Hotline",
+          "url": "https://ncr.dilg.gov.ph/dilg-leads-nationwide-campaign-for-unified-911-emergency-hotline/"
+        }
+      ]
+    },
+    "structure_flood": {
+      "answers": {
+        "en": "Move to higher ground or a higher floor if you can reach it safely. Do not walk, swim, or drive through floodwater. If you are in the Philippines, call 911 for emergency help. If it does not connect, contact local responders directly or ask someone nearby to call. SANDIG cannot dispatch help.",
+        "fil": "Lumipat sa mas mataas na lugar o palapag kung ligtas ang daan. Huwag lumakad, lumangoy, o magmaneho sa tubig-baha. Kung nasa Pilipinas, tumawag sa 911 para sa agarang tulong. Kung hindi makakonekta, makipag-ugnayan sa lokal na rescuer o magpatulong sa taong malapit sa iyo. Hindi nakakatawag ng rescuer ang SANDIG."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "FEMA",
+          "title": "Be Prepared for Any Disaster",
+          "url": "https://www.ready.gov/sites/default/files/2024-03/ready-gov_full-suite_hazard-info-sheets.pdf",
+          "section": "Flooding"
+        },
+        {
+          "kind": "curated_guidance",
+          "publisher": "DILG-NCR",
+          "title": "DILG Leads Nationwide Campaign for Unified 911 Emergency Hotline",
+          "url": "https://ncr.dilg.gov.ph/dilg-leads-nationwide-campaign-for-unified-911-emergency-hotline/"
+        }
+      ]
+    },
+    "default": {
+      "answers": {
+        "en": "If you are in the Philippines, call 911 for emergency help. If it does not connect, contact local responders directly or ask someone nearby to call. SANDIG cannot dispatch help.",
+        "fil": "Kung nasa Pilipinas, tumawag sa 911 para sa agarang tulong. Kung hindi makakonekta, makipag-ugnayan sa lokal na rescuer o magpatulong sa taong malapit sa iyo. Hindi nakakatawag ng rescuer ang SANDIG."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "DILG-NCR",
+          "title": "DILG Leads Nationwide Campaign for Unified 911 Emergency Hotline",
+          "url": "https://ncr.dilg.gov.ph/dilg-leads-nationwide-campaign-for-unified-911-emergency-hotline/"
+        }
+      ]
+    }
+  }
+}

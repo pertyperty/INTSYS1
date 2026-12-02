@@ -101,7 +101,7 @@ const statusHeaderFor = (status) => {
                 band: 'border-b border-slate-100 bg-white text-teal-950',
                 summaryClass: 'text-slate-600',
                 metaClass: 'text-slate-500',
-                citationHeading: 'Sources',
+                citationHeading: 'Related links (not evidence for this answer)',
                 isEmergency: false,
             };
     }
@@ -516,6 +516,12 @@ document.addEventListener('DOMContentLoaded', () => {
         emergencyBox.appendChild(emergencyMsg);
         emergencyBox.appendChild(callLink);
 
+        const localLimitBox = document.createElement('div');
+        localLimitBox.hidden = true;
+        localLimitBox.className = 'mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700';
+        localLimitBox.textContent =
+            'SANDIG has no approved barangay boundary data or live official warning feeds, so it cannot verify local parcel safety or active agency warnings. Check PHIVOLCS, PAGASA, or Baguio City DRRMO for official advisories.';
+
         const citationsBox = document.createElement('div');
         citationsBox.className = 'mt-4 empty:hidden';
 
@@ -547,6 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.appendChild(webBanner);
         body.appendChild(answerP);
         body.appendChild(emergencyBox);
+        body.appendChild(localLimitBox);
         body.appendChild(citationsBox);
         body.appendChild(footer);
         article.appendChild(header);
@@ -554,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
         threadMessages?.appendChild(article);
         scrollThreadToBottom(true);
 
-        return { article, header, heading, summaryP, checkedBadge, webBanner, answerP, emergencyBox, citationsBox, modelPill };
+        return { article, header, heading, summaryP, checkedBadge, webBanner, answerP, emergencyBox, localLimitBox, citationsBox, modelPill };
     };
 
     const renderCitationsList = (container, citations, { heading = 'Sources', isEmergency = false } = {}) => {
@@ -570,7 +577,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const summary = document.createElement('summary');
         summary.className = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50';
-        summary.textContent = `${heading} (${citations.length})`;
+        const listHeading = citations.some(cite => cite.kind === 'web_search') && citations.some(cite => cite.kind !== 'web_search')
+            ? 'Cited sources and unverified web links' : heading;
+        summary.textContent = `${listHeading} (${citations.length})`;
         details.appendChild(summary);
 
         const list = document.createElement('ol');
@@ -669,18 +678,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const webOffForTurn = Boolean(webSwitch && !webSwitch.checked);
+            const llmMode = chatForm.dataset.answerMode === 'llm';
+            const webOffForTurn = !webSwitch?.checked;
             isSubmitting = true;
             chatForm.setAttribute('aria-busy', 'true');
             submitStatus.hidden = false;
 
             let locationPayload = null;
-            if (LOCATION_PROMPT_REGEX.test(promptText)) {
+            if (llmMode && LOCATION_PROMPT_REGEX.test(promptText)) {
                 submitStatus.textContent = 'Requesting your browser location for this prompt...';
                 locationPayload = await requestBrowserLocationOnce();
             }
 
-            submitStatus.textContent = 'Streaming response from local AI model...';
+            submitStatus.textContent = llmMode ? 'Streaming response from local AI model...' : 'Looking for a reviewed answer...';
 
             const formData = new FormData(chatForm);
             formData.set('web_off', webOffForTurn ? '1' : '0');
@@ -707,7 +717,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (!response.ok || !response.body) {
-                    throw new Error(`HTTP ${response.status}`);
+                    let detail = '';
+                    try {
+                        const errJson = await response.json();
+                        if (typeof errJson?.detail === 'string') {
+                            detail = errJson.detail;
+                        }
+                    } catch {
+                        // ignore non-JSON body
+                    }
+                    if (response.status === 419) {
+                        throw new Error('Your browser session expired. Refresh the page and try sending again.');
+                    }
+                    if (response.status === 429) {
+                        throw new Error('Too many requests in a short time. Wait a moment and try again.');
+                    }
+                    throw new Error(detail || `Request failed (HTTP ${response.status}). Make sure FastAPI and local Ollama are running, then try again.`);
                 }
 
                 const reader = response.body.getReader();
@@ -752,6 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         card.modelPill.textContent = evt.model ? evt.model : '';
                         card.webBanner.hidden = !evt.web_search_used;
                         card.emergencyBox.hidden = !style.isEmergency;
+                        card.localLimitBox.hidden = evt.response_type !== 'hazard_assessment';
                         if (style.isEmergency) {
                             card.article.setAttribute('role', 'alert');
                             card.article.setAttribute('aria-live', 'assertive');
@@ -792,11 +818,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (buffer.trim()) {
                     handleEventLine(buffer);
                 }
-            } catch {
+            } catch (err) {
                 card.heading.textContent = 'Connection error';
                 card.checkedBadge.textContent = '';
                 card.answerP.textContent =
-                    'Could not stream a response right now. Make sure FastAPI and local Ollama are running, then try again.';
+                    err instanceof Error && err.message && !err.message.startsWith('Failed to fetch')
+                        ? err.message
+                        : 'Could not stream a response right now. Make sure FastAPI and local Ollama are running, then try again.';
                 messageInput.value = promptText;
                 syncComposer();
             } finally {
