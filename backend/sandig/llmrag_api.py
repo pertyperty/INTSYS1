@@ -16,13 +16,18 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
-from sandig.catalog import CatalogError, HttpsUrl, SOURCE_ID, Source, list_sources
-from sandig.chat_evidence import find_passages
-from sandig.curated_guidance import preparedness_guidance
 from sandig.external import PAGASA, PHIVOLCS, ExternalInformation, requests_usgs
+from sandig.llmrag_chat import RagChatEngine
 from sandig.locations import BarangayCatalog, load_barangays
-from sandig.rag_chat import RagChatEngine
-from sandig.safety import WEATHER_QUERY, barangay_pattern, classify, detect_language, emergency_text
+from sandig.rag_catalog import CatalogError, HttpsUrl, SOURCE_ID, Source, list_sources
+from sandig.rag_chat_evidence import find_passages
+from sandig.rag_curated_answers import (
+    CuratedAnswerEntry,
+    load_curated_answers,
+    match_curated_answer,
+    match_offline_preparedness_guidance,
+)
+from sandig.safety import CURRENT, UNRELATED, WEATHER_QUERY, barangay_pattern, classify, detect_language, emergency_text
 
 
 class HealthResponse(BaseModel):
@@ -52,6 +57,7 @@ class ChatRequest(BaseModel):
     barangay_id: Annotated[str, Field(min_length=1, max_length=64)] | None = None
     language: Literal['en', 'fil', 'auto'] = 'en'
     response_detail: Literal['brief', 'standard', 'detailed'] = 'standard'
+    answer_mode: Literal['retrieval', 'llm'] = 'retrieval'
     allow_web_search: StrictBool = False
     auto_web_search: StrictBool = False
     history: list[HistoryMessage] = Field(default_factory=list, max_length=20)
@@ -140,6 +146,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         barangays = None
     barangay_ids = {entry.id for entry in barangays.barangays} if barangays else set()
     local_places = barangay_pattern([entry.name for entry in barangays.barangays]) if barangays else None
+    load_curated_answers()
 
     def require_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
         if not expected_token or credentials is None or not compare_digest(
@@ -185,6 +192,36 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         if payload.barangay_id is not None and barangays is not None and payload.barangay_id not in barangay_ids:
             raise HTTPException(422, detail='Invalid request')
 
+        if payload.answer_mode == 'retrieval':
+            route, record = match_curated_answer(payload.message, intent, local_places)
+            citations = [item.model_dump(mode='json') for item in record.citations] if isinstance(record, CuratedAnswerEntry) else []
+            web_used = False
+            if (payload.allow_web_search or payload.auto_web_search) and route in {'preparedness', 'missing'}:
+                web_used, links, _ = providers.web_search(payload.message, language)
+                citations.extend(link for link in links if link.get('kind') == 'web_search')
+            response_type, evidence_status = {
+                'preparedness': ('preparedness', 'partially_supported'),
+                'unverified': ('hazard_assessment', 'insufficient_evidence'),
+                'missing': ('refusal', 'insufficient_evidence'),
+                'out_of_scope': ('refusal', 'out_of_scope'),
+            }.get(route, ('general_information', 'not_applicable'))
+            return {'direct': ChatResponse(
+                answer=getattr(record.answers, language), language=language, response_type=response_type,
+                evidence_status=evidence_status,
+                citations=[Citation.model_validate(item) for item in citations],
+                web_search_used=web_used, checked_at=None,
+            )}
+
+        # Explicit prompt injections or clearly off-topic coding/shopping tasks refuse without calling web search or LLM
+        if intent.route == 'out_of_scope' and UNRELATED.search(payload.message.casefold()):
+            refusal = getattr(load_curated_answers().fallbacks['out_of_scope'].answers, language)
+            return {
+                'direct': ChatResponse(
+                    answer=refusal, language=language, response_type='refusal', evidence_status='out_of_scope',
+                    citations=[], web_search_used=False, checked_at=None, model=None,
+                ),
+            }
+
         citations: list[dict] = []
         web_snippets: list[str] = []
         web_used = False
@@ -199,12 +236,12 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             acc = f', accuracy ±{round(payload.location.accuracy)} m' if payload.location.accuracy is not None else ''
             location_context = f'latitude {lat}, longitude {lon}{acc}'
 
-        # 1. Primary Source: Approved Indexed Documents (RAG)
+        # 1. Primary Source: Approved Indexed Documents (RAG with strict browser publication gate)
         passage_limit = {'brief': 2, 'standard': 3, 'detailed': 5}[payload.response_detail]
-        if rag_enabled and catalog_url:
+        if rag_enabled and catalog_url and intent.hazard:
             try:
                 citations.extend(rag_engine.retrieve_semantic(
-                    catalog_url, payload.message, intent.hazard, language, passage_limit, strict_gate=False,
+                    catalog_url, payload.message, intent.hazard, language, passage_limit, strict_gate=True,
                 ))
             except (CatalogError, httpx.HTTPError, psycopg.Error, ValidationError, OSError, RuntimeError, ValueError):
                 pass
@@ -252,9 +289,17 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                     + f' For official Philippine bulletins, refer to PHIVOLCS ({PHIVOLCS}).'
                 )
 
-        # 4. Web Search (ON by default when allow_web_search or auto_web_search is true!)
+        lowered = payload.message.casefold()
+        is_local_hazard_or_warning = intent.route == 'unverified' and (
+            intent.hazard is not None
+            or bool(CURRENT.search(lowered))
+            or bool(re.search(r'\b(?:safe|ligtas|evacuation|road closures?)\b', lowered))
+            or bool(local_places and local_places.search(lowered))
+        )
+
+        # 4. Opt-in web search
         want_web = payload.allow_web_search or payload.auto_web_search
-        if want_web and intent.route not in {'greeting', 'check_in', 'thanks'}:
+        if want_web and intent.route not in {'greeting', 'check_in', 'thanks'} and not is_local_hazard_or_warning:
             attempted, links, snippets = providers.web_search(payload.message, language)
             if attempted:
                 web_used = True
@@ -264,14 +309,21 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         has_approved_docs = any(c['kind'] == 'indexed_document' for c in citations)
         has_live = any(c['kind'] in ('official_live', 'supplementary_live') for c in citations)
         if has_approved_docs:
-            evidence_status = 'supported'
+            # Generated prose is never claim-level verified, so mark partially_supported rather than supported
+            evidence_status = 'partially_supported'
             response_type = 'preparedness'
         elif has_live:
             evidence_status = 'partially_supported'
             response_type = 'live_update'
-        else:
+        elif intent.route in {'greeting', 'check_in', 'thanks'}:
             evidence_status = 'not_applicable'
             response_type = 'general_information'
+        elif is_local_hazard_or_warning:
+            evidence_status = 'insufficient_evidence'
+            response_type = 'hazard_assessment'
+        else:
+            evidence_status = 'insufficient_evidence'
+            response_type = 'preparedness' if intent.hazard else 'general_information'
 
         history_dicts = [m.model_dump() for m in payload.history]
         messages = rag_engine.build_chat_messages(
@@ -282,7 +334,8 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             usgs_context=usgs_context,
             location_context=location_context,
             web_snippets=web_snippets,
-            web_search_enabled=want_web,
+            web_search_enabled=want_web and not is_local_hazard_or_warning,
+            unverified_local_or_warning=is_local_hazard_or_warning,
             language=language,
             response_detail=payload.response_detail,
             system_prompt=payload.system_prompt,
@@ -328,7 +381,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                 evidence_status='partially_supported', citations=citations,
                 web_search_used=ctx['web_search_used'], checked_at=ctx['checked_at'], model=None,
             )
-        guidance = preparedness_guidance(payload.message, ctx['intent'].hazard or '', ctx['language'])
+        guidance = match_offline_preparedness_guidance(payload.message, ctx['intent'].hazard or '', ctx['language'])
         if guidance:
             text, cite = guidance
             return ChatResponse(

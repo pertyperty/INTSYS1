@@ -11,7 +11,7 @@ from uuid import uuid4
 import httpx
 from psycopg.types.json import Jsonb
 
-from sandig.catalog import ACTIVE, CatalogError, Manifest
+from sandig.rag_catalog import ACTIVE, CatalogError, Manifest
 
 
 FILE_LIMIT = 512 * 1024

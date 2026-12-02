@@ -1,8 +1,8 @@
 import heapq
 import re
 
-from sandig.catalog import ACTIVE, CatalogError, Manifest, connect
-from sandig.rag import terms
+from sandig.rag_catalog import ACTIVE, CatalogError, Manifest, connect
+from sandig.rag_index import terms
 
 
 SCAN_LIMIT = 2000

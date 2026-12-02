@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-from sandig.catalog import HttpsUrl
+from sandig.rag_catalog import HttpsUrl
 
 
 class Barangay(BaseModel):

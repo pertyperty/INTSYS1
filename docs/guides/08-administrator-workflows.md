@@ -1,5 +1,7 @@
 # 08 - Operator source administration
 
+To maintain the default browser answers, use the [JSON dictionary workflow](10-curated-answers.md). The catalog workflow below is separate and applies to indexed documents in **Local AI** mode.
+
 ## Purpose and prerequisites
 
 Manage sources through the local Python CLI. An authenticated Laravel admin dashboard, provider-management UI and browser uploads are not implemented. Use the authorized local operator account, the dedicated backend database, Ollama for vector operations, and documented reuse and approval records. The public Sources page is read-only.
@@ -10,7 +12,7 @@ From the repository root in PowerShell:
 
 ```powershell
 $env:PYTHONPATH = 'backend'
-.\.venv\Scripts\python.exe -m sandig.source_cli --help
+.\.venv\Scripts\python.exe -m sandig.rag_source_cli --help
 ```
 
 Expect the CLI subcommands. Follow the [ingestion guide](02-document-ingestion.md) for `stage`, `inspect`, `publish`, `retrieve`, `reindex`, `deactivate` and `cleanup`. Match extracted passages to the original and confirm permission, publisher, version and review deadline before publishing. Test sample questions with `retrieve`, then verify eligible metadata in Sources. When withdrawing, check that the source disappears from the public catalog and retrieval before vector cleanup. This is withdrawal, not permanent erasure.

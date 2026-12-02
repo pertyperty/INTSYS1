@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sandig.operator_wizard import (
+from sandig.rag_operator_wizard import (
     load_env_map,
     mask_secret,
     prompt_manifest,

@@ -11,9 +11,9 @@ import psycopg
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from sandig.catalog import SCHEMA, CatalogError, Manifest, connect
-from sandig.rag import OllamaEmbedder, deactivate, extract, publish, stage
-from sandig.source_cli import ROOT, open_collection
+from sandig.rag_catalog import SCHEMA, CatalogError, Manifest, connect
+from sandig.rag_index import OllamaEmbedder, deactivate, extract, publish, stage
+from sandig.rag_source_cli import ROOT, open_collection
 
 
 SETTINGS_SPEC = [
@@ -211,7 +211,7 @@ def run_add_wizard(
     if publish_now not in ('y', 'yes'):
         output_fn(
             f'Saved as draft. To publish later, run:\n'
-            f'  .\\.venv\\Scripts\\python.exe -m sandig.source_cli publish {manifest.source_id} {manifest.version} '
+            f'  .\\.venv\\Scripts\\python.exe -m sandig.rag_source_cli publish {manifest.source_id} {manifest.version} '
             f'--reviewer <your-id> --approval-ref <ref>'
         )
         return 0

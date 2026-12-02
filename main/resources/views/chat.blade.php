@@ -10,22 +10,26 @@
     }
     $isEmpty = $messages === [] && ! isset($unavailable) && ! isset($inputError);
     $webOff = $settings['web_off'];
+    $llmMode = $settings['answer_mode'] === 'llm';
 
     $starterPrompts = [
-        ['prompt' => 'What should I do before, during, and after an earthquake?', 'label' => 'Earthquake safety', 'description' => 'Drop, cover, and hold on, plus home checks', 'icon' => 'activity', 'tone' => 'teal'],
+        ['prompt' => 'What should I do during an earthquake?', 'label' => 'Earthquake safety', 'description' => 'Drop, cover, and hold on', 'icon' => 'activity', 'tone' => 'teal'],
         ['prompt' => 'How should I prepare for a landslide?', 'label' => 'Landslide prep', 'description' => 'Warning signs and evacuation planning', 'icon' => 'mountain', 'tone' => 'teal'],
         ['prompt' => 'How do I prepare my household for a typhoon?', 'label' => 'Typhoon readiness', 'description' => 'Before heavy rain and strong winds', 'icon' => 'cloud-rain', 'tone' => 'teal'],
         ['prompt' => 'What should I pack in a go-bag?', 'label' => 'Emergency go-bag', 'description' => 'Essentials for your household kit', 'icon' => 'backpack', 'tone' => 'teal'],
         ['prompt' => 'Ano ang laman ng go-bag?', 'label' => 'Ano ang laman ng go-bag?', 'description' => 'Ask in Filipino or English; replies follow your language', 'icon' => 'languages', 'tone' => 'teal'],
         ['prompt' => 'Recent USGS earthquake reports', 'label' => 'USGS reports (supplementary)', 'description' => 'Optional non-Philippine feed; confirm with PHIVOLCS', 'icon' => 'radio', 'tone' => 'sky', 'title' => 'Fills an optional supplementary USGS earthquake query without sending; not an official Philippine agency feed.'],
     ];
+    if (! $llmMode) {
+        array_pop($starterPrompts);
+    }
 
     $statusMetaFor = fn (string $status): array => match ($status) {
         'emergency' => ['heading' => 'Emergency', 'summary' => 'Contact emergency services now. SANDIG cannot dispatch responders.', 'icon' => 'alert-triangle', 'wrap' => 'border-2 border-red-600 bg-red-50 ring-4 ring-red-600/10', 'band' => 'bg-red-600 text-white', 'iconClass' => 'text-white', 'summaryClass' => 'text-red-50', 'metaClass' => 'text-red-100', 'isEmergency' => true, 'citationHeading' => 'References'],
         'supported' => ['heading' => 'Supported by approved sources', 'summary' => 'Grounded in the approved sources listed below.', 'icon' => 'check-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-teal-100 bg-teal-50/70 text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
         'partially_supported' => ['heading' => 'Partially supported', 'summary' => 'Some points could not be confirmed by approved sources. Treat them with caution.', 'icon' => 'alert-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-amber-100 bg-amber-50/80 text-amber-950', 'iconClass' => 'text-amber-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Cited sources'],
         'out_of_scope' => ['heading' => 'Out of scope', 'summary' => 'SANDIG answers disaster preparedness questions only.', 'icon' => 'ban', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-slate-100 bg-slate-50 text-slate-900', 'iconClass' => 'text-slate-600', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
-        'not_applicable' => ['heading' => 'SANDIG', 'summary' => null, 'icon' => 'shield', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'bg-white text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Sources'],
+        'not_applicable' => ['heading' => 'SANDIG', 'summary' => null, 'icon' => 'shield', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'bg-white text-teal-950', 'iconClass' => 'text-teal-700', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
         default => ['heading' => 'Insufficient evidence', 'summary' => 'Approved sources did not contain enough information to answer reliably.', 'icon' => 'help-circle', 'wrap' => 'border border-slate-200 bg-white', 'band' => 'border-b border-slate-100 bg-slate-50 text-slate-900', 'iconClass' => 'text-slate-600', 'summaryClass' => 'text-slate-600', 'metaClass' => 'text-slate-500', 'isEmergency' => false, 'citationHeading' => 'Related links (not evidence for this answer)'],
     };
 
@@ -128,6 +132,15 @@
                         <input type="hidden" id="settings-web-off" name="web_off" value="{{ $webOff ? '1' : '0' }}">
 
                         <div>
+                            <label for="setting-answer-mode" class="block font-semibold text-slate-800">Answer mode</label>
+                            <select id="setting-answer-mode" name="answer_mode" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900">
+                                <option value="retrieval" @selected(! $llmMode)>RAG — retrieval only (default)</option>
+                                <option value="llm" @selected($llmMode)>Local AI — LLM generation</option>
+                            </select>
+                            <p class="mt-1 text-[11px] text-slate-600">Retrieval returns reviewed dictionary answers without an AI model or live lookups. Model settings apply only in Local AI mode.</p>
+                        </div>
+
+                        <div>
                             <label for="setting-model" class="block font-semibold text-slate-800">Local AI model</label>
                             <select id="setting-model" name="model" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20">
                                 @foreach ($availableModels as $m)
@@ -183,7 +196,7 @@
                             <textarea id="setting-system-prompt" name="system_prompt" rows="3" maxlength="2000" placeholder="Leave blank for default SANDIG instructions..." class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20">{{ $settings['system_prompt'] }}</textarea>
                         </div>
 
-                        <button type="submit" class="btn btn-secondary w-full">Save model settings</button>
+                        <button type="submit" class="btn btn-secondary w-full">Save chat settings</button>
                     </form>
 
                     <div>
@@ -199,7 +212,7 @@
                     <div>
                         <p class="flex items-center gap-1.5 font-semibold text-slate-800"><x-icon name="lock" class="h-3.5 w-3.5" /> Memory &amp; privacy</p>
                         <p class="mt-1 leading-relaxed">
-                            Chats stay in your browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each) and are sent to your local AI model as conversation memory within the active chat. Browser location is requested only when a prompt needs it.
+                            Chats stay in your server-side browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each, {{ $limits['hours'] }}h); only in Local AI mode are up to 16 prior turns sent to your local model. Web search is off by default in both modes; turning it on is optional (sending up to 200 characters of eligible questions to Brave Search if configured, or Wikipedia otherwise; toggle it in the composer). Optional browser GPS is permission-gated; if shared on a weather prompt, rounded coordinates (~2 decimal places) are sent to Open-Meteo for that single request and are never stored in chat history.
                         </p>
                     </div>
 
@@ -234,8 +247,8 @@
             <h1 id="chat-header-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 sm:text-base">
                 {{ $conversation['title'] ?? 'New chat' }}
             </h1>
-            <span class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 md:inline-flex" title="Active local Ollama model">
-                {{ $activeModel }}
+            <span class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 md:inline-flex" title="Active answer mode">
+                {{ $llmMode ? $activeModel : 'RAG: retrieval only' }}
             </span>
             <a href="{{ route('chat.index') }}" class="btn btn-secondary hidden h-9 sm:inline-flex lg:hidden">
                 <x-icon name="plus" class="h-4 w-4" /> New chat
@@ -367,7 +380,7 @@
                                                         <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ring-2 ring-white {{ $citationMetaFor($citation)['number'] }}">{{ $cIndex + 1 }}</span>
                                                     @endforeach
                                                 </span>
-                                                <span class="truncate">{{ $meta['citationHeading'] }} ({{ count($citations) }})</span>
+                                                <span class="truncate">{{ $message['web_search_used'] && count(array_unique(array_column($citations, 'kind'))) > 1 ? 'Cited sources and unverified web links' : $meta['citationHeading'] }} ({{ count($citations) }})</span>
                                             </span>
                                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open/sources:rotate-180" />
                                         </summary>
@@ -451,7 +464,7 @@
         </main>
 
         <div class="max-h-[65%] shrink-0 overflow-y-auto overscroll-y-contain border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-            <form id="chat-form" action="{{ route('chat.submit') }}" data-stream-url="{{ route('chat.stream') }}" method="post" class="group mx-auto max-w-3xl px-3 pb-2 pt-3 sm:px-4">
+            <form id="chat-form" data-answer-mode="{{ $settings['answer_mode'] }}" action="{{ route('chat.submit') }}" data-stream-url="{{ route('chat.stream') }}" method="post" class="group mx-auto max-w-3xl px-3 pb-2 pt-3 sm:px-4">
                 @csrf
                 <input type="hidden" id="conversation-id-input" name="conversation_id" value="{{ $conversation['id'] ?? '' }}">
 
@@ -465,7 +478,7 @@
                         <button type="button" data-close-location class="btn btn-secondary h-8 w-8 p-0" aria-label="Close location tools"><x-icon name="x" class="h-4 w-4" /></button>
                     </div>
                     <p class="mt-2 text-xs leading-relaxed text-slate-700">
-                        Checking your device position here shows coordinates only in this browser. When you ask a location-dependent question (such as weather near you), your browser requests permission to send coordinates for that single request only — coordinates are never saved in your chat history. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map. You can type your barangay or a nearby landmark in your question.
+                        Checking your device position here stays only in this browser. In Local AI mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local AI prompt for that turn only. Coordinates are <strong>never</strong> sent to web search (Brave/Wikipedia) or saved in your chat history. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" id="locate-device-btn" class="btn border border-teal-700 bg-white py-1.5 text-teal-800 hover:bg-teal-50">
@@ -511,14 +524,13 @@
                             <x-icon name="map-pin" class="h-3.5 w-3.5" /> <span>Location</span>
                         </button>
 
-                        {{-- Web search switch: ON by default for every chat. --}}
-                        <input type="hidden" name="web_off" value="1">
-                        <label class="tool-btn cursor-pointer select-none" title="Web search is on by default. Toggle off to disable external web search.">
-                            <input type="checkbox" id="web-search-switch" name="web_off" value="0" role="switch" class="peer sr-only" @checked(! $webOff)>
-                            <span aria-hidden="true" class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-teal-600 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-1 after:absolute after:left-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-3"></span>
-                            <span>Web search</span>
-                            <span id="web-search-state" class="font-semibold">{{ $webOff ? 'Off' : 'On' }}</span>
-                        </label>
+                            <input type="hidden" name="web_off" value="1">
+                            <label class="tool-btn cursor-pointer select-none" title="Off by default. Turn on to send eligible question text to an external search provider.">
+                                <input type="checkbox" id="web-search-switch" name="web_off" value="0" role="switch" class="peer sr-only" @checked(! $webOff)>
+                                <span aria-hidden="true" class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-teal-600 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-1 after:absolute after:left-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-3"></span>
+                                <span>Web search</span>
+                                <span id="web-search-state" class="font-semibold">{{ $webOff ? 'Off' : 'On' }}</span>
+                            </label>
 
                         <div class="ml-auto flex items-center gap-2">
                             <span id="char-count" class="hidden text-[11px] tabular-nums text-slate-600 sm:inline">0 / 4,000</span>
@@ -532,10 +544,29 @@
                 </div>
 
                 <p id="chat-submit-status" role="status" aria-live="polite" hidden class="mt-2 rounded-md bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-900"></p>
-                <p id="composer-hint" class="mt-1.5 text-center text-[11px] leading-relaxed text-slate-500">
-                    Academic prototype, not an official service. Answers may be incomplete; check PHIVOLCS and PAGASA for current advisories.
-                    <span class="hidden sm:inline">Web search returns external links/search results, not verified guidance. <kbd class="kbd">Enter</kbd> to send, <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Enter</kbd> for a new line.</span>
-                </p>
+
+                <details id="privacy-disclosure" class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 text-[11px] leading-relaxed text-slate-600">
+                    <summary id="composer-hint" class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 gap-y-1 text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
+                        <span>
+                            <strong>Before you send:</strong> Web search is off by default in both answer modes. In RAG mode, turning it on adds related links without changing the stored answer. GPS is optional and permission-gated. Academic prototype; check PHIVOLCS/PAGASA for official advisories.
+                        </span>
+                        <span class="font-semibold text-teal-800 underline underline-offset-2">Privacy &amp; external services</span>
+                    </summary>
+                    <dl class="mt-2 space-y-1.5 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
+                        <div>
+                            <dt class="inline font-semibold text-slate-900">Optional web search (both modes):</dt>
+                            <dd class="inline">For eligible non-emergency questions, up to 200 characters of your trimmed question text are sent to <strong>Brave Search</strong> (if configured) or <strong>Wikipedia</strong> (fallback). Results are unverified external links, not official evidence. Toggle <strong>Web search</strong> Off above to disable Brave/Wikipedia lookups. Live <strong>Open-Meteo</strong> weather checks (on weather prompts), optional <strong>USGS</strong> earthquake checks (when server-enabled and requested), and opt-in <strong>OpenStreetMap</strong> map tiles are separate from this toggle.</dd>
+                        </div>
+                        <div>
+                            <dt class="inline font-semibold text-slate-900">Optional GPS location:</dt>
+                            <dd class="inline">Never read automatically on page load. Requested only on location-dependent prompts in Local AI mode or in Location tools, and always permission-gated. If granted on a weather prompt, coordinates rounded to 2 decimal places (~1.1 km) are sent to <strong>Open-Meteo</strong> for that single estimate, and rounded coordinates are passed to your local Ollama model for that single turn. Coordinates are never sent to Brave/Wikipedia and are never stored in session chat history or PostgreSQL. Denying permission never blocks chat.</dd>
+                        </div>
+                        <div>
+                            <dt class="inline font-semibold text-slate-900">Chat history &amp; retention:</dt>
+                            <dd class="inline">Messages and model settings are stored in your server-side browser session (up to {{ $limits['conversations'] }} chats, {{ $limits['messages'] }} messages each, {{ $limits['hours'] }} hours) and can be deleted anytime from the sidebar. Avoid typing sensitive personal data; server-side sessions in PostgreSQL may persist in database backups until rotated.</dd>
+                        </div>
+                    </dl>
+                </details>
             </form>
         </div>
     </div>

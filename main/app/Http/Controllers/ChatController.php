@@ -69,6 +69,10 @@ class ChatController extends Controller
 
     public function submit(Request $request): Response|RedirectResponse
     {
+        if (! app()->runningUnitTests() && function_exists('set_time_limit')) {
+            @set_time_limit(180);
+        }
+
         $store = $this->store($request);
         $prepared = $this->validateAndBuildUpstreamPayload($request, $store);
         if (isset($prepared['error'])) {
@@ -118,6 +122,10 @@ class ChatController extends Controller
 
     public function stream(Request $request): JsonResponse|StreamedResponse
     {
+        if (! app()->runningUnitTests() && function_exists('set_time_limit')) {
+            @set_time_limit(180);
+        }
+
         $store = $this->store($request);
         $prepared = $this->validateAndBuildUpstreamPayload($request, $store);
         if (isset($prepared['error'])) {
@@ -267,10 +275,11 @@ class ChatController extends Controller
     {
         $store = $this->store($request);
         $validator = Validator::make($request->only(
-            'response_detail', 'return_to', 'model', 'temperature', 'top_p', 'max_tokens', 'num_ctx', 'system_prompt',
+            'response_detail', 'return_to', 'answer_mode', 'model', 'temperature', 'top_p', 'max_tokens', 'num_ctx', 'system_prompt',
         ), [
             'response_detail' => ['required', 'in:brief,standard,detailed'],
             'return_to' => ['nullable', 'uuid'],
+            'answer_mode' => ['sometimes', 'required', 'in:retrieval,llm'],
             'model' => ['nullable', 'string', 'max:128'],
             'temperature' => ['nullable', 'numeric', 'min:0', 'max:1.5'],
             'top_p' => ['nullable', 'numeric', 'min:0.1', 'max:1'],
@@ -285,7 +294,7 @@ class ChatController extends Controller
 
         $input = $validator->validated();
         $overrides = [];
-        foreach (['model', 'temperature', 'top_p', 'max_tokens', 'num_ctx', 'system_prompt'] as $key) {
+        foreach (['answer_mode', 'model', 'temperature', 'top_p', 'max_tokens', 'num_ctx', 'system_prompt'] as $key) {
             if ($request->has($key)) {
                 $overrides[$key] = $input[$key] ?? null;
             }
@@ -332,43 +341,50 @@ class ChatController extends Controller
             abort_if($existing === null, 404);
         }
 
-        $store->saveSettings($input['response_detail'] ?? null, match ($request->input('web_off')) {
+        $llm = $store->settings()['answer_mode'] === 'llm';
+        $webPreference = match ($request->input('web_off')) {
             '1' => true,
             '0' => false,
             default => null,
-        });
+        };
+        $store->saveSettings($input['response_detail'] ?? null, $webPreference);
         $settings = $store->settings();
         $webOff = $settings['web_off'];
         $allowWebSearch = ! $webOff;
         $conversationId = $existing['id'] ?? (string) Str::uuid();
-        $history = $existing !== null ? $store->historyForApi($existing['id']) : [];
 
         $payload = [
             'message' => $input['message'],
             'language' => $input['language'] ?? 'auto',
             'response_detail' => $input['response_detail'] ?? $settings['detail'],
             'conversation_id' => $conversationId,
+            'answer_mode' => $settings['answer_mode'],
             'allow_web_search' => $allowWebSearch,
             'auto_web_search' => $allowWebSearch,
-            'history' => $history,
-            'temperature' => $settings['temperature'],
-            'top_p' => $settings['top_p'],
-            'max_tokens' => $settings['max_tokens'],
-            'num_ctx' => $settings['num_ctx'],
         ];
 
-        if ($settings['model'] !== null) {
-            $payload['model'] = $settings['model'];
-        }
-        if ($settings['system_prompt'] !== '') {
-            $payload['system_prompt'] = $settings['system_prompt'];
-        }
-        if (isset($input['latitude'], $input['longitude'])) {
-            $payload['location'] = [
-                'latitude' => (float) $input['latitude'],
-                'longitude' => (float) $input['longitude'],
-                'accuracy' => isset($input['accuracy']) ? (float) $input['accuracy'] : null,
+        if ($llm) {
+            $payload += [
+                'history' => $existing !== null ? $store->historyForApi($existing['id']) : [],
+                'temperature' => $settings['temperature'],
+                'top_p' => $settings['top_p'],
+                'max_tokens' => $settings['max_tokens'],
+                'num_ctx' => $settings['num_ctx'],
             ];
+
+            if ($settings['model'] !== null) {
+                $payload['model'] = $settings['model'];
+            }
+            if ($settings['system_prompt'] !== '') {
+                $payload['system_prompt'] = $settings['system_prompt'];
+            }
+            if (isset($input['latitude'], $input['longitude'])) {
+                $payload['location'] = [
+                    'latitude' => (float) $input['latitude'],
+                    'longitude' => (float) $input['longitude'],
+                    'accuracy' => isset($input['accuracy']) ? (float) $input['accuracy'] : null,
+                ];
+            }
         }
 
         return [
@@ -432,10 +448,11 @@ class ChatController extends Controller
     {
         $store = $this->store($request);
         $latest = $request->session()->get(self::LATEST_FLASH);
-        $modelInfo = $status === 200
-            ? $this->fetchAvailableModels()
-            : ['default_model' => 'llama3.1:8b', 'models' => [['name' => 'llama3.1:8b', 'size' => 0]]];
         $settings = $store->settings();
+        $model = $settings['model'] ?? 'llama3.1:8b';
+        $modelInfo = $status === 200 && $settings['answer_mode'] === 'llm'
+            ? $this->fetchAvailableModels()
+            : ['default_model' => $model, 'models' => [['name' => $model, 'size' => 0]]];
 
         return response()->view('chat', [
             'conversations' => array_map(fn (array $c): array => [

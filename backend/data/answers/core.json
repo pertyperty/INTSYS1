@@ -1,0 +1,211 @@
+{
+  "entries": [
+    {
+      "id": "preparedness",
+      "prompts": [
+        "Go-bag checklist",
+        "Emergency kit checklist",
+        "What should I pack in an emergency kit?",
+        "Ano ang laman ng go bag?",
+        "Listahan ng emergency kit"
+      ],
+      "pattern": "^(?:what (?:should|do) (?:i|we) (?:pack|put) in|what (?:goes|belongs) in|what should be in|what is in|list (?:items for|the contents of)|mga gamit para sa|(?:ano (?:ang |yung )?|anong )(?:laman(?: ng)?|ilalagay (?:ko )?sa|dapat ilagay sa)) (?:(?:an?|the|my|our) )?(?:emergency (?:supply )?kit|go ?bag)$",
+      "answers": {
+        "en": "For a basic emergency kit, pack drinking water, food that keeps without refrigeration, a flashlight and spare batteries, a first-aid kit, a whistle, and a phone charger. Adapt the kit to your household's needs. This is general guidance, not an official warning or local assessment.",
+        "fil": "Para sa go-bag, maghanda ng inuming tubig, pagkaing hindi madaling masira, flashlight at ekstrang baterya, first-aid kit, pito, at charger ng telepono. Iangkop ang laman sa pangangailangan ng inyong pamilya. Pangkalahatang gabay ito, hindi opisyal na babala o lokal na pagsusuri."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
+          "publisher": "FEMA Ready Campaign",
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf"
+        }
+      ]
+    },
+    {
+      "id": "landslide",
+      "prompts": [
+        "Landslide preparedness tips",
+        "How should I prepare for a landslide in Baguio City?",
+        "Paghahanda sa pagguho ng lupa"
+      ],
+      "pattern": "^(?:how (?:(?:should|can|do) (?:i|we) (?:prepare|be prepared)|to prepare)|prepare|paano (?:ako |kami )?(?:maghanda|mag prepare)) (?:for|sa) (?:(?:a|mga) )?(?:landslides?|pagguho(?: ng lupa)?)$",
+      "answers": {
+        "en": "Prepare an emergency kit and practise a household evacuation plan, including what to do with pets. For a property-specific assessment, consult a qualified geologist or engineer with landslide experience. This is general guidance, not an official warning or local assessment.",
+        "fil": "Maghanda ng go-bag at sanayin ang pamilya sa plano ng paglikas, kasama ang gagawin para sa mga alagang hayop. Para masuri ang inyong mismong ari-arian, kumonsulta sa kwalipikadong geologist o inhinyerong may karanasan sa landslide. Pangkalahatang gabay ito, hindi opisyal na babala o lokal na pagsusuri."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Landslide Preparedness",
+          "publisher": "U.S. Geological Survey",
+          "url": "https://www.usgs.gov/programs/landslide-hazards/landslide-preparedness"
+        }
+      ]
+    },
+    {
+      "id": "typhoon",
+      "prompts": [
+        "How do I prepare for a typhoon?",
+        "How should I prepare for a typhoon?",
+        "How to prepare for a typhoon",
+        "What should I do before a typhoon?",
+        "Typhoon preparedness tips",
+        "Typhoon safety checklist",
+        "How do I prepare for a typhoon in Baguio City?",
+        "Paano maghanda sa bagyo?",
+        "Ano ang dapat gawin bago ang bagyo?",
+        "Paghahanda sa bagyo",
+        "How do I prepare my household for a typhoon?"
+      ],
+      "answers": {
+        "en": "Before a typhoon, secure loose items outdoors and check that windows and doors are secure. Stock drinking water, food, and essential supplies, and charge your phone. Follow official advisories and any evacuation instructions from local authorities. This checklist does not verify current weather or alerts.",
+        "fil": "Bago ang bagyo, itabi o itali ang mga bagay sa labas na maaaring tangayin ng hangin. Tiyaking maayos ang pagsara ng mga bintana at pinto. Maghanda ng inuming tubig, pagkain at iba pang kailangan, at i-charge ang telepono. Sundin ang mga opisyal na abiso at utos ng lokal na pamahalaan tungkol sa paglikas. Hindi nito kinukumpirma ang kasalukuyang lagay ng panahon o mga babala."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Typhoon Preparation; General Preparedness Tips"
+        }
+      ]
+    },
+    {
+      "id": "evacuation-plan",
+      "prompts": [
+        "How should I prepare for evacuation?",
+        "How to prepare for evacuation",
+        "Family evacuation plan",
+        "How do I make a family emergency plan?",
+        "Evacuation checklist",
+        "Paano maghanda sa paglikas?",
+        "Plano sa paglikas ng pamilya",
+        "Plano ng pamilya sa sakuna"
+      ],
+      "answers": {
+        "en": "Plan with your household before an emergency. Agree on evacuation routes and a meeting place, prepare an emergency kit, and follow local government advisories. This plan is not a list of open shelters or a confirmation that a particular route is safe.",
+        "fil": "Magplano kasama ang pamilya bago magkaroon ng sakuna. Pag-usapan ang mga ruta ng paglikas at lugar ng pagkikita, maghanda ng go-bag, at sundin ang mga abiso ng lokal na pamahalaan. Hindi ito listahan ng mga bukas na evacuation center o kumpirmasyon na ligtas ang isang ruta."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "General Preparedness Tips"
+        }
+      ]
+    },
+    {
+      "id": "landslide-signs",
+      "prompts": [
+        "What are the warning signs of a landslide?",
+        "Warning signs of a landslide",
+        "Signs of an impending landslide",
+        "Mga palatandaan ng landslide",
+        "Senyales ng pagguho ng lupa"
+      ],
+      "answers": {
+        "en": "Changes near a steep slope, such as new ground cracks, leaning trees, or unusual water flow, can be warning signs. If you suspect a slope is unstable, seek advice from local authorities and arrange a professional assessment; this checklist cannot tell whether a specific property is safe.",
+        "fil": "Maaaring palatandaan ang mga pagbabago malapit sa matarik na dalisdis, tulad ng mga bagong bitak sa lupa, pagkahilig ng mga puno, o kakaibang agos ng tubig. Kung pinaghihinalaan ninyong hindi matatag ang dalisdis, kumonsulta sa lokal na awtoridad at magpasuri sa propesyonal. Hindi nito matutukoy kung ligtas ang isang partikular na ari-arian."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Landslide Preparation"
+        }
+      ]
+    },
+    {
+      "id": "flood-preparation",
+      "prompts": [
+        "How do I prepare for a flood?",
+        "How should I prepare for a flood?",
+        "Flood preparedness tips",
+        "Paano maghanda sa baha?",
+        "Paghahanda sa baha"
+      ],
+      "answers": {
+        "en": "Before flooding, plan how your household would reach higher ground, prepare your emergency kit, and move important items to a higher place if it is safe to do so. Follow local advisories. This does not assess flood risk for your home or route.",
+        "fil": "Bago bumaha, planuhin kung paano makararating ang pamilya sa mas mataas na lugar, ihanda ang go-bag, at ilipat ang mahahalagang gamit sa mas mataas na lugar kung ligtas itong gawin. Sundin ang mga lokal na abiso. Hindi nito tinatasa ang panganib ng baha sa inyong bahay o ruta."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Flood Preparation; General Preparedness Tips"
+        }
+      ]
+    },
+    {
+      "id": "earthquake-safety",
+      "prompts": [
+        "What should I do during an earthquake?",
+        "What does Drop, Cover, and Hold mean?",
+        "Earthquake safety tips",
+        "Ano ang gagawin kapag lumindol?",
+        "Ano ang ibig sabihin ng Drop, Cover, and Hold?"
+      ],
+      "answers": {
+        "en": "If you are indoors during shaking, drop to the ground, take cover beneath a sturdy table if one is nearby, and hold on until the shaking stops. If you cannot get under a table, protect your head and neck. This is general guidance, not a report of an earthquake happening now.",
+        "fil": "Kung nasa loob habang umuuga, dumapa, sumilong sa ilalim ng matibay na mesa kung mayroon sa malapit, at kumapit hanggang tumigil ang pagyanig. Kung walang masisilungan, protektahan ang ulo at leeg. Pangkalahatang gabay ito, hindi ulat ng kasalukuyang lindol."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "publisher": "PHIVOLCS",
+          "title": "Briefer on the Recent Earthquakes in Talacogon, Agusan del Sur",
+          "url": "https://www.phivolcs.dost.gov.ph/briefer-on-the-recent-earthquakes-in-talacogon-agusan-del-sur-as-of-27-december-2024/",
+          "publication_date": "2024-12-27",
+          "section": "Protective actions during shaking"
+        }
+      ]
+    }
+  ],
+  "fallbacks": {
+    "greeting": {
+      "answers": {
+        "en": "Hi! I’m SANDIG. Ask me what to pack in a go-bag or how to prepare for a typhoon.",
+        "fil": "Kumusta! Ako si SANDIG. Maaari kang magtanong tungkol sa laman ng go-bag o paghahanda sa bagyo."
+      }
+    },
+    "check_in": {
+      "answers": {
+        "en": "I’m here. Try asking “What goes in a go-bag?”",
+        "fil": "Narito ako. Subukang itanong: “Ano ang laman ng go-bag?”"
+      }
+    },
+    "thanks": {
+      "answers": {
+        "en": "You’re welcome!",
+        "fil": "Walang anuman!"
+      }
+    },
+    "out_of_scope": {
+      "answers": {
+        "en": "I can help with disaster preparedness and safety. Try asking about go-bags, typhoons, or evacuation planning.",
+        "fil": "Makakatulong ako sa paghahanda at kaligtasan sa sakuna. Subukang magtanong tungkol sa go-bag, bagyo, o plano sa paglikas."
+      }
+    },
+    "unverified": {
+      "answers": {
+        "en": "I can’t verify current warnings, open shelters, or whether a specific place is safe in retrieval mode. Check PAGASA for weather warnings, PHIVOLCS for earthquake bulletins, and Baguio City CDRRMO for local instructions.",
+        "fil": "Hindi ko makukumpirma sa retrieval mode ang kasalukuyang babala, bukas na evacuation center, o kaligtasan ng isang lugar. Tingnan ang PAGASA para sa babala sa panahon, PHIVOLCS para sa ulat ng lindol, at Baguio City CDRRMO para sa lokal na tagubilin."
+      }
+    },
+    "missing": {
+      "answers": {
+        "en": "I don’t have a reviewed dictionary answer for that question. Try asking about go-bag contents, typhoon preparation, or a family evacuation plan.",
+        "fil": "Wala akong nasuring sagot sa dictionary para sa tanong na iyan. Subukang magtanong tungkol sa laman ng go-bag, paghahanda sa bagyo, o plano sa paglikas."
+      }
+    }
+  }
+}

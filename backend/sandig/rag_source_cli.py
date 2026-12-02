@@ -9,8 +9,8 @@ import psycopg
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from sandig.catalog import SCHEMA, SOURCE_ID, CatalogError, Manifest, connect
-from sandig.rag import OllamaEmbedder, cleanup, deactivate, extract, passages, publish, read_regular, retrieve, stage, version
+from sandig.rag_catalog import SCHEMA, SOURCE_ID, CatalogError, Manifest, connect
+from sandig.rag_index import OllamaEmbedder, cleanup, deactivate, extract, passages, publish, read_regular, retrieve, stage, version
 
 
 ROOT = Path(__file__).resolve().parents[2]

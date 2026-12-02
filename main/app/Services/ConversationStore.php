@@ -151,6 +151,7 @@ class ConversationStore
 
     /**
      * @return array{
+     *     answer_mode: string,
      *     detail: string,
      *     web_off: bool,
      *     model: ?string,
@@ -169,7 +170,7 @@ class ConversationStore
         }
 
         $detail = in_array($stored['detail'] ?? null, self::DETAILS, true) ? $stored['detail'] : 'standard';
-        $webOff = ($stored['web_off'] ?? false) === true;
+        $webOff = ($stored['web_off'] ?? true) === true;
         $model = is_string($stored['model'] ?? null) && trim($stored['model']) !== '' ? trim($stored['model']) : null;
         $temperature = is_numeric($stored['temperature'] ?? null) ? max(0.0, min(1.5, round((float) $stored['temperature'], 2))) : 0.4;
         $topP = is_numeric($stored['top_p'] ?? null) ? max(0.1, min(1.0, round((float) $stored['top_p'], 2))) : 0.9;
@@ -178,6 +179,7 @@ class ConversationStore
         $systemPrompt = is_string($stored['system_prompt'] ?? null) ? Str::limit(trim($stored['system_prompt']), 2000, '') : '';
 
         return [
+            'answer_mode' => ($stored['answer_mode'] ?? null) === 'llm' ? 'llm' : 'retrieval',
             'detail' => $detail,
             'web_off' => $webOff,
             'model' => $model,
@@ -199,6 +201,7 @@ class ConversationStore
     ): void {
         $current = $this->settings();
         $next = [
+            'answer_mode' => $overrides['answer_mode'] ?? $current['answer_mode'],
             'detail' => $detail !== null && in_array($detail, self::DETAILS, true) ? $detail : $current['detail'],
             'web_off' => $webOff ?? $current['web_off'],
             'model' => array_key_exists('model', $overrides)

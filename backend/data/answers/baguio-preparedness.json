@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "floodwater-crossing",
+      "prompts": ["Can I drive through floodwater?", "Should I walk through floodwater?", "Puwede bang magmaneho sa baha?", "Puwede bang lumusong sa baha?"],
+      "answers": {
+        "en": "Do not walk or drive through floodwater. Moving water can knock you down or sweep away a vehicle. Follow local instructions and avoid flooded routes.",
+        "fil": "Huwag lumusong o magmaneho sa baha. Maaaring matumba ang tao o matangay ang sasakyan sa rumaragasang tubig. Sundin ang tagubilin ng lokal na awtoridad at iwasan ang mga rutang binabaha."
+      },
+      "citations": [{"title": "CDRRMO-BAGUIO - Hazards", "publisher": "Baguio City CDRRMO", "section": "What to Do During a Flood", "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards"}]
+    },
+    {
+      "id": "post-disaster-reentry",
+      "prompts": ["What should I check before returning home after a disaster?", "Post-disaster home safety checks", "Ano ang susuriin bago bumalik sa bahay pagkatapos ng sakuna?"],
+      "answers": {
+        "en": "Wait for local authorities to clear the affected area. Stay away from damaged buildings and check for signs of structural, gas, or electrical damage before entering. If you see a hazard, stay out and ask the appropriate authorities or utility for help.",
+        "fil": "Hintaying payagan ng lokal na awtoridad ang pagbabalik sa apektadong lugar. Lumayo sa mga nasirang gusali at tingnan kung may pinsala sa istruktura, tagas ng gas, o problema sa kuryente bago pumasok. Kung may panganib, huwag pumasok at humingi ng tulong sa kinauukulan."
+      },
+      "citations": [{"title": "CDRRMO-BAGUIO - Hazards", "publisher": "Baguio City CDRRMO", "section": "Post-Disaster Safety Tips", "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards"}]
+    }
+  ]
+}

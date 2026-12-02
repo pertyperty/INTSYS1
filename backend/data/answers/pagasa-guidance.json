@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "flood-recovery-electrical-safety",
+      "prompts": ["Can I use appliances after a flood?", "Electrical safety after a flood", "Puwede bang gumamit ng appliances pagkatapos ng baha?", "Kaligtasan sa kuryente pagkatapos ng baha"],
+      "answers": {
+        "en": "Keep the main power off and do not use flood-damaged appliances until a qualified electrician has checked them. Stay away from damaged power lines and report them to the utility.",
+        "fil": "Huwag buksan ang pangunahing suplay ng kuryente o gamitin ang mga kagamitang nabaha hangga't hindi nasusuri ng kwalipikadong elektrisyan. Lumayo sa nasirang linya ng kuryente at iulat ito sa kompanya ng kuryente."
+      },
+      "citations": [{"title": "Floods", "publisher": "DOST-PAGASA", "section": "After the Flood", "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"}]
+    },
+    {
+      "id": "pagasa-wind-signal-1-definition",
+      "prompts": ["What does signal number 1 mean?", "What is Tropical Cyclone Wind Signal No. 1?", "Ano ang ibig sabihin ng signal no 1?", "Ano ang kahulugan ng signal number 1?"],
+      "answers": {
+        "en": "PAGASA's Tropical Cyclone Wind Signal No. 1 means cyclone winds of 39 to 61 km/h are expected in the warned area within 36 hours. This definition does not tell you whether a signal is active now.",
+        "fil": "Ang Tropical Cyclone Wind Signal No. 1 ng PAGASA ay nangangahulugang inaasahan ang hangin na 39 hanggang 61 km/h sa lugar na may babala sa loob ng 36 oras. Hindi nito sinasabi kung may aktibong babala ngayon."
+      },
+      "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #1", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
+    }
+  ]
+}

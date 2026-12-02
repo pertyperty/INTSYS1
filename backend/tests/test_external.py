@@ -5,9 +5,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from sandig.api import create_app
 from sandig.external import ExternalInformation
-from sandig.rag_chat import RagChatEngine
+from sandig.llmrag_api import create_app
+from sandig.llmrag_chat import RagChatEngine
 
 
 TOKEN = 'test-token'
@@ -53,7 +53,7 @@ def test_stream_endpoint_streams_tokens_forwards_memory_and_model_parameters():
     )
 
     with TestClient(create_app(TOKEN, '', ext, rag_chat=engine)) as client:
-        with client.stream('POST', '/api/v1/chat/stream', headers=AUTH, json={
+        with client.stream('POST', '/api/v1/chat/stream', headers=AUTH, json={'answer_mode': 'llm',
             'message': 'What did I say earlier?',
             'language': 'auto',
             'allow_web_search': True,
@@ -106,7 +106,7 @@ def test_wikipedia_free_web_search_fallback_works_without_brave_key():
     ext = ExternalInformation(brave_key='', transport=httpx.MockTransport(fake_wiki))
     engine = mock_ai_engine('Baguio is a mountain city.')
     with TestClient(create_app(TOKEN, '', ext, rag_chat=engine)) as client:
-        res = client.post('/api/v1/chat', headers=AUTH, json={'message': 'Tell me about Baguio', 'allow_web_search': True})
+        res = client.post('/api/v1/chat', headers=AUTH, json={'answer_mode': 'llm', 'message': 'Tell me about Baguio', 'allow_web_search': True})
     assert res.status_code == 200
     body = res.json()
     assert body['web_search_used'] is True
@@ -133,7 +133,7 @@ def test_browser_location_is_used_for_open_meteo_weather_and_model_context():
     engine = mock_ai_engine('It is 21.5 C at your location.', capture=captured_llm)
 
     with TestClient(create_app(TOKEN, '', ext, rag_chat=engine)) as client:
-        res = client.post('/api/v1/chat', headers=AUTH, json={
+        res = client.post('/api/v1/chat', headers=AUTH, json={'answer_mode': 'llm',
             'message': 'What is the weather here near me?',
             'location': {'latitude': 16.4123, 'longitude': 120.5912, 'accuracy': 25},
         })
@@ -162,7 +162,7 @@ def test_baguio_weather_bounds_and_offline_fallback(age, unit, status):
 
     providers = ExternalInformation(weather_enabled=True, transport=httpx.MockTransport(reply))
     with TestClient(create_app(TOKEN, '', providers, rag_chat=offline_engine())) as client:
-        result = client.post('/api/v1/chat', headers=AUTH, json={'message': 'Is there a storm happening here?'}).json()
+        result = client.post('/api/v1/chat', headers=AUTH, json={'answer_mode': 'llm', 'message': 'Is there a storm happening here?'}).json()
     if age == 5 and unit == 'km/h' and status == 200:
         assert result['citations'][0]['kind'] == 'supplementary_live' and result['checked_at']
         assert 'PAGASA' in result['answer']
@@ -183,7 +183,7 @@ def test_web_search_disabled_skips_external_search_and_instructs_model_not_to_li
     engine = mock_ai_engine('Local offline answer.', capture=captured_llm)
 
     with TestClient(create_app(TOKEN, '', ext, rag_chat=engine)) as client:
-        res = client.post('/api/v1/chat', headers=AUTH, json={
+        res = client.post('/api/v1/chat', headers=AUTH, json={'answer_mode': 'llm',
             'message': 'Tell me about Baguio City history',
             'allow_web_search': False,
             'auto_web_search': False,
