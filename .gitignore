@@ -6,4 +6,8 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .sandig-index/
-backend/source-downloads/
+/.documentation-tools/
+/main/.agents/
+/main/.claude/
+/main/.mcp.json
+/main/boost.json
