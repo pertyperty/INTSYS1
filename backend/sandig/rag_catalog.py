@@ -28,8 +28,13 @@ class Source(BaseModel):
     jurisdiction: str | None = None
     hazards: list[str] = Field(default_factory=list)
     version: str
-    verification_status: Literal['approved']
+    verification_status: Literal['approved', 'local', 'unverified']
     usage_restrictions: str | None = None
+    historical: bool = False
+    confidential: bool = False
+    source_type: Literal['document', 'worksheet'] = 'document'
+    page_count: int | None = Field(default=None, ge=1)
+    source_note: str | None = None
 
 
 class Manifest(BaseModel):

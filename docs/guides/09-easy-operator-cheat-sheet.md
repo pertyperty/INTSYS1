@@ -1,55 +1,44 @@
-# 09 - Easy Operator Cheat Sheet (No RAG Jargon)
+# 09 - Operator quick reference
 
-**Adding a default chat answer?** Edit `backend/data/answers/`, not the document upload menu. Validate and restart FastAPI using the [dictionary guide](10-curated-answers.md). Model settings affect Local AI or indexing; search is optional in both answer modes.
+Use **Document RAG** for the presentation. It reads the indexed private PDFs and the actual barangay workbook, retrieves passages, and generates a cited answer locally. Editing JSON dictionary aliases is not how you add knowledge to this default mode.
 
-Use this 1-page guide when you want to **add a document**, **change a setting**, or **edit a canned response** without memorizing CLI flags.
+## Everyday commands
 
----
+Run these from the repository root. On Windows replace `python3` with `py -3.12`.
 
-## 1. Open the Easy Operator Helper
+| Task | Command |
+| --- | --- |
+| First setup, or finish an incomplete setup | `python3 scripts/setup.py` |
+| Check prerequisites, models, and index | `python3 scripts/sandig.py doctor` |
+| Start the local app | `python3 scripts/sandig.py start` |
+| Rebuild after updating sources/workbook | `python3 scripts/sandig.py index` |
+| Stop the app | Ctrl+C in the start terminal |
 
-From the repository root in PowerShell:
+Open **http://127.0.0.1:8000** after startup. Keep Ollama running. A successful doctor check still needs a real cited-answer check before presenting.
 
-```powershell
-$env:PYTHONPATH = 'backend'
-.\.venv\Scripts\python.exe -m sandig.rag_operator_wizard
-```
+## Update the workbook or a document
 
-You will see a simple numbered menu:
+1. Edit the authorized file under `backend/source-downloads/`. Preserve source notes and provisional/uncertain labels.
+2. If the workbook contains formulas, recalculate and save it in Excel or LibreOffice so cached values are available.
+3. Stop the app, run `index`, then `doctor`, and start again.
+4. Ask a new question and verify its PDF page or `Barangays` row against the original.
 
-- **1) Add a document** — Guided Q&A. Drag and drop a `.txt` or `.md` file, answer plain questions (title, publisher, URL, hazards), preview the extracted text, and choose whether to publish immediately. No hand-written `manifest.json` needed.
-- **2) View or change global settings (`.env`)** — Toggle live weather, USGS earthquake feed, Ollama models, or Brave Search key without editing `.env` by hand. Secrets are masked on screen.
-- **3) List or deactivate documents** — See every staged/active document and turn off outdated ones by number.
-- **4) Initialize database tables** — Safe one-time setup (can be re-run anytime).
+The manifest determines which sources are indexed. A changed PDF with a recorded checksum needs deliberate verification and an updated checksum. Use the [ingestion guide](02-document-ingestion.md) when adding or replacing a source. The browser catalog is a metadata viewer, not an upload/publish dashboard.
 
-Direct shortcuts:
-- `.\.venv\Scripts\python.exe -m sandig.rag_operator_wizard add`
-- `.\.venv\Scripts\python.exe -m sandig.rag_operator_wizard settings`
-- `.\.venv\Scripts\python.exe -m sandig.rag_operator_wizard list`
+## Controls that matter
 
----
+- **Answer mode:** Document RAG is the default; Local AI remains optional conversational assistance.
+- **Web search:** Independent and Off by default. In Document RAG it adds supplementary links, not new verified document evidence. Pasted question text can be sent to the search provider when enabled.
+- **Model:** `qwen2.5:3b` is the default answer model. `qwen3-embedding:0.6b` builds/searches vectors and is not the answer-model choice.
+- **Knowledge status:** Resolve missing/stale index or unavailable model messages before relying on a document demonstration.
+- **Citations:** Check the actual page or worksheet row, excerpt, date, and local/private/unverified qualifications.
 
-## 2. Global Settings Quick Reference (`.env`)
+Root environment settings `SANDIG_KNOWLEDGE_MANIFEST` and `SANDIG_LOCAL_INDEX_DIR` select the private manifest/index. `SANDIG_CHAT_MODEL` and `SANDIG_EMBEDDING_MODEL` select the defaults. Restart after settings changes; rebuild after an embedding change. Keep service tokens and provider keys out of Git and screenshots.
 
-All backend settings live in the repo-root `.env` file (template: `.env.example`). Restart FastAPI after changing any setting.
+## When something fails
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `SANDIG_ENABLE_RAG_CHAT` | `true` | Turn local Ollama + Chroma RAG retrieval on/off in chat (emergency safety rules always run first) |
-| `SANDIG_ENABLE_LLM_FALLBACK` | `true` | Enable live local Ollama AI chat (`llama3.1:8b` default; approved documents always take priority once published) |
-| `SANDIG_ENABLE_WEATHER` | `true` | Turn live Open-Meteo weather feed on/off (separate from browser Web search toggle) |
-| `SANDIG_ENABLE_USGS` | `false` | Turn supplementary USGS earthquake feed on/off (separate from browser Web search toggle) |
-| `SANDIG_CHAT_MODEL` | `llama3.1:8b` | Default local Ollama chat model (users can also switch installed models in **Model & settings**) |
-| `SANDIG_EMBEDDING_MODEL` | `qwen3-embedding:0.6b` | Local Ollama model used when publishing and searching approved documents |
-| `SANDIG_CPU_ONLY` | `false` | Set `true` if running Ollama without GPU |
-| `SANDIG_CHROMA_DIR` | `.sandig-index` | Folder where local document vectors are stored |
-| `SANDIG_BRAVE_SEARCH_KEY` | *(blank)* | Optional Brave Search API key; when blank, Web search uses the free Wikipedia API fallback |
+Start with the displayed readiness message and `doctor`. Check that Ollama is open, the private pack is in the repository root, and only one launcher owns ports 8000/8001. A missing source, incomplete answer, or uncertain worksheet value should stay visible as a limitation; it is not a reason to invent an answer.
 
----
+The old PostgreSQL wizard is preserved in the [historical operator guide](legacy-postgresql-wizard.md). The [legacy dictionary guide](10-curated-answers.md) concerns explicit API compatibility/authoring and does not populate the new private index.
 
-## 3. Where to Edit Built-In Safety & Offline Fallback Responses
-
-- **Editable default replies and Local AI offline fallback:** `backend/data/answers/` (English/Filipino prompts, answers, and citations).
-- **Instant emergency alerts, prompt-injection/off-topic refusals, and safety rules:** `backend/sandig/safety.py`
-
-After editing either file, restart FastAPI (`.\.venv\Scripts\python.exe -m uvicorn sandig.llmrag_api:create_app --factory --app-dir backend --host 0.0.0.0 --port 8001 --env-file .env --no-proxy-headers`) and run `.\.venv\Scripts\python.exe -m pytest backend/tests -q` from the repo root to verify everything still passes.
+Use the [README](../../README.md), [architecture](../architecture.md), [final presentation](../final-presentation.md), and [validation](../validation.md) as the current references.

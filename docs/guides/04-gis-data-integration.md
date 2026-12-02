@@ -1,38 +1,31 @@
-# 04 - Optional location and deferred GIS intake
+# 04 - Location tools, historical barangay evidence, and GIS limits
 
-The default retrieval-only chat never requests GPS for a question or forwards its coordinates. The optional local Location tools are independent; prompt-triggered GPS and live estimates below apply only in **Local AI** mode.
+Document RAG can retrieve historical barangay descriptions and qualified worksheet records, but it does not use GPS or session history as evidence. Prompt-triggered GPS and live weather estimates apply to **Local AI**. The optional Location tools and reference map are separate browser features.
 
-## Purpose and prerequisites
+## What the current app can establish
 
-Mention a Baguio barangay in your question, use the opt-in **Location tools** panel, or optionally grant one-time browser geolocation when a prompt asks for local context (such as *"weather near me"*). **Neither feature assesses local hazards or infers your barangay.** Follow [getting started](01-getting-started.md#verify-the-browser-bridge) and open the Laravel website. Browser geolocation requires a secure context (`localhost` / `127.0.0.1` on the laptop or trusted HTTPS on mobile).
+| Input | Supported use | Limit |
+| --- | --- | --- |
+| Local planning PDF | Answer a historical/document-specific question with a page citation | Cannot establish a current warning, open shelter, or safe property/route |
+| `Barangays` worksheet | Retrieve the recorded row, notes, sources, and provisional qualifiers | Approximate map-location estimates and incomplete cells are not official barangay classifications |
+| Barangay roster | Recognize a named place | A name list is not a geographic boundary layer |
+| Optional device location | Local browser reference or permission-gated Local AI weather context | Does not identify an official barangay boundary or calculate hazard exposure |
+| OpenStreetMap reference map | Orientation after the user loads third-party tiles | Contains no implemented official hazard overlay or parcel-safety assessment |
 
-## Try and verify the current workflow
+A localized exposure statement does not classify every part of a barangay. A legend, an uncolored map area, or a representative location alone cannot establish absence of hazard. The source qualifiers must remain visible in the answer and citation.
 
-1. **No-location default:** Open Chat and submit a general preparedness question (without location keywords). Expect a normal response, no geolocation prompt, and no `tile.openstreetmap.org` requests in DevTools.
-2. **Unverified local hazard claim:** Ask `Is my house in Irisan safe from landslides?`. The pinned PSA roster (`backend/sandig/baguio_barangays.tsv`) flags local place mentions so SANDIG injects a mandatory safety limitation, skips web search, returns `hazard_assessment` + `insufficient_evidence`, states it cannot determine local parcel safety, and points to PHIVOLCS / Baguio City DRRMO.
-3. **On-demand permission-gated GPS (optional):**
-   - Ask a location-dependent weather prompt (e.g., `What is the weather near me?`). The browser prompts for geolocation permission once.
-   - **If you deny permission:** Chat still completes normally — no `location` field is sent, and Open-Meteo falls back to Baguio City's fixed reference point (`16.4023, 120.5960`).
-   - **If you grant permission:** Coordinates are sent for that single request only, **rounded to 2 decimal places (~1.1 km)** before querying Open-Meteo (`api.open-meteo.com`), and rounded to 4 decimal places in the local Ollama prompt context for that single turn. Coordinates are **never** sent to web search (Brave/Wikipedia) and **never** saved in Laravel session history or PostgreSQL.
-4. **Local-only Location tools & opt-in OpenStreetMap reference map:**
-   - Open **Location** → **Check my device location (local only)**. That button reads coordinates only inside the browser and clears them with **Clear device location**.
-   - Click **Load Baguio City reference map (OpenStreetMap)** to opt into third-party tiles (`tile.openstreetmap.org`, fixed Baguio City extent, never pans/zooms to precise GPS, no hazard layers or barangay boundaries). **Hide map** removes it.
-5. **Automated check:** From the repo root, run `.\.venv\Scripts\python.exe -m pytest backend/tests/test_llmrag_api.py backend/tests/test_external.py -q` and `php artisan test` in `main/`.
+## Check the browser behavior
 
-## Common errors and troubleshooting
+Start the app with [getting started](01-getting-started.md#verify-the-browser-bridge). In Document RAG, submit a general source question and confirm no prompt-triggered GPS request. Ask a historical barangay question and check the actual page or worksheet row. Ask whether a house is safe now and confirm the current-safety limitation.
 
-- **Permission denied, inaccurate fix, or timeout:** Chat remains fully usable without location; mention your barangay or a landmark in text instead.
-- **Reference tile error:** The map shows a status banner if `tile.openstreetmap.org` is unreachable without affecting chat. Do not bulk-download or prefetch OSM tiles.
+For the optional weather flow, select **Local AI** and ask a location-dependent weather question. Denying permission must leave chat usable; the configured weather adapter can use its Baguio reference point when no location is supplied. Granted weather coordinates are rounded before the Open-Meteo request. GPS fields are not stored as conversation fields or sent to web search, but coordinates typed in a question or repeated by a model can remain in saved text.
 
-## Phase 6 intake handoff (deferred — not implemented)
+The separate **Location tools** control can read a device position for the browser display. Loading the reference map contacts the tile provider. Geolocation requires browser permission and an eligible secure context; localhost is suitable for the local demonstration. The standard launcher binds only to loopback and does not set up remote phone access.
 
-No Baguio City hazard JPGs have been georeferenced, classified, or imported into SANDIG, and no PostGIS or raster dependencies exist. Keep originals and QGIS exports outside this repository.
+## GIS integration remains separate work
 
-### Intake checklist (for future Phase 6 only)
+The current importer reads PDF text and spreadsheet cells. It does not georeference hazard images, classify raster colors, perform polygon intersections, or convert source maps into a validated GIS service. The old Phase 6 intake plan is a future integration boundary, not a completed spatial-analysis feature.
 
-- [ ] Provide written reuse permission, publisher, edition/assessment dates, original legends, and class definitions for all five city map products (**Forest Fire**, **Landslide**, **Physical Environmental Vulnerability**, **Seismic**, **Sinkhole**). Keep **hazard**, **exposure**, **vulnerability**, and **risk** strictly distinct.
-- [ ] Georeference externally in QGIS; record CRS, transform, control points, residuals, and NoData handling. Do not infer or classify hazards from raw RGB JPG pixels.
-- [ ] Supply validated GeoTIFFs / classified rasters or boundaries with reviewed PSGC code crosswalks (not name-only joins), leaving unclassified/boundary cases explicit.
-- [ ] Agree on an additive typed geographic evidence contract before adding spatial adapters or UI hazard layers.
+A future GIS adapter would require reviewed source permissions, editions and dates, CRS and georeferencing quality, official legends/classes, NoData handling, validated boundaries/PSGC joins, and explicit distinctions among hazard, exposure, vulnerability, and risk. Keep uncertain/boundary cases unresolved until that evidence exists.
 
-Official references: [PSA Baguio roster](https://psa.gov.ph/classification/psgc/barangays/1430300000), [OSMF tile policy](https://operations.osmfoundation.org/policies/tiles/), [Leaflet reference](https://leafletjs.com/reference.html), and [QGIS georeferencer documentation](https://docs.qgis.org/latest/en/docs/user_manual/working_with_raster/georeferencer.html).
+Current references: [architecture](../architecture.md), [private-source ingestion](02-document-ingestion.md), [final presentation](../final-presentation.md), and [validation](../validation.md). Earlier phase assertions are retained in the [historical implementation log](../implementation-status.md).

@@ -1,4 +1,4 @@
-// Progressive enhancement for the approved sources catalog: unified sidebar drawer
+// Progressive enhancement for the local knowledge sources catalog: unified sidebar drawer
 // plus client-side filtering of the current page only.
 const DESKTOP_QUERY = window.matchMedia('(min-width: 1024px)');
 
@@ -45,6 +45,20 @@ document.addEventListener('DOMContentLoaded', () => {
             element.addEventListener('click', () => setDrawer(false));
         });
         DESKTOP_QUERY.addEventListener('change', () => setDrawer(false, { restoreFocus: false }));
+        drawer.addEventListener('keydown', (event) => {
+            if (event.key !== 'Tab' || drawer.getAttribute('aria-modal') !== 'true') return;
+            const focusable = [...drawer.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')]
+                .filter((element) => element.tabIndex >= 0 && element.getClientRects().length && !element.matches(':disabled'));
+            const first = focusable[0];
+            const last = focusable.at(-1);
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first?.focus();
+            }
+        });
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && drawer.dataset.open === 'true') {
                 setDrawer(false);

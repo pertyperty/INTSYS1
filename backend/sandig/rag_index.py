@@ -12,6 +12,7 @@ import httpx
 from psycopg.types.json import Jsonb
 
 from sandig.rag_catalog import ACTIVE, CatalogError, Manifest
+from sandig.ollama_local import LocalModelError, require_local_model
 
 
 FILE_LIMIT = 512 * 1024
@@ -105,26 +106,34 @@ def passages(connection, source_id: str, version_id: str) -> list[dict]:
 
 
 class OllamaEmbedder:
-    def __init__(self, client: httpx.Client, model: str, cpu_only: bool):
+    def __init__(self, client: httpx.Client, model: str, cpu_only: bool, *, local_only: bool = False):
         self.client = client
         self.model = model
+        self.local_only = local_only
         self.options = {'num_ctx': 2048}
         if cpu_only:
             self.options['num_gpu'] = 0
         self.key = self.fingerprint()
 
     def fingerprint(self) -> str:
-        response = self.client.get('/api/tags')
-        response.raise_for_status()
         try:
-            digest = next(model['digest'] for model in response.json()['models'] if model['name'] == self.model)
+            if self.local_only:
+                digest = require_local_model(self.client, self.model)['digest']
+            else:
+                response = self.client.get('/api/tags')
+                response.raise_for_status()
+                digest = next(model['digest'] for model in response.json()['models'] if model['name'] == self.model)
             if re.fullmatch(r'[a-f0-9]{64}', digest) is None:
                 raise ValueError
+        except LocalModelError as error:
+            raise CatalogError(str(error)) from None
         except (KeyError, StopIteration, TypeError, ValueError):
             raise CatalogError('Configured embedding tag or digest is unavailable.') from None
         return hashlib.sha256(f'{self.model}:{digest}:ctx2048'.encode()).hexdigest()
 
     def embed(self, texts: list[str]) -> list[list[float]]:
+        if self.local_only and self.fingerprint() != self.key:
+            raise CatalogError('The local embedding model changed before processing. No private input was sent.')
         response = self.client.post('/api/embed', json={'model': self.model, 'input': texts, 'truncate': False,
                                                        'keep_alive': '1m', 'options': self.options})
         response.raise_for_status()

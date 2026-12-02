@@ -1,40 +1,39 @@
-# 03 - Manage and compare local models
+# 03 - Manage the local embedding and answer models
 
-Ollama is optional for chat. The default retrieval-only mode never calls a model. To test generation, choose **Local AI — LLM generation** in **Model & settings** and save. For the checked-in Modelfile and the prompt-case drafting workflow, see [Edit the answer dictionary](10-curated-answers.md#3-use-llama-to-draft-prompt-variants-only).
+**Document RAG requires local Ollama for embeddings and answer generation.** Local AI is an optional second mode using the installed chat models. Deterministic safety/refusal replies and the legacy dictionary are separate paths; they do not demonstrate document RAG by themselves.
 
-## Purpose and prerequisites
+## Current model roles
 
-Use the local Ollama runtime (`http://127.0.0.1:11434`) for streaming chat, approved-document RAG, and offline model comparisons. Start Ollama, finish [getting started](01-getting-started.md), and ensure enough disk space and RAM/VRAM for the models.
+| Setting | Default | Effect of a change |
+| --- | --- | --- |
+| `SANDIG_EMBEDDING_MODEL` | `qwen3-embedding:0.6b` | Rebuild the private index before querying with the new embedding model/digest |
+| `SANDIG_CHAT_MODEL` | `qwen2.5:3b` | Restart the app and verify grounded answers with the new default; embedding vectors do not need rebuilding solely because the answer model changes |
+| `SANDIG_CPU_ONLY` | `false` | Requests CPU-only model options when enabled; test actual behavior and speed on the presentation machine |
 
-- **Default chat model:** `llama3.1:8b` (set via `SANDIG_CHAT_MODEL` in root `.env`; also selectable live in the browser under **Model & settings** along with any other installed non-embedding Ollama chat model such as `gemma3:4b` or `qwen3:4b`).
-- **Embedding model:** `qwen3-embedding:0.6b` (`SANDIG_EMBEDDING_MODEL`). Changing it requires reindexing approved documents ([document ingestion guide](02-document-ingestion.md)).
-- **Browser parameter controls:** Under **Model & settings** in the sidebar, you can adjust `model`, `response_detail`, `temperature` (`0.0–1.5`), `top_p` (`0.1–1.0`), `max_tokens` (`64–2048`), `num_ctx` (`1024–16384`), and an optional custom `system_prompt` per browser session. Restart FastAPI after editing root `.env`.
+The selected chat model and generation settings also live in the browser session. An existing saved model selection can override the server default for that session. Select the intended model under **Model & settings** before evaluating a change.
 
-## Install, switch and verify
+## Install and verify
 
-From the repository root in PowerShell, use `ollama` on PATH or the default Windows executable:
+The normal [setup script](01-getting-started.md) pulls both default tags. With Ollama running, the equivalent model commands are:
 
-```powershell
-$ollama = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
-& $ollama --version
-& $ollama list
-& $ollama pull llama3.1:8b
-& $ollama pull gemma3:4b
-& $ollama pull qwen3-embedding:0.6b
-$env:PYTHONPATH = 'backend'
-.\.venv\Scripts\python.exe -m sandig.llmrag_smoke ollama
+```bash
+ollama pull qwen3-embedding:0.6b
+ollama pull qwen2.5:3b
+ollama list
 ```
 
-FastAPI's `GET /api/v1/models` automatically discovers installed non-embedding models from local Ollama and populates the **Local AI model** dropdown in Laravel.
+Run `python3 scripts/sandig.py doctor` from the repository root, or `py -3.12 scripts/sandig.py doctor` on Windows. The readiness check covers configured models and the private index. The browser model dropdown lists chat models; the embedding model is not an answer-model choice.
 
-## Benchmark or troubleshoot
+Change root environment settings only in the ignored local file, then stop and restart the app. If the embedding tag or digest changed, follow [document ingestion](02-document-ingestion.md) and rebuild first. Do not retag a model while an ingestion is running.
 
-Run the [offline comparison](06-testing-and-evaluation.md) and inspect exact tag digests in the JSON output. Note that the saved Phase 7 benchmark (`docs/evaluation-runs/phase-7-local.json`) compared `qwen3:4b` vs `gemma3:4b`; a formal benchmark run including `llama3.1:8b` is still open. If VRAM is tight, close competing workloads or set `SANDIG_CPU_ONLY=true` in root `.env` and restart FastAPI.
+## Evaluate a model change
 
-## Completion checklist
+Keep the source pack, questions, retrieval configuration, and response settings constant. Compare a direct source question, a paraphrase, a worksheet question, an unsupported question, a current-safety request, and an English/Filipino pair. Check the cited pages and every material claim, not just whether the answer sounds fluent.
 
-- [ ] `llama3.1:8b` and `qwen3-embedding:0.6b` installed and visible in `& $ollama list` and the browser **Model & settings** dropdown.
-- [ ] Streaming chat works with Web search both On and Off; switching models or tuning temperature/max tokens applies to subsequent turns.
-- [ ] Approved-document RAG is verified against a vetted source (labeled `Partially supported` for generated prose), and any embedding change is reindexed.
+Document RAG buffers generation until completion and citation checks finish. A wait before the answer appears is expected; it is not progressive token display. Local AI retains progressive streaming and must report interruptions clearly. Lower output budgets can truncate generation; larger contexts/models can increase memory use. The RAG generator reserves a minimum context budget for its source passages even when an old session saved a smaller value.
 
-Official references: [Ollama CLI](https://docs.ollama.com/cli), [chat API](https://docs.ollama.com/api/chat), [running models API](https://docs.ollama.com/api/ps).
+Additional instructions may influence wording but cannot replace the grounding/safety rules. A valid citation identifier is necessary, not sufficient, for factual accuracy. Record actual hardware, model tag/digest, settings, completion state, locators, and observed duration when making a comparison.
+
+The old `qwen3:4b`/`gemma3:4b` benchmark and previous `llama3.1:8b` defaults are [historical records](../evaluation.md); they are not measurements of the current default. See [validation](../validation.md) for the results actually obtained on this revision, and [the test guide](06-testing-and-evaluation.md) for the procedure.
+
+Official references: [Ollama CLI](https://docs.ollama.com/cli), [embeddings API](https://docs.ollama.com/api/embed), and [chat API](https://docs.ollama.com/api/chat). Current project context: [README](../../README.md), [architecture](../architecture.md), and [presentation](../final-presentation.md).

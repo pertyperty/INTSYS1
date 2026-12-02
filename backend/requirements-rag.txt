@@ -1,2 +1,5 @@
 -r requirements.txt
 chromadb==1.5.9
+pypdf>=6,<7
+filelock>=3.18,<4
+openpyxl>=3.1,<4

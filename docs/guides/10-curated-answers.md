@@ -1,10 +1,20 @@
-# 10 - Edit the answer dictionary
+# 10 - Legacy answer dictionary and historical authoring workflow
 
-## Purpose
+> **Historical workflow — superseded for the current presentation.** The instructions below record an earlier Windows/PostgreSQL or dictionary-based revision. They are retained for context, not as the current setup or evidence of current test results.
+>
+> Use the [README](../../README.md), [architecture](../architecture.md), [final presentation](../final-presentation.md), and [validation](../validation.md) for the Document RAG revision. The current default uses the private PDF/XLSX pack, embedded Chroma, and local Ollama; PostgreSQL is optional legacy tooling.
+
+Explicit API `answer_mode: retrieval` remains available for compatibility. The old browser label **RAG — retrieval only** is no longer a current mode choice, and dictionary matching is not semantic document RAG. Editing these JSON entries does not update the private index. For current source updates use [document ingestion](02-document-ingestion.md).
+
+## Archived instructions
+
+**Original title: 10 - Edit the answer dictionary**
+
+### Purpose
 
 **RAG — retrieval only** with **Web search Off** is the default defense mode. FastAPI retrieves the stored English or Filipino answer verbatim without Ollama, embeddings, Chroma, PostgreSQL, GPS, prior turns, or network calls. Laravel still needs its configured session store. The opt-in reference map is separate.
 
-## 1. Add or edit a reviewed answer
+### 1. Add or edit a reviewed answer
 
 **Prerequisites:** Complete [Windows setup](01-getting-started.md), open the repository in VS Code, and identify a reliable source with an exact section or page. Review source reuse terms. Public availability is not permission to republish entire documents or an endorsement of SANDIG.
 
@@ -13,7 +23,7 @@
 3. Fill in both `answers.en` and `answers.fil`. Write a short paraphrase specific to the reviewed prompts. In `citations`, keep `kind` as `curated_guidance` and supply the exact title, publisher, HTTPS URL, and section or publication date if verified. If a date is unknown, omit it. Do not enter unverified contact numbers, current warnings, shelter availability, property-level safety judgments, or hazard classifications.
 4. For greetings and no-match wording, edit `fallbacks` in `core.json`. For emergency cases, language signals, and routing patterns, see [safety.json](../../backend/data/safety.json). Test those changes independently. Do not use generated emergency instructions. Approved-document ingestion remains separate; uploading a PDF does **not** create a dictionary entry.
 
-## 2. Validate and test
+### 2. Validate and test
 
 From the repository root in PowerShell:
 
@@ -56,7 +66,7 @@ Get-FileHash backend/source-downloads/pagasa-tcws-reference.pdf -Algorithm SHA25
 
 The reviewed copy had SHA-256 `4F058DB9033C3656537023B7425473AF98112BB329AD034D0929A937B762FBCC`. If it changes, review the copy again. This ignored local file is a historical bulletin, not a current alert. The dictionary cites the evergreen PAGASA wind-signal reference instead.
 
-## 3. Use Llama to draft prompt variants only
+### 3. Use Llama to draft prompt variants only
 
 With `llama3.1:8b` already installed and Ollama running, use the repository-root [Modelfile](../../Modelfile). If Ollama is not on PATH, use the executable path from the [model guide](03-model-management.md).
 
@@ -68,7 +78,7 @@ ollama run sandig-case-drafter "Entry: typhoon. Scope: before a typhoon, no live
 
 Expect a proposed JSON array, not a saved record. Discard unrelated or ambiguous suggestions, review the Filipino phrasing, and copy only approved aliases into `prompts`. This tag is for authoring, not the default chat model. There is no automatic import, training, or publication.
 
-## Completion checklist and references
+### Completion checklist and references
 
 - [ ] Both language versions answer the same question and match the cited source.
 - [ ] Validated JSON, restarted FastAPI, and reproduced the exact saved answer with Ollama stopped.

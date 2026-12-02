@@ -12,12 +12,14 @@ import httpx
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from sandig.external import PAGASA, PHIVOLCS, ExternalInformation, requests_usgs
-from sandig.llmrag_chat import RagChatEngine
+from sandig.knowledge_views import LocalKnowledgeViews
+from sandig.llmrag_chat import GenerationError, RagChatEngine
+from sandig.local_rag import LocalRagError, LocalRagStore
 from sandig.locations import BarangayCatalog, load_barangays
 from sandig.rag_catalog import CatalogError, HttpsUrl, SOURCE_ID, Source, list_sources
 from sandig.rag_chat_evidence import find_passages
@@ -25,7 +27,7 @@ from sandig.rag_curated_answers import (
     CuratedAnswerEntry,
     load_curated_answers,
     match_curated_answer,
-    match_offline_preparedness_guidance,
+    normalize_query,
 )
 from sandig.safety import CURRENT, UNRELATED, WEATHER_QUERY, barangay_pattern, classify, detect_language, emergency_text
 
@@ -57,7 +59,7 @@ class ChatRequest(BaseModel):
     barangay_id: Annotated[str, Field(min_length=1, max_length=64)] | None = None
     language: Literal['en', 'fil', 'auto'] = 'en'
     response_detail: Literal['brief', 'standard', 'detailed'] = 'standard'
-    answer_mode: Literal['retrieval', 'llm'] = 'retrieval'
+    answer_mode: Literal['rag', 'retrieval', 'llm'] = 'rag'
     allow_web_search: StrictBool = False
     auto_web_search: StrictBool = False
     history: list[HistoryMessage] = Field(default_factory=list, max_length=20)
@@ -82,6 +84,34 @@ class Citation(BaseModel):
     publication_date: date | None = None
     observed_at: datetime | None = None
     passage: str | None = None
+    historical: bool = False
+    confidential: bool = False
+    source_type: Literal['document', 'worksheet'] = 'document'
+    verification_status: Literal['approved', 'local', 'unverified'] = 'approved'
+    source_note: str | None = None
+
+
+class SourceQuote(BaseModel):
+    citation: int = Field(ge=1, le=160)
+    text: str = Field(min_length=1, max_length=1200)
+    search_text: str = Field(min_length=1, max_length=240)
+
+
+class HazardMap(BaseModel):
+    id: Literal['landslide', 'seismic', 'sinkhole', 'forest-fire', 'physical-environmental', 'fault-lines']
+    title: str = Field(min_length=1, max_length=240)
+    alt: str = Field(min_length=1, max_length=500)
+    note: str = Field(min_length=1, max_length=2000)
+
+
+class WorksheetResult(BaseModel):
+    barangay: str = Field(min_length=1, max_length=240)
+    row: int = Field(ge=1, le=10000)
+    hazard: str = Field(min_length=1, max_length=240)
+    value: str = Field(min_length=1, max_length=2000)
+    note: str = Field(max_length=4000)
+    source_id: str = Field(pattern=rf'^{SOURCE_ID}$')
+    citation: int = Field(ge=1, le=160)
 
 
 class ChatResponse(BaseModel):
@@ -98,6 +128,9 @@ class ChatResponse(BaseModel):
     web_search_used: bool
     checked_at: datetime | None
     model: str | None = None
+    source_quotes: list[SourceQuote] = Field(default_factory=list, max_length=4)
+    maps: list[HazardMap] = Field(default_factory=list, max_length=6)
+    worksheet_results: list[WorksheetResult] = Field(default_factory=list, max_length=129)
 
 
 class ModelEntry(BaseModel):
@@ -115,11 +148,25 @@ class SourcesResponse(BaseModel):
     next_cursor: str | None
 
 
+class KnowledgeStatus(BaseModel):
+    status: str
+    ready: bool
+    message: str
+    document_count: int
+    indexed_documents: int
+    chunk_count: int
+    embedding_model: str
+    chat_model: str
+    historical: bool
+    confidential: bool
+
+
 def create_app(service_token: str | None = None, database_url: str | None = None,
                external: ExternalInformation | None = None,
                rag_chat: RagChatEngine | None = None,
                rag_chat_enabled: bool | None = None,
-               llm_fallback_enabled: bool | None = None) -> FastAPI:
+               llm_fallback_enabled: bool | None = None,
+               local_rag: LocalRagStore | None = None) -> FastAPI:
     expected_token = service_token if service_token is not None else os.getenv('SANDIG_SERVICE_TOKEN', '')
     catalog_url = database_url if database_url is not None else os.getenv('SANDIG_DATABASE_URL', '')
     providers = external if external is not None else ExternalInformation(
@@ -138,6 +185,11 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         else os.getenv('SANDIG_ENABLE_LLM_FALLBACK', 'true').lower() == 'true'
     )
     rag_engine = rag_chat if rag_chat is not None else RagChatEngine()
+    local_knowledge = local_rag if local_rag is not None else LocalRagStore(
+        embedding_model=rag_engine.embedding_model, chat_model=rag_engine.chat_model,
+        ollama_url=rag_engine.ollama_url, transport=rag_engine.transport,
+    )
+    knowledge_views = LocalKnowledgeViews(local_knowledge)
     app = FastAPI(title='SANDIG internal API', version='1.0.0', docs_url=None, redoc_url=None)
     bearer = HTTPBearer(scheme_name='serviceToken', auto_error=False)
     try:
@@ -166,12 +218,148 @@ def create_app(service_token: str | None = None, database_url: str | None = None
     def models() -> ModelsResponse:
         return ModelsResponse.model_validate(rag_engine.list_chat_models())
 
+    @app.get('/api/v1/knowledge/status', operation_id='knowledge_status', response_model=KnowledgeStatus,
+             dependencies=[Depends(require_token)])
+    def knowledge_status() -> KnowledgeStatus:
+        return KnowledgeStatus.model_validate(local_knowledge.status())
+
+    def asset_response(asset) -> FileResponse:
+        try:
+            path, media_type, filename = asset()
+        except (LocalRagError, OSError, ValueError):
+            raise HTTPException(404, detail='Knowledge asset not found') from None
+        return FileResponse(path, media_type=media_type, filename=filename, content_disposition_type='inline',
+                            headers={'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'})
+
+    @app.get('/api/v1/knowledge/maps/{map_id}', operation_id='knowledge_map',
+             dependencies=[Depends(require_token)],
+             responses={401: {'description': 'Unauthorized'}, 404: {'description': 'Map not found'}})
+    def knowledge_map(map_id: str) -> FileResponse:
+        return asset_response(lambda: knowledge_views.map_asset(map_id))
+
+    @app.get('/api/v1/knowledge/documents/{source_id}', operation_id='knowledge_document',
+             dependencies=[Depends(require_token)],
+             responses={401: {'description': 'Unauthorized'}, 404: {'description': 'Document not found'}})
+    def knowledge_document(source_id: str) -> FileResponse:
+        return asset_response(lambda: knowledge_views.document_asset(source_id))
+
     @app.get('/api/v1/locations/barangays', operation_id='barangays', dependencies=[Depends(require_token)],
              responses={401: {'description': 'Unauthorized'}, 503: {'description': 'Barangay catalog unavailable'}})
     def location_catalog() -> BarangayCatalog:
         if barangays is None:
             raise HTTPException(503, detail='Barangay catalog unavailable')
         return barangays
+
+    def direct_reply(answer: str, language: str, *, status: str = 'insufficient_evidence',
+                     response_type: str = 'refusal', citations: list | None = None) -> dict:
+        return {'direct': ChatResponse(answer=answer, language=language, response_type=response_type,
+                                       evidence_status=status, citations=citations or [],
+                                       web_search_used=False, checked_at=None)}
+
+    def prepare_document_context(payload: ChatRequest, intent, language: str) -> dict:
+        text = normalize_query(payload.message)
+        if intent.route in {'greeting', 'thanks', 'check_in'}:
+            greeting = (
+                'Kumusta! Ako si SANDIG. Magtanong tungkol sa mga lokal na dokumento, paghahanda sa sakuna, o makasaysayang impormasyon ng barangay.'
+                if language == 'fil' else
+                'Hi! I’m SANDIG. Ask about the local documents, disaster preparedness, or historical barangay information.'
+            )
+            return direct_reply(greeting, language, status='not_applicable', response_type='general_information')
+        if UNRELATED.search(text):
+            return direct_reply(getattr(load_curated_answers().fallbacks['out_of_scope'].answers, language),
+                                language, status='out_of_scope')
+        named_place = bool(local_places and local_places.search(text))
+        # "Open the map" is a display command, not a claim that a place is open.
+        # Remove only that imperative's verb: a second availability/safety
+        # question remains subject to the guard, as do all CURRENT matches.
+        clearance_text = re.sub(
+            r'(^|\b(?:please|also|and|then|can you|could you|would you|can i|could i|i want to|i would like to)\s+)open'
+            r'(?=\s+(?:(?!(?:is|are|whether|today|now|check|tell|show|display|confirm)\b)\w+\s+){0,8}'
+            r'(?:maps?|mapa|images?|pictures?)\b)', r'\1', text,
+        )
+        clearance = bool(re.search(r'\b(?:safe|unsafe|ligtas|clear|passable|open|bukas)\b', clearance_text)) and (
+            named_place or bool(re.search(r'\b(?:house|home|barangay|brgy|building|road|route|shelter|center|centre|bahay|daan|dito)\b', text))
+        )
+        current = intent.route == 'weather_now' or bool(CURRENT.search(text))
+        if clearance or current:
+            limitation = (
+                'Ang lokal na mga dokumento ay makasaysayan o para sa pagpaplano. Hindi nito makukumpirma ang kasalukuyang babala, bukas na evacuation center, o kaligtasan ng bahay at ruta. Tingnan ang PAGASA, PHIVOLCS, at Baguio City CDRRMO para sa kasalukuyang opisyal na impormasyon.'
+                if language == 'fil' else
+                'The local documents are historical or planning references. They cannot confirm current warnings, open shelters, or whether a house or route is safe now. Check PAGASA, PHIVOLCS, and Baguio City CDRRMO for current official information. You can ask what the historical documents say about a barangay.'
+            )
+            return direct_reply(limitation, language, response_type='hazard_assessment')
+        try:
+            structured = knowledge_views.query(payload.message)
+        except LocalRagError as error:
+            return direct_reply('The requested local reference is unavailable. ' + str(error), language)
+        if structured is not None:
+            # Structured map/worksheet features report source records, not inferred spatial classifications.
+            structured['language'] = language
+            return {'direct': ChatResponse.model_validate(structured)}
+        scope = intent.hazard or intent.route in {'preparedness', 'city_preparedness'} or named_place or re.search(
+            r'\b(?:disaster|hazard|vulnerability|risk|map|maps|document|documents|pdf|report|plan|planning|preparedness|'
+            r'earthquake|landslide|flood|fire|typhoon|tropical cyclones?|wind signals?|tcws|pagasa|phivolcs|'
+            r'evacuation|barangay|worksheet|workbook|scenario|scenarios|'
+            r'capacity|resources|population|casualties|emergency|response|rescue|drrm|ldrrm|cdrrmo|'
+            r'lindol|baha|sakuna|paghahanda|ulat|plano|panganib)\b', text)
+        if not scope:
+            return direct_reply(getattr(load_curated_answers().fallbacks['out_of_scope'].answers, language),
+                                language, status='out_of_scope')
+        try:
+            documents = local_knowledge.search(payload.message, {'brief': 4, 'standard': 4, 'detailed': 5}[payload.response_detail])
+        except LocalRagError as error:
+            return direct_reply(('Hindi pa handa ang lokal na kaalaman. ' if language == 'fil' else 'The local document RAG is not ready. ') + str(error), language)
+        if not documents:
+            missing = ('Walang sapat na kaugnay na impormasyon sa lokal na mga dokumento para masagot ito. Subukang tukuyin ang dokumento, barangay, o uri ng panganib.'
+                       if language == 'fil' else
+                       'I could not find enough relevant information in the local documents to answer that. Try naming the document, barangay, or hazard. I will not fill the gap with an unsupported claim.')
+            return direct_reply(missing, language)
+        citations = [Citation.model_validate(item) for item in documents]
+        web_used = False
+        # Only the original user question is searched; private retrieved text is never supplied to a provider.
+        if payload.allow_web_search or payload.auto_web_search:
+            web_used, links, _ = providers.web_search(payload.message, language)
+            citations.extend(Citation.model_validate(link) for link in links if link.get('kind') == 'web_search')
+        return {'direct': None, 'rag_only': True, 'language': language, 'documents': documents,
+                'citations': citations, 'web_search_used': web_used, 'checked_at': None,
+                'evidence_status': 'partially_supported', 'response_type': 'preparedness',
+                # An explicit RAG selection must be checked as selected, not silently replaced.
+                'model': payload.model or rag_engine.resolve_model(None),
+                'options': rag_engine.build_options(payload.response_detail, temperature=payload.temperature,
+                                                  top_p=payload.top_p, max_tokens=payload.max_tokens, num_ctx=payload.num_ctx)}
+
+    def complete_document_answer(ctx: dict, payload: ChatRequest) -> ChatResponse:
+        failure = None
+        try:
+            quotes = rag_engine.grounded_quotes(payload.message, ctx['documents'], language=ctx['language'],
+                                               response_detail=payload.response_detail, model=ctx['model'],
+                                               options=ctx['options'], system_prompt=payload.system_prompt) if ai_chat_enabled else None
+            if not ai_chat_enabled:
+                failure = 'Local answer generation is disabled in the server configuration.'
+        except GenerationError as error:
+            quotes, failure = None, str(error)
+        if not quotes:
+            answer = ('Walang nahanap na sapat at eksaktong sipi upang sagutin ang tanong. '
+                      if ctx['language'] == 'fil' else
+                      'I could not select sufficient exact source quotations to answer this question. ')
+            answer += failure or ('Subukang magtanong nang mas tiyak.' if ctx['language'] == 'fil' else 'Try a more specific question; the passages may not contain enough information.')
+            return ChatResponse(answer=answer, language=ctx['language'], response_type='refusal',
+                                evidence_status='insufficient_evidence', citations=ctx['citations'],
+                                web_search_used=ctx['web_search_used'], checked_at=None, model=None)
+        answer = '\n\n'.join(f'“{quote["text"]}” [{quote["citation"]}]' for quote in quotes)
+        notices = []
+        if any(item.get('historical') for item in ctx['documents']):
+            notices.append('Makasaysayan o para sa pagpaplano ang mga sanggunian; hindi ito kasalukuyang babala o clearance ng kaligtasan.'
+                           if ctx['language'] == 'fil' else 'These are historical or planning references, not a current alert or safety clearance.')
+        if any(item.get('verification_status') == 'unverified' for item in ctx['documents']):
+            notices.append('Pansamantala at hindi opisyal na hazard rating ang anumang pagtataya mula sa worksheet.'
+                           if ctx['language'] == 'fil' else 'Any worksheet estimates cited below are provisional, not official hazard ratings.')
+        if notices:
+            answer = ' '.join(notices) + '\n\n' + answer
+        return ChatResponse(answer=answer, language=ctx['language'], response_type='preparedness',
+                            evidence_status='partially_supported', citations=ctx['citations'],
+                            web_search_used=ctx['web_search_used'], checked_at=None, model=ctx['model'],
+                            source_quotes=[SourceQuote.model_validate(quote) for quote in quotes])
 
     def prepare_ai_context(payload: ChatRequest):
         intent = classify(payload.message, local_places)
@@ -191,6 +379,9 @@ def create_app(service_token: str | None = None, database_url: str | None = None
 
         if payload.barangay_id is not None and barangays is not None and payload.barangay_id not in barangay_ids:
             raise HTTPException(422, detail='Invalid request')
+
+        if payload.answer_mode == 'rag':
+            return prepare_document_context(payload, intent, language)
 
         if payload.answer_mode == 'retrieval':
             route, record = match_curated_answer(payload.message, intent, local_places)
@@ -213,7 +404,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             )}
 
         # Explicit prompt injections or clearly off-topic coding/shopping tasks refuse without calling web search or LLM
-        if intent.route == 'out_of_scope' and UNRELATED.search(payload.message.casefold()):
+        if intent.route == 'out_of_scope' and UNRELATED.search(normalize_query(payload.message)):
             refusal = getattr(load_curated_answers().fallbacks['out_of_scope'].answers, language)
             return {
                 'direct': ChatResponse(
@@ -308,7 +499,10 @@ def create_app(service_token: str | None = None, database_url: str | None = None
 
         has_approved_docs = any(c['kind'] == 'indexed_document' for c in citations)
         has_live = any(c['kind'] in ('official_live', 'supplementary_live') for c in citations)
-        if has_approved_docs:
+        if is_local_hazard_or_warning:
+            evidence_status = 'insufficient_evidence'
+            response_type = 'hazard_assessment'
+        elif has_approved_docs:
             # Generated prose is never claim-level verified, so mark partially_supported rather than supported
             evidence_status = 'partially_supported'
             response_type = 'preparedness'
@@ -363,30 +557,29 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             'options': options,
             'model': active_model,
             'weather_context': weather_context,
+            'unverified_local_or_warning': is_local_hazard_or_warning,
         }
 
     def fallback_when_ollama_offline(ctx: dict, payload: ChatRequest) -> ChatResponse:
         filipino = ctx['filipino']
         citations = ctx['citations']
+        if ctx.get('unverified_local_or_warning'):
+            answer = ('Hindi makukumpirma ng SANDIG ang kasalukuyang babala o kaligtasan ng isang lugar. Tingnan ang PAGASA, PHIVOLCS, at Baguio City CDRRMO.'
+                      if filipino else 'SANDIG cannot verify current warnings or whether a specific location is safe. Check PAGASA, PHIVOLCS, and Baguio City CDRRMO.')
+            return ChatResponse(answer=answer, language=ctx['language'], response_type='hazard_assessment',
+                                evidence_status='insufficient_evidence', citations=[], web_search_used=ctx['web_search_used'],
+                                checked_at=None, model=None)
         if ctx['weather_context']:
             return ChatResponse(
                 answer=ctx['weather_context'], language=ctx['language'], response_type='live_update',
                 evidence_status='partially_supported', citations=citations,
                 web_search_used=ctx['web_search_used'], checked_at=ctx['checked_at'], model=None,
             )
-        doc_cite = next((c for c in citations if c.kind == 'indexed_document' and c.passage), None)
-        if doc_cite:
+        route, record = match_curated_answer(payload.message, ctx['intent'], local_places)
+        if route == 'preparedness' and isinstance(record, CuratedAnswerEntry):
             return ChatResponse(
-                answer=doc_cite.passage, language=ctx['language'], response_type='preparedness',
-                evidence_status='partially_supported', citations=citations,
-                web_search_used=ctx['web_search_used'], checked_at=ctx['checked_at'], model=None,
-            )
-        guidance = match_offline_preparedness_guidance(payload.message, ctx['intent'].hazard or '', ctx['language'])
-        if guidance:
-            text, cite = guidance
-            return ChatResponse(
-                answer=text, language=ctx['language'], response_type='preparedness',
-                evidence_status='partially_supported', citations=[Citation.model_validate(cite), *citations],
+                answer=getattr(record.answers, ctx['language']), language=ctx['language'], response_type='preparedness',
+                evidence_status='partially_supported', citations=[Citation.model_validate(cite.model_dump(mode='json')) for cite in record.citations],
                 web_search_used=ctx['web_search_used'], checked_at=ctx['checked_at'], model=None,
             )
         msg = (
@@ -406,8 +599,8 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         ctx = prepare_ai_context(payload)
 
         def event_stream():
-            if ctx['direct'] is not None:
-                direct: ChatResponse = ctx['direct']
+            direct = complete_document_answer(ctx, payload) if ctx.get('rag_only') else ctx['direct']
+            if direct is not None:
                 meta = {
                     'type': 'meta',
                     'language': direct.language,
@@ -417,6 +610,9 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                     'web_search_used': direct.web_search_used,
                     'checked_at': direct.checked_at.isoformat() if direct.checked_at else None,
                     'model': direct.model,
+                    'source_quotes': [quote.model_dump() for quote in direct.source_quotes],
+                    'maps': [item.model_dump() for item in direct.maps],
+                    'worksheet_results': [item.model_dump() for item in direct.worksheet_results],
                 }
                 yield json.dumps(meta) + '\n'
                 yield json.dumps({'type': 'token', 'text': direct.answer}) + '\n'
@@ -442,6 +638,9 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                         chunks.append(token)
                         yield json.dumps({'type': 'token', 'text': token}) + '\n'
             except (httpx.HTTPError, ValueError, KeyError, OSError):
+                if chunks:
+                    yield json.dumps({'type': 'error', 'detail': 'The local model response was interrupted. The partial answer was not completed or saved.'}) + '\n'
+                    return
                 chunks = []
 
             full_answer = ''.join(chunks).strip()
@@ -471,6 +670,8 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         ctx = prepare_ai_context(payload)
         if ctx['direct'] is not None:
             return ctx['direct']
+        if ctx.get('rag_only'):
+            return complete_document_answer(ctx, payload)
 
         if ai_chat_enabled:
             answer = rag_engine.complete_chat(ctx['messages'], model=ctx['model'], options=ctx['options'])
@@ -494,12 +695,22 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         match = re.fullmatch(rf'({SOURCE_ID})\.[0-9a-f]{{64}}', cursor or '')
         if cursor is not None and (not match or not compare_digest(cursor_for(match[1]), cursor)):
             raise HTTPException(422, detail='Invalid pagination')
-        if not catalog_url:
-            return SourcesResponse(items=[], next_cursor=None)
+        local_sources = []
         try:
-            items = list_sources(catalog_url, match[1] if match else '', limit + 1)
+            local_sources = local_knowledge.sources()
+        except LocalRagError:
+            pass
+        try:
+            after = match[1] if match else ''
+            indexed_sources = list_sources(catalog_url, after, limit + 1) if catalog_url else []
         except (psycopg.Error, ValidationError, ValueError):
-            raise HTTPException(503, detail='Source catalog unavailable') from None
+            if not local_sources:
+                raise HTTPException(503, detail='Source catalog unavailable') from None
+            indexed_sources = []
+        # Both catalogs expose metadata only. Local documents take precedence for an identical source ID.
+        merged = {item.source_id: item for item in indexed_sources}
+        merged.update({item.source_id: item for item in local_sources if item.source_id > after})
+        items = [merged[key] for key in sorted(merged)]
         return SourcesResponse(items=items[:limit], next_cursor=cursor_for(items[limit - 1].source_id)
                                if len(items) > limit else None)
 

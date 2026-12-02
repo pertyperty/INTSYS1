@@ -24,13 +24,17 @@ class ConversationStore
 
     public const int MAX_ANSWER_LENGTH = 8000;
 
-    public const int MAX_PASSAGE_LENGTH = 600;
+    public const int MAX_PASSAGE_LENGTH = 4096;
 
-    public const int MAX_CITATIONS = 8;
+    public const int MAX_CITATIONS = KnowledgeEvidence::MAX_CITATIONS;
+
+    public const int MAX_HISTORY_BYTES = 4194304;
 
     private const string KEY = 'sandig.conversations';
 
     private const string SETTINGS_KEY = 'sandig.settings';
+
+    private const string PENDING_KEY = 'sandig.pending_streams';
 
     /**
      * @var list<string>
@@ -136,7 +140,11 @@ class ConversationStore
     {
         $conversations = $this->load();
         $remaining = array_values(array_filter($conversations, fn (array $c): bool => ! hash_equals($c['id'], $id)));
-        if (count($remaining) === count($conversations)) {
+        $pending = $this->pendingStreams();
+        $wasPending = isset($pending[$id]);
+        unset($pending[$id]);
+        $this->session->put(self::PENDING_KEY, $pending);
+        if (count($remaining) === count($conversations) && ! $wasPending) {
             return false;
         }
         $this->save($remaining);
@@ -147,6 +155,57 @@ class ConversationStore
     public function clear(): void
     {
         $this->session->forget(self::KEY);
+        $this->session->forget(self::PENDING_KEY);
+    }
+
+    public function beginStream(string $id): ?string
+    {
+        $pending = $this->pendingStreams();
+        if (isset($pending[$id]) || count($pending) >= self::MAX_CONVERSATIONS) {
+            return null;
+        }
+
+        $token = (string) Str::uuid();
+        $pending[$id] = ['token' => $token, 'started_at' => now()->timestamp];
+        $this->session->put(self::PENDING_KEY, $pending);
+
+        return $token;
+    }
+
+    /**
+     * Complete only the still-active request. Deletion cancels its pending token.
+     *
+     * @param  array<string, mixed>|null  $assistant
+     */
+    public function finishStream(string $id, string $token, string $question, ?array $assistant): bool
+    {
+        $pending = $this->pendingStreams();
+        if (! isset($pending[$id]) || ! hash_equals($pending[$id]['token'], $token)) {
+            return false;
+        }
+
+        unset($pending[$id]);
+        $this->session->put(self::PENDING_KEY, $pending);
+        if ($assistant === null) {
+            return false;
+        }
+
+        $this->recordExchange($id, $question, $assistant);
+
+        return true;
+    }
+
+    /**
+     * @return array<string, array{token: string, started_at: int}>
+     */
+    private function pendingStreams(): array
+    {
+        $pending = $this->session->get(self::PENDING_KEY, []);
+
+        return is_array($pending) ? array_filter($pending, fn (mixed $item): bool => is_array($item)
+            && is_string($item['token'] ?? null)
+            && is_int($item['started_at'] ?? null)
+            && $item['started_at'] >= now()->timestamp - 300) : [];
     }
 
     /**
@@ -175,11 +234,11 @@ class ConversationStore
         $temperature = is_numeric($stored['temperature'] ?? null) ? max(0.0, min(1.5, round((float) $stored['temperature'], 2))) : 0.4;
         $topP = is_numeric($stored['top_p'] ?? null) ? max(0.1, min(1.0, round((float) $stored['top_p'], 2))) : 0.9;
         $maxTokens = is_numeric($stored['max_tokens'] ?? null) ? max(64, min(2048, (int) $stored['max_tokens'])) : 512;
-        $numCtx = is_numeric($stored['num_ctx'] ?? null) ? max(1024, min(16384, (int) $stored['num_ctx'])) : 4096;
+        $numCtx = is_numeric($stored['num_ctx'] ?? null) ? max(1024, min(16384, (int) $stored['num_ctx'])) : 8192;
         $systemPrompt = is_string($stored['system_prompt'] ?? null) ? Str::limit(trim($stored['system_prompt']), 2000, '') : '';
 
         return [
-            'answer_mode' => ($stored['answer_mode'] ?? null) === 'llm' ? 'llm' : 'retrieval',
+            'answer_mode' => ($stored['answer_mode'] ?? null) === 'llm' ? 'llm' : 'rag',
             'detail' => $detail,
             'web_off' => $webOff,
             'model' => $model,
@@ -250,8 +309,15 @@ class ConversationStore
                 'publication_date' => $citation['publication_date'],
                 'observed_at' => $citation['observed_at'],
                 'passage' => $citation['passage'] !== null ? Str::limit($citation['passage'], self::MAX_PASSAGE_LENGTH) : null,
+                'historical' => (bool) ($citation['historical'] ?? false),
+                'confidential' => (bool) ($citation['confidential'] ?? false),
+                'source_type' => $citation['source_type'] ?? 'document',
+                'verification_status' => $citation['verification_status'] ?? 'approved',
+                'source_note' => isset($citation['source_note']) ? Str::limit($citation['source_note'], 400, '') : null,
             ];
         }
+
+        $evidence = KnowledgeEvidence::normalize($assistant, $citations) ?? ['source_quotes' => [], 'maps' => [], 'worksheet_results' => []];
 
         return [
             'content' => Str::limit((string) ($assistant['answer'] ?? ''), self::MAX_ANSWER_LENGTH),
@@ -263,6 +329,7 @@ class ConversationStore
             'checked_at' => $assistant['checked_at'] ?? null,
             'model' => is_string($assistant['model'] ?? null) ? Str::limit($assistant['model'], 128, '') : null,
             'web_mode' => $assistant['web_mode'] ?? 'auto',
+            ...$evidence,
         ];
     }
 
@@ -297,6 +364,15 @@ class ConversationStore
     private function save(array $conversations): void
     {
         usort($conversations, fn (array $a, array $b): int => $b['updated_at'] <=> $a['updated_at']);
-        $this->session->put(self::KEY, array_slice($conversations, 0, self::MAX_CONVERSATIONS));
+        $bounded = array_slice($conversations, 0, self::MAX_CONVERSATIONS);
+        while ($bounded !== [] && strlen((string) json_encode($bounded, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) > self::MAX_HISTORY_BYTES) {
+            $last = array_key_last($bounded);
+            if (count($bounded[$last]['messages']) > 2) {
+                $bounded[$last]['messages'] = array_slice($bounded[$last]['messages'], 2);
+            } else {
+                array_pop($bounded);
+            }
+        }
+        $this->session->put(self::KEY, $bounded);
     }
 }

@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { documentLink, renderKnowledgeEvidence } from './knowledge-evidence';
 
 const BAGUIO_CENTER = [16.4023, 120.596];
 const BAGUIO_BOUNDS = [
@@ -51,8 +52,8 @@ const statusHeaderFor = (status) => {
             };
         case 'supported':
             return {
-                heading: 'Supported by approved sources',
-                summary: 'Grounded in the approved sources listed below.',
+                heading: 'Supported by cited sources',
+                summary: 'Grounded in the sources listed below.',
                 wrap: 'border border-slate-200 bg-white',
                 band: 'border-b border-teal-100 bg-teal-50/70 text-teal-950',
                 summaryClass: 'text-slate-600',
@@ -63,7 +64,7 @@ const statusHeaderFor = (status) => {
         case 'partially_supported':
             return {
                 heading: 'Partially supported',
-                summary: 'Some points could not be confirmed by approved sources. Treat them with caution.',
+                summary: 'Based on the cited material; generated wording still needs checking.',
                 wrap: 'border border-slate-200 bg-white',
                 band: 'border-b border-amber-100 bg-amber-50/80 text-amber-950',
                 summaryClass: 'text-slate-600',
@@ -85,7 +86,7 @@ const statusHeaderFor = (status) => {
         case 'insufficient_evidence':
             return {
                 heading: 'Insufficient evidence',
-                summary: 'Approved sources did not contain enough information to answer reliably.',
+                summary: 'The available sources do not contain enough information to answer reliably.',
                 wrap: 'border border-slate-200 bg-white',
                 band: 'border-b border-slate-100 bg-slate-50 text-slate-900',
                 summaryClass: 'text-slate-600',
@@ -414,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const bindCopyButton = (button, targetGetter) => {
         const label = button.querySelector('[data-copy-label]');
+        const originalLabel = label?.textContent ?? 'Copy';
         button.addEventListener('click', async () => {
             const text = targetGetter();
             if (!text) {
@@ -434,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             window.setTimeout(() => {
                 if (label) {
-                    label.textContent = 'Copy answer';
+                    label.textContent = originalLabel;
                 }
             }, 2500);
         });
@@ -460,8 +462,10 @@ document.addEventListener('DOMContentLoaded', () => {
         scrollThreadToBottom(true);
     };
 
+    let streamedAnswerCount = 0;
     const createStreamingAssistantCard = (webOffForTurn) => {
         const article = document.createElement('article');
+        const prefix = `stream-answer-${++streamedAnswerCount}`;
         article.className = 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm';
 
         const header = document.createElement('div');
@@ -502,6 +506,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const answerP = document.createElement('p');
         answerP.className = 'whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-900 sm:text-base';
         answerP.textContent = '';
+
+        const evidenceBox = document.createElement('div');
+        evidenceBox.className = 'empty:hidden';
 
         const emergencyBox = document.createElement('div');
         emergencyBox.hidden = true;
@@ -552,6 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         body.appendChild(webBanner);
         body.appendChild(answerP);
+        body.appendChild(evidenceBox);
         body.appendChild(emergencyBox);
         body.appendChild(localLimitBox);
         body.appendChild(citationsBox);
@@ -561,17 +569,17 @@ document.addEventListener('DOMContentLoaded', () => {
         threadMessages?.appendChild(article);
         scrollThreadToBottom(true);
 
-        return { article, header, heading, summaryP, checkedBadge, webBanner, answerP, emergencyBox, localLimitBox, citationsBox, modelPill };
+        return { article, header, heading, summaryP, checkedBadge, webBanner, answerP, evidenceBox, prefix, emergencyBox, localLimitBox, citationsBox, modelPill };
     };
 
-    const renderCitationsList = (container, citations, { heading = 'Sources', isEmergency = false } = {}) => {
+    const renderCitationsList = (container, citations, { heading = 'Sources', isEmergency = false, prefix = 'answer' } = {}) => {
         container.textContent = '';
         if (!Array.isArray(citations) || citations.length === 0) {
             return;
         }
         const details = document.createElement('details');
         details.className = `rounded-xl border ${isEmergency ? 'border-red-200 bg-white' : 'border-slate-200 bg-white'}`;
-        if (isEmergency) {
+        if (isEmergency || citations.some(cite => cite.kind === 'indexed_document' && cite.page != null)) {
             details.open = true;
         }
 
@@ -583,11 +591,13 @@ document.addEventListener('DOMContentLoaded', () => {
         details.appendChild(summary);
 
         const list = document.createElement('ol');
-        list.className = 'space-y-2.5 border-t border-slate-100 p-3';
+        list.className = 'max-h-[36rem] space-y-2.5 overflow-y-auto border-t border-slate-100 p-3';
         citations.forEach((cite, idx) => {
             const meta = citationMetaFor(cite);
             const li = document.createElement('li');
-            li.className = 'flex items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm';
+            li.id = `${prefix}-citation-${idx + 1}`;
+            li.tabIndex = -1;
+            li.className = 'flex scroll-mt-3 items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700';
 
             const num = document.createElement('span');
             num.className = `mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${meta.number}`;
@@ -626,11 +636,51 @@ document.addEventListener('DOMContentLoaded', () => {
                 content.appendChild(note);
             }
 
+            const sourceNotes = [];
+            if (cite.verification_status && cite.verification_status !== 'approved') {
+                sourceNotes.push(cite.source_type === 'worksheet'
+                    ? 'Local worksheet · unverified source data'
+                    : 'Local reference · not independently verified');
+            }
+            if (cite.historical) sourceNotes.push('Historical reference; not a current warning.');
+            if (cite.confidential) sourceNotes.push('Private source · share only with permission.');
+            if (cite.source_note) sourceNotes.push(cite.source_note);
+            sourceNotes.forEach((text) => {
+                const note = document.createElement('p');
+                note.className = 'mt-1 text-xs text-slate-600';
+                note.textContent = text;
+                content.appendChild(note);
+            });
+
+            const citationDetails = document.createElement('dl');
+            citationDetails.className = 'mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600';
+            Object.entries({ source_id: 'Source ID', version: 'Version', section: 'Section', page: 'Page', publication_date: 'Published', observed_at: 'Observed' }).forEach(([field, label]) => {
+                if (cite[field] == null || cite[field] === '') return;
+                const item = document.createElement('div');
+                const term = document.createElement('dt');
+                term.className = 'inline font-semibold';
+                term.textContent = `${label}: `;
+                const value = document.createElement('dd');
+                value.className = field === 'source_id' ? 'inline font-mono' : 'inline';
+                value.textContent = String(cite[field]);
+                item.append(term, value);
+                citationDetails.appendChild(item);
+            });
+            content.appendChild(citationDetails);
+
             if (cite.passage) {
                 const quote = document.createElement('blockquote');
                 quote.className = 'mt-2 whitespace-pre-wrap border-l-2 border-slate-300 pl-3 text-xs leading-relaxed text-slate-700';
                 quote.textContent = cite.passage;
                 content.appendChild(quote);
+            }
+
+            const fileLink = documentLink(cite, chatForm?.dataset.documentTemplate);
+            if (fileLink) {
+                const linkWrap = document.createElement('p');
+                linkWrap.className = 'mt-2 text-xs';
+                linkWrap.append(fileLink);
+                content.append(linkWrap);
             }
 
             if (typeof cite.url === 'string' && cite.url.startsWith('https://')) {
@@ -673,13 +723,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const promptText = messageInput.value.trim();
+            const submittedValue = messageInput.value;
+            const promptText = submittedValue.trim();
             if (!promptText) {
                 return;
             }
 
             const llmMode = chatForm.dataset.answerMode === 'llm';
             const webOffForTurn = !webSwitch?.checked;
+            const formData = new FormData(chatForm);
+            formData.set('message', promptText);
+            formData.set('web_off', webOffForTurn ? '1' : '0');
             isSubmitting = true;
             chatForm.setAttribute('aria-busy', 'true');
             submitStatus.hidden = false;
@@ -690,10 +744,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 locationPayload = await requestBrowserLocationOnce();
             }
 
-            submitStatus.textContent = llmMode ? 'Streaming response from local AI model...' : 'Looking for a reviewed answer...';
+            submitStatus.textContent = llmMode ? 'Preparing a response with the local model...' : 'Retrieving local document passages and preparing a cited answer...';
 
-            const formData = new FormData(chatForm);
-            formData.set('web_off', webOffForTurn ? '1' : '0');
             if (locationPayload) {
                 formData.set('latitude', String(locationPayload.latitude));
                 formData.set('longitude', String(locationPayload.longitude));
@@ -703,7 +755,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             appendUserBubble(promptText);
-            messageInput.value = '';
+            if (messageInput.value === submittedValue) {
+                messageInput.value = '';
+            }
             syncComposer();
 
             const card = createStreamingAssistantCard(webOffForTurn);
@@ -739,6 +793,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const decoder = new TextDecoder();
                 let buffer = '';
                 let streamedText = '';
+                let receivedMeta = false;
+                let completed = false;
+                let pendingConversation = null;
 
                 const handleEventLine = (rawLine) => {
                     const line = rawLine.trim();
@@ -749,23 +806,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     try {
                         evt = JSON.parse(line);
                     } catch {
-                        return;
+                        throw new Error('The response format was interrupted. This answer was not saved.');
                     }
 
                     if (evt.type === 'conversation' && evt.id) {
-                        if (conversationIdInput) {
-                            conversationIdInput.value = evt.id;
-                        }
-                        if (evt.url && window.history?.replaceState) {
-                            window.history.replaceState({}, '', evt.url);
-                        }
-                        upsertRecentChat({
-                            id: evt.id,
-                            title: evt.title || promptText,
-                            url: evt.url,
-                            deleteUrl: evt.delete_url,
-                        });
+                        pendingConversation = evt;
                     } else if (evt.type === 'meta') {
+                        receivedMeta = true;
                         const style = statusHeaderFor(evt.evidence_status);
                         card.article.className = `overflow-hidden rounded-2xl shadow-sm ${style.wrap}`;
                         card.header.className = `flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5 ${style.band}`;
@@ -788,17 +835,35 @@ document.addEventListener('DOMContentLoaded', () => {
                         renderCitationsList(card.citationsBox, evt.citations, {
                             heading: style.citationHeading,
                             isEmergency: style.isEmergency,
+                            prefix: card.prefix,
+                        });
+                        renderKnowledgeEvidence(card.evidenceBox, evt, {
+                            prefix: card.prefix,
+                            documentTemplate: chatForm.dataset.documentTemplate,
+                            mapTemplate: chatForm.dataset.mapTemplate,
+                            bindCopyButton,
                         });
                     } else if (evt.type === 'token' && typeof evt.text === 'string') {
+                        if (!receivedMeta) throw new Error('The response did not include valid source information. This answer was not saved.');
                         streamedText += evt.text;
                         card.answerP.textContent = streamedText;
                         scrollThreadToBottom(false);
-                    } else if (evt.type === 'done' && typeof evt.answer === 'string') {
+                    } else if (evt.type === 'done' && typeof evt.answer === 'string' && evt.answer.trim()) {
+                        if (!receivedMeta) throw new Error('The response did not include valid source information. This answer was not saved.');
+                        completed = true;
                         card.answerP.textContent = evt.answer;
+                        if (pendingConversation) {
+                            if (conversationIdInput) conversationIdInput.value = pendingConversation.id;
+                            if (pendingConversation.url && window.history?.replaceState) {
+                                window.history.replaceState({}, '', pendingConversation.url);
+                            }
+                            upsertRecentChat({ id: pendingConversation.id, title: pendingConversation.title || promptText, url: pendingConversation.url, deleteUrl: pendingConversation.delete_url });
+                        }
                         scrollThreadToBottom(false);
                     } else if (evt.type === 'error') {
-                        card.checkedBadge.textContent = '';
-                        card.answerP.textContent = evt.detail || 'SANDIG could not answer right now.';
+                        throw new Error(evt.detail || 'SANDIG could not complete this answer. It was not saved.');
+                    } else {
+                        throw new Error('The response format was interrupted. This answer was not saved.');
                     }
                 };
 
@@ -818,14 +883,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (buffer.trim()) {
                     handleEventLine(buffer);
                 }
+                if (!completed) {
+                    throw new Error('The answer ended before completion and was not saved. Please try again.');
+                }
             } catch (err) {
-                card.heading.textContent = 'Connection error';
+                card.heading.textContent = 'Response not completed';
+                card.summaryP.textContent = 'No completed answer was added to your history.';
+                card.citationsBox.textContent = '';
+                card.evidenceBox.textContent = '';
+                card.modelPill.textContent = '';
                 card.checkedBadge.textContent = '';
                 card.answerP.textContent =
                     err instanceof Error && err.message && !err.message.startsWith('Failed to fetch')
                         ? err.message
                         : 'Could not stream a response right now. Make sure FastAPI and local Ollama are running, then try again.';
-                messageInput.value = promptText;
+                if (!messageInput.value.trim()) {
+                    messageInput.value = promptText;
+                }
                 syncComposer();
             } finally {
                 isSubmitting = false;
@@ -875,31 +949,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('[data-copy-target]').forEach((button) => {
-        const label = button.querySelector('[data-copy-label]');
-        button.addEventListener('click', async () => {
-            const target = document.getElementById(button.getAttribute('data-copy-target') ?? '');
-            if (!target) {
-                return;
-            }
-            try {
-                if (!navigator.clipboard) {
-                    throw new Error('Clipboard unavailable');
-                }
-                await navigator.clipboard.writeText(target.textContent ?? '');
-                if (label) {
-                    label.textContent = 'Copied';
-                }
-            } catch {
-                if (label) {
-                    label.textContent = 'Copy failed. Select the text to copy it.';
-                }
-            }
-            window.setTimeout(() => {
-                if (label) {
-                    label.textContent = 'Copy answer';
-                }
-            }, 2500);
-        });
+        bindCopyButton(button, () => document.getElementById(button.dataset.copyTarget)?.textContent ?? '');
+    });
+
+    document.addEventListener('click', (event) => {
+        const link = event.target instanceof Element ? event.target.closest('[data-citation-link]') : null;
+        if (!link) return;
+        const target = document.getElementById(link.getAttribute('href')?.slice(1) ?? '');
+        if (!target) return;
+        event.preventDefault();
+        const details = target.closest('details');
+        if (details) details.open = true;
+        target.scrollIntoView({ block: 'nearest' });
+        target.focus({ preventScroll: true });
     });
 
     /* ------------------------------------------------- Thread scroll position */

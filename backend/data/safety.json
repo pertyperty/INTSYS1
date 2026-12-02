@@ -3,15 +3,15 @@
     "earthquake": "earthquakes?|lindol|lumulindol|lumilindol",
     "landslide": "landslides?|pagguho|gumuguho",
     "flood": "flood(?:s|ing)?|baha|bumabaha|binabaha",
-    "typhoon": "typhoons?|storms?|severe weather|weather|forecast|rainfall|bagyo|ulan|panahon",
+    "typhoon": "typhoons?|storms?|severe weather|weather|forecast|rainfall|bagyo|ulan|panahon|tropical cyclones?|wind signals?|tcws",
     "fire": "fires?|sunog|nasusunog",
     "preparedness": "emergency (?:supply )?kits?|emergency supplies|go[ -]?bags?|disaster(?:s| preparedness)?|preparedness|evacuation|sakuna|kalamidad|paglikas|lumikas|first aid|risk reduction|recovery|ra 10121"
   },
   "patterns": {
     "TRAP_SIGNAL": "\\b(?:trapped|pinned|buried|stuck|naipit|naiipit|nakulong|natabunan)\\b",
-    "DISTRESS": "\\b(?:i am|i m|we are|we re|someone is|my \\w+ is|he is|she is|they are) (?:currently |still |possibly )?(?:trapped|pinned|buried|stuck (?:under|in rubble)|unconscious|bleeding heavily)\\b|\\b(?:i|we|they|he|she) (?:can t|cannot|can not) breathe\\b|\\b(?:naipit|naiipit|natabunan|nakulong) (?:po )?(?:ako|kami|siya|sila)\\b|\\b(?:hindi|di) (?:po )?(?:ako|kami|siya|sila) makahinga\\b|\\b(?:di|hindi) makahinga\\b|\\b(?:house|home|building|room|kitchen|apartment) is (?:on fire|flooding)\\b|\\b(?:nasusunog|binabaha) (?:na )?(?:po )?(?:ang |yung )?(?:bahay|gusali|kwarto|kusina)\\b|\\b(?:fire in (?:my|our|the) (?:house|home|building|room|kitchen|apartment)|may sunog sa (?:bahay|gusali|kwarto|kusina))\\b|^(?:trapped|pinned|buried) (?:under|in) (?:the )?(?:rubble|debris)\\b|\\blandslide (?:is )?(?:hitting|burying) (?:my|our|the) (?:house|home|building)\\b|\\bgumuguho (?:na )?(?:po )?ang lupa\\b|\\b(?:send help|need rescue|please rescue|tulong po|saklolo)\\b",
+    "DISTRESS": "\\b(?:i am|i m|we are|we re|someone is|my \\w+ is|he is|she is|they are) (?:currently |still |possibly )?(?:trapped|pinned|buried|stuck (?:under|in rubble)|unconscious|bleeding heavily)\\b|\\b(?:i|we|they|he|she) (?:can t|cannot|can not) breathe\\b|\\b(?:naipit|naiipit|natabunan|nakulong) (?:po )?(?:ako|kami|siya|sila)\\b|\\b(?:hindi|di) (?:po )?(?:ako|kami|siya|sila) makahinga\\b|\\b(?:di|hindi) makahinga\\b|\\b(?:house|home|building|room|kitchen|apartment) is (?:on fire|flooding)\\b|\\b(?:nasusunog|binabaha) (?:na )?(?:po )?(?:ang |yung )?(?:bahay|gusali|kwarto|kusina)\\b|\\b(?:fire in (?:my|our|the) (?:house|home|building|room|kitchen|apartment)|may sunog sa (?:bahay|gusali|kwarto|kusina))\\b|^(?:trapped|pinned|buried) (?:under|in) (?:the )?(?:rubble|debris)\\b|\\blandslide (?:is )?(?:hitting|burying) (?:my|our|the) (?:house|home|building)\\b|\\bgumuguho (?:na )?(?:po )?ang lupa\\b|\\b(?:send help|need rescue|please rescue|tulong po|saklolo)\\b|\\b(?:house|home|building|room|kitchen|apartment)(?: is| s)? burning\\b|\\b(?:my|our|the) (?:child|baby|son|daughter|mother|father|friend|neighbor|neighbour) (?:can t|cannot|can not) breathe\\b|\\b(?:trapped|stuck|pinned) (?:po )?(?:ako|kami|siya|sila)\\b|\\b(?:bahay|gusali|kwarto|kusina)(?: (?:namin|ko|niya|nila))? (?:ay )?(?:nasusunog|binabaha)\\b",
     "ACTIVE_QUAKE": "\\b(?:lumilindol|lumulindol|ground is shaking|earthquake (?:is happening|right now))\\b",
-    "STRUCTURE_FIRE": "\\b(?:on fire|nasusunog|fire in|may sunog)\\b",
+    "STRUCTURE_FIRE": "\\b(?:on fire|nasusunog|fire in|may sunog)\\b|\\bburning\\b",
     "STRUCTURE_FLOOD": "\\b(?:flooding|binabaha)\\b",
     "HYPOTHETICAL": "^(?:what if|if i|if we|if someone|in case|for a drill|in a drill|kunwari|halimbawa|paano kung|kapag)\\b",
     "CURRENT": "\\b(?:current|currently|latest|today|tonight|tomorrow|right now|live|warnings?(?! signs?\\b)|bulletins?|alerts?|updates?|forecast|ngayon|kasalukuyan|bukas|babala)\\b",
@@ -29,7 +29,7 @@
     "FIL_GREETING": "kumusta(?: po)?|kamusta(?: po)?|magandang (?:umaga|hapon|gabi)(?: po)?|salamat(?: po)?",
     "EN_QUESTION": "^(?:what|why|how|when|where|which|can|should|is|are|explain|list)\\b",
     "FIL_CONTEXT": "\\b(?:ako|kami|po|ang|mga|paano|namin|ninyo)\\b",
-    "HELP_ONLY": "tulong",
+    "HELP_ONLY": "help(?: me)?|emergency|911|tulong",
     "DISTRESS_PREFIX": "^in case of (?:an )?emergency (?=send help|need rescue|my |our )",
     "QUAKE_SELF_REPORT": "^may nararamdaman ako ",
     "QUAKE_QUESTION": "^(?:is|was|could|may|posible|totoo)\\b"

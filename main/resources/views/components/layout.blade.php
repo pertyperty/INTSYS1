@@ -83,7 +83,7 @@
             <a href="{{ route('sources.index') }}" @if ($active === 'sources') aria-current="page" @endif
                class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 {{ $active === 'sources' ? 'bg-teal-50 font-semibold text-teal-950 ring-1 ring-inset ring-teal-200' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
                 <x-icon name="book" class="h-4 w-4 {{ $active === 'sources' ? 'text-teal-700' : 'text-slate-500' }}" />
-                Approved sources
+                Knowledge sources
             </a>
         </div>
 

@@ -16,6 +16,7 @@ return [
 
     'sandig' => [
         'token' => env('SANDIG_SERVICE_TOKEN'),
+        'default_model' => env('SANDIG_CHAT_MODEL', 'qwen2.5:3b'),
     ],
 
     'postmark' => [

@@ -28,13 +28,71 @@ function modelsReply(array $overrides = []): array
     ], $overrides);
 }
 
+function knowledgeReply(array $overrides = []): array
+{
+    return array_replace([
+        'status' => 'ready', 'ready' => true, 'message' => 'Local documents and models are ready.',
+        'document_count' => 3, 'indexed_documents' => 3, 'chunk_count' => 24,
+        'embedding_model' => 'qwen3-embedding:0.6b', 'chat_model' => 'qwen2.5:3b',
+        'historical' => true, 'confidential' => true,
+    ], $overrides);
+}
+
 function fakeChat(array $reply = [], array $extraFakes = []): void
 {
     Http::fake([
+        '127.0.0.1:8001/api/v1/knowledge/status' => Http::response(knowledgeReply()),
         '127.0.0.1:8001/api/v1/models' => Http::response(modelsReply()),
         '127.0.0.1:8001/api/v1/chat' => Http::response(chatReply($reply)),
         ...$extraFakes,
     ]);
+}
+
+function richEvidenceReply(): array
+{
+    return chatReply([
+        'answer' => 'The planning reference states: “Keep a prepared household kit.” [1]',
+        'evidence_status' => 'partially_supported',
+        'citations' => [
+            ['kind' => 'indexed_document', 'source_id' => 'sample-plan', 'title' => 'Synthetic planning reference',
+                'publisher' => 'Sample office', 'page' => 12, 'passage' => 'Keep a prepared household kit.',
+                'source_type' => 'document', 'historical' => true, 'confidential' => true, 'verification_status' => 'local'],
+            ['kind' => 'indexed_document', 'source_id' => 'sample-workbook', 'title' => 'Synthetic worksheet',
+                'publisher' => 'Sample team', 'page' => null, 'section' => 'Barangays row 7 — Sample Barangay',
+                'passage' => 'Sample Barangay. Low (provisional). Needs validation.', 'source_type' => 'worksheet',
+                'historical' => true, 'confidential' => true, 'verification_status' => 'unverified'],
+        ],
+        'source_quotes' => [['citation' => 1, 'text' => 'Keep a prepared household kit.', 'search_text' => 'prepared household kit']],
+        'maps' => [['id' => 'landslide', 'title' => 'Sample landslide reference map', 'alt' => 'Supplied reference map with a legend.', 'note' => 'Reference only; no current warning is inferred.']],
+        'worksheet_results' => [['barangay' => 'Sample Barangay', 'row' => 7, 'hazard' => 'Landslide Hazard',
+            'value' => 'Low (provisional)', 'note' => 'Needs validation. Exact qualifier retained.', 'source_id' => 'sample-workbook', 'citation' => 2]],
+    ]);
+}
+
+function richEvidenceStream(array $reply): string
+{
+    return implode("\n", array_map(fn (array $event): string => json_encode($event), [
+        ['type' => 'meta', ...$reply], ['type' => 'token', 'text' => $reply['answer']], ['type' => 'done', 'answer' => $reply['answer']],
+    ]))."\n";
+}
+
+function worksheetReply(int $count = 129, bool $largeNotes = false): array
+{
+    $citations = [];
+    $rows = [];
+    for ($number = 1; $number <= $count; $number++) {
+        $citations[] = ['kind' => 'indexed_document', 'source_id' => 'sample-workbook', 'title' => 'Synthetic worksheet',
+            'publisher' => 'Sample team', 'page' => null, 'section' => 'Barangays row '.($number + 1).' — Sample '.$number,
+            'passage' => str_repeat('Synthetic recorded context. ', 80).'Keep the complete final qualification.',
+            'source_type' => 'worksheet', 'confidential' => true, 'verification_status' => 'unverified'];
+        $rows[] = ['barangay' => 'Sample '.$number, 'row' => $number + 1, 'hazard' => 'Landslide Hazard',
+            'value' => 'Low (provisional; needs validation)',
+            'note' => $largeNotes ? str_repeat('Qualification retained. ', 60) : 'Needs validation; not a current safety clearance.',
+            'source_id' => 'sample-workbook', 'citation' => $number];
+    }
+
+    return chatReply(['answer' => 'Recorded worksheet results are shown below.', 'evidence_status' => 'partially_supported',
+        'citations' => $citations, 'worksheet_results' => $rows]);
 }
 
 function lastChatPayload(): array
@@ -50,35 +108,33 @@ beforeEach(function () {
     $this->chatInput = ['message' => 'How do I prepare?'];
 });
 
-test('retrieval without web search is the default and model settings stay LLM only', function () {
+test('document RAG is the default while Local AI and web search remain independent choices', function () {
     fakeChat();
 
     $this->get('/')->assertOk()
-        ->assertSee('data-answer-mode="retrieval"', false)
-        ->assertSee('RAG: retrieval only')
-        ->assertSee('id="web-search-switch"', false)
+        ->assertSee('data-answer-mode="rag"', false)
+        ->assertSee('Document RAG')
+        ->assertSee('Local knowledge ready')
+        ->assertSee('3 / 3 documents indexed')
         ->assertSee('id="web-search-state" class="font-semibold">Off', false);
-    Http::assertNothingSent();
 
-    $this->post('/chat', $this->chatInput + ['latitude' => 16.4, 'longitude' => 120.6])
-        ->assertStatus(303);
-    expect(lastChatPayload())->toHaveKey('answer_mode', 'retrieval')
-        ->toMatchArray(['allow_web_search' => false, 'auto_web_search' => false])
-        ->not->toHaveKeys(['history', 'location', 'model', 'temperature']);
+    $this->post('/chat', $this->chatInput + ['latitude' => 16.4, 'longitude' => 120.6])->assertStatus(303);
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => false, 'auto_web_search' => false])
+        ->toHaveKeys(['temperature', 'max_tokens', 'num_ctx'])->not->toHaveKeys(['history', 'location']);
 
     $this->post('/chat', $this->chatInput + ['web_off' => '0'])->assertStatus(303);
-    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'retrieval', 'allow_web_search' => true, 'auto_web_search' => true]);
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => true, 'auto_web_search' => true]);
 
     $this->post(route('chat.settings'), ['response_detail' => 'standard', 'answer_mode' => 'llm'])->assertStatus(303);
     $this->post('/chat', $this->chatInput)->assertStatus(303);
-    expect(lastChatPayload())->toHaveKey('answer_mode', 'llm')->toHaveKey('allow_web_search', true);
+    expect(lastChatPayload())->toHaveKey('answer_mode', 'llm')->toHaveKey('allow_web_search', true)->toHaveKey('history');
 
     $this->post('/chat', $this->chatInput + ['web_off' => '1'])->assertStatus(303);
-    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'llm', 'allow_web_search' => false, 'auto_web_search' => false]);
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'llm', 'allow_web_search' => false]);
 
-    $this->post(route('chat.settings'), ['response_detail' => 'standard', 'answer_mode' => 'retrieval'])->assertStatus(303);
+    $this->post(route('chat.settings'), ['response_detail' => 'standard', 'answer_mode' => 'rag'])->assertStatus(303);
     $this->post('/chat', $this->chatInput)->assertStatus(303);
-    expect(lastChatPayload())->toHaveKey('answer_mode', 'retrieval');
+    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => false]);
 });
 
 test('chat shell renders model settings, streaming form and web search off by default', function () {
@@ -100,7 +156,7 @@ test('chat shell renders model settings, streaming form and web search off by de
         ->assertSee('Privacy &amp; external services', false)
         ->assertSee('up to 200 characters of your trimmed question text')
         ->assertSee('Open-Meteo')
-        ->assertSee('never stored in session chat history')
+        ->assertSee('GPS fields are not sent to Brave/Wikipedia or stored in chat history')
         ->assertSee('data-stream-url="'.route('chat.stream').'"', false)
         ->assertSee('id="setting-model"', false)
         ->assertSee('llama3.1:8b')
@@ -164,7 +220,7 @@ test('chat enables web search on request, forwards optional location without per
         ->and($payload['temperature'])->toBe(0.4)
         ->and($payload['top_p'])->toBe(0.9)
         ->and($payload['max_tokens'])->toBe(512)
-        ->and($payload['num_ctx'])->toBe(4096)
+        ->and($payload['num_ctx'])->toBe(8192)
         ->and($payload['location'])->toBe([
             'latitude' => 16.4023,
             'longitude' => 120.596,
@@ -533,7 +589,7 @@ test('supported and partially supported responses render escaped citations and h
         ->assertDontSee('http://insecure.example.com/doc', false)
         ->assertDontSee('server-test-token');
 })->with([
-    'supported' => ['supported', 'Supported by approved sources'],
+    'supported' => ['supported', 'Supported by cited sources'],
     'partially_supported' => ['partially_supported', 'Partially supported'],
 ]);
 
@@ -842,4 +898,264 @@ test('chat rate limit stops additional backend requests', function () {
     }
     $this->post('/chat', $this->chatInput)->assertTooManyRequests();
     Http::assertSentCount(20);
+});
+
+test('document readiness shows an actionable missing-index state without exposing paths or credentials', function () {
+    fakeChat([], ['127.0.0.1:8001/api/v1/knowledge/status' => Http::response(knowledgeReply([
+        'ready' => false, 'status' => 'index_missing', 'indexed_documents' => 0, 'chunk_count' => 0,
+        'message' => 'Index the local documents before using Document RAG.',
+        'private_path' => '/private/operator/confidential.pdf',
+    ]))]);
+
+    $this->get('/')->assertOk()->assertSee('Document RAG needs attention')
+        ->assertSee('Index the local documents before using Document RAG.')
+        ->assertDontSee('/private/operator/confidential.pdf')->assertDontSee('server-test-token');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:8001/api/v1/knowledge/status'
+        && $request->hasHeader('Authorization', 'Bearer server-test-token'));
+});
+
+test('knowledge status failure leaves the chat available with a clear local-service message', function () {
+    fakeChat([], ['127.0.0.1:8001/api/v1/knowledge/status' => Http::failedConnection()]);
+
+    $this->get('/')->assertOk()->assertSee('Knowledge status is unavailable.')
+        ->assertSee('id="chat-form"', false);
+});
+
+test('interrupted and invalid streams emit an error and never save a completed exchange', function (string $failure) {
+    $meta = ['type' => 'meta', 'response_type' => 'preparedness', 'evidence_status' => 'not_applicable',
+        'citations' => [], 'web_search_used' => false, 'language' => 'en', 'model' => 'test-model'];
+    $token = ['type' => 'token', 'text' => 'Incomplete guidance.'];
+    $events = match ($failure) {
+        'error' => [$meta, $token, ['type' => 'error', 'detail' => 'The local model stopped.']],
+        'invalid-meta' => [[...$meta, 'evidence_status' => 'supported'], $token, ['type' => 'done', 'answer' => 'Incomplete guidance.']],
+        'missing-meta' => [$token, ['type' => 'done', 'answer' => 'Incomplete guidance.']],
+        'empty-done' => [$meta, $token, ['type' => 'done', 'answer' => '']],
+        default => [$meta, $token],
+    };
+    $body = implode("\n", array_map(fn (array $event): string => json_encode($event), $events))."\n";
+    Http::fake(['127.0.0.1:8001/api/v1/chat/stream' => Http::response($body, 200)]);
+
+    $response = $this->post('/chat/stream', ['message' => 'What should I prepare?']);
+    $response->assertOk();
+    $lines = array_filter(explode("\n", trim($response->streamedContent())));
+    $output = array_map(fn (string $line): array => json_decode($line, true), $lines);
+    $types = array_column($output, 'type');
+
+    expect($types)->toContain('error')->not->toContain('done');
+    expect(session('sandig.conversations', []))->toBe([]);
+    expect(session('sandig.pending_streams', []))->toBe([]);
+    if (in_array($failure, ['invalid-meta', 'missing-meta'], true)) {
+        expect($types)->not->toContain('token');
+    }
+})->with(['early-eof', 'error', 'invalid-meta', 'missing-meta', 'empty-done']);
+
+test('streaming preserves page citations and local source qualifications on reload', function () {
+    $meta = ['type' => 'meta', 'response_type' => 'preparedness', 'evidence_status' => 'partially_supported',
+        'citations' => [['kind' => 'indexed_document', 'source_id' => 'local-plan', 'title' => 'Local planning reference',
+            'publisher' => 'Planning office', 'page' => 12, 'section' => 'Preparedness', 'version' => '2015',
+            'passage' => 'Maintain an evacuation plan.', 'historical' => true, 'confidential' => true,
+            'verification_status' => 'local', 'source_type' => 'document', 'source_note' => 'Use within the academic project.']],
+        'web_search_used' => false, 'language' => 'en', 'model' => 'test-model'];
+    $body = implode("\n", array_map(fn (array $event): string => json_encode($event), [
+        $meta, ['type' => 'token', 'text' => 'Maintain an evacuation plan. [1]'],
+        ['type' => 'done', 'answer' => 'Maintain an evacuation plan. [1]'],
+    ]))."\n";
+    fakeChat([], ['127.0.0.1:8001/api/v1/chat/stream' => Http::response($body, 200)]);
+
+    $response = $this->post('/chat/stream', ['message' => 'What does the local plan recommend?']);
+    $output = $response->streamedContent();
+    $saved = session('sandig.conversations')[0];
+
+    expect($output)->toContain('"page":12', '"historical":true', '"confidential":true');
+    expect($saved['messages'][1]['citations'][0])->toMatchArray(['page' => 12, 'section' => 'Preparedness', 'historical' => true, 'verification_status' => 'local']);
+    $this->get(route('chat.show', ['conversation' => $saved['id']]))->assertOk()
+        ->assertSee('Page:')->assertSee('12')->assertSee('Local reference · not independently verified')
+        ->assertSee('Historical reference; not a current warning.')
+        ->assertSee('Private source · share only with permission.')->assertSee('Maintain an evacuation plan.');
+});
+
+test('stream completion preserves newer settings and another completed chat', function () {
+    $body = json_encode(['type' => 'meta', 'response_type' => 'general_information', 'evidence_status' => 'not_applicable', 'citations' => [], 'web_search_used' => false])."\n"
+        .json_encode(['type' => 'token', 'text' => 'A completed answer.'])."\n"
+        .json_encode(['type' => 'done', 'answer' => 'A completed answer.'])."\n";
+    Http::fake(['127.0.0.1:8001/api/v1/chat/stream' => Http::response($body, 200)]);
+    $response = $this->post('/chat/stream', ['message' => 'First tab question']);
+    $otherSession = clone app('session')->driver();
+    $otherSession->flush();
+    $otherSession->start();
+    $otherStore = new ConversationStore($otherSession);
+    $otherStore->saveSettings('detailed', false);
+    $otherStore->recordExchange('11111111-1111-4111-8111-111111111111', 'Second tab question', chatReply());
+    $otherSession->save();
+
+    $output = $response->streamedContent();
+
+    expect($output)->toContain('"type":"done"');
+    expect(session('sandig.conversations'))->toHaveCount(2);
+    expect((new ConversationStore(session()->driver()))->settings())->toMatchArray(['detail' => 'detailed', 'web_off' => false]);
+});
+
+test('deleting chats cancels an open stream so it cannot restore history', function () {
+    $body = json_encode(['type' => 'meta', 'response_type' => 'general_information', 'evidence_status' => 'not_applicable', 'citations' => [], 'web_search_used' => false])."\n"
+        .json_encode(['type' => 'token', 'text' => 'An answer to discard.'])."\n"
+        .json_encode(['type' => 'done', 'answer' => 'An answer to discard.'])."\n";
+    Http::fake(['127.0.0.1:8001/api/v1/chat/stream' => Http::response($body, 200)]);
+    $response = $this->post('/chat/stream', ['message' => 'Question being answered']);
+    $otherSession = clone app('session')->driver();
+    $otherSession->flush();
+    $otherSession->start();
+    (new ConversationStore($otherSession))->clear();
+    $otherSession->save();
+
+    $output = $response->streamedContent();
+
+    expect($output)->toContain('"type":"error"')->not->toContain('"type":"done"');
+    expect(session('sandig.conversations', []))->toBe([]);
+});
+
+test('catalog requests do not consume the separate chat quota', function () {
+    fakeChat([], ['127.0.0.1:8001/api/v1/sources*' => Http::response(['items' => [], 'next_cursor' => null])]);
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $this->get('/sources')->assertOk();
+    }
+
+    $this->post('/chat', ['message' => 'My first chat question'])->assertStatus(303);
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:8001/api/v1/chat');
+});
+
+test('source quotes maps and worksheet rows survive normal and streaming submissions and reload', function (bool $streaming) {
+    $reply = richEvidenceReply();
+    fakeChat($reply, ['127.0.0.1:8001/api/v1/chat/stream' => Http::response(richEvidenceStream($reply))]);
+
+    if ($streaming) {
+        $response = $this->post('/chat/stream', ['message' => 'Show the source evidence.']);
+        $response->assertOk();
+        $output = $response->streamedContent();
+        $events = array_map(fn (string $line): array => json_decode($line, true), array_filter(explode("\n", $output)));
+        $meta = collect($events)->firstWhere('type', 'meta');
+        foreach (['source_quotes', 'maps', 'worksheet_results'] as $field) {
+            expect($meta[$field])->toBe($reply[$field]);
+        }
+        expect(array_column($events, 'type'))->toContain('done')->not->toContain('error');
+    } else {
+        $this->post('/chat', ['message' => 'Show the source evidence.'])->assertStatus(303);
+    }
+
+    $saved = session('sandig.conversations')[0];
+    foreach (['source_quotes', 'maps', 'worksheet_results'] as $field) {
+        expect($saved['messages'][1][$field])->toBe($reply[$field]);
+    }
+    $this->get(route('chat.show', ['conversation' => $saved['id']]))->assertOk()
+        ->assertSee('Exact source quotes')->assertSee('Copy quote')->assertSee('Copy search phrase')->assertSee('Ctrl+F or Cmd+F')
+        ->assertSee('href="/knowledge/documents/sample-plan#page=12"', false)
+        ->assertSee('href="/knowledge/documents/sample-workbook"', false)->assertSee('Download XLSX')
+        ->assertSee('src="/knowledge/maps/landslide"', false)->assertSee('Enlarge map')
+        ->assertSee('Worksheet results (1)')->assertSee('Low (provisional)')->assertSee('Needs validation. Exact qualifier retained.')
+        ->assertSee('href="#answer-1-citation-2"', false)->assertSee('id="answer-1-citation-2"', false)
+        ->assertDontSee('server-test-token');
+})->with(['normal form' => false, 'stream' => true]);
+
+test('rich evidence is escaped and local file links cannot use an upstream URL', function () {
+    $reply = richEvidenceReply();
+    $reply['source_quotes'][0]['text'] = 'Exact <script>alert(1)</script> phrase.';
+    $reply['source_quotes'][0]['search_text'] = '<script>alert(1)</script>';
+    $reply['maps'][0]['title'] = '<img src=x onerror=alert(1)>';
+    $reply['maps'][0]['alt'] = '" onerror="alert(1)';
+    $reply['maps'][0]['url'] = 'https://example.invalid/private-map';
+    $reply['worksheet_results'][0]['value'] = '<svg onload=alert(1)> Low (provisional)';
+    fakeChat($reply);
+
+    $this->followingRedirects()->post('/chat', ['message' => 'Show supplied evidence.'])->assertOk()
+        ->assertSee('Exact &lt;script&gt;alert(1)&lt;/script&gt; phrase.', false)
+        ->assertSee('&lt;svg onload=alert(1)&gt; Low (provisional)', false)
+        ->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('<img src=x onerror=', false)
+        ->assertDontSee('https://example.invalid/private-map', false);
+});
+
+test('validated map-only responses can be partially supported without document citations', function (bool $streaming) {
+    $reply = richEvidenceReply();
+    $reply['answer'] = 'Read the supplied map and its qualification.';
+    $reply['citations'] = [];
+    $reply['source_quotes'] = [];
+    $reply['worksheet_results'] = [];
+    fakeChat($reply, ['127.0.0.1:8001/api/v1/chat/stream' => Http::response(richEvidenceStream($reply))]);
+
+    if ($streaming) {
+        $response = $this->post('/chat/stream', ['message' => 'Show the landslide map.']);
+        expect($response->streamedContent())->toContain('"type":"done"')->not->toContain('"type":"error"');
+    } else {
+        $this->post('/chat', ['message' => 'Show the landslide map.'])->assertStatus(303);
+    }
+    $saved = session('sandig.conversations')[0];
+    expect($saved['messages'][1]['maps'])->toBe($reply['maps']);
+    $this->get(route('chat.show', ['conversation' => $saved['id']]))->assertOk()
+        ->assertSee('src="/knowledge/maps/landslide"', false)->assertSee('Reference only; no current warning is inferred.');
+})->with(['normal form' => false, 'stream' => true]);
+
+test('malformed rich evidence never forwards tokens or saves a completed reply', function (string $failure) {
+    $reply = richEvidenceReply();
+    switch ($failure) {
+        case 'quote citation': $reply['source_quotes'][0]['citation'] = 3;
+            break;
+        case 'quote phrase': $reply['source_quotes'][0]['search_text'] = 'Invented source wording';
+            break;
+        case 'map id': $reply['maps'][0]['id'] = '../private';
+            break;
+        case 'duplicate maps': $reply['maps'][] = $reply['maps'][0];
+            break;
+        case 'row source': $reply['worksheet_results'][0]['source_id'] = 'another-workbook';
+            break;
+        case 'row citation': $reply['worksheet_results'][0]['citation'] = 1;
+            break;
+        case 'oversized value': $reply['worksheet_results'][0]['value'] = str_repeat('x', 1001);
+            break;
+        case 'too many rows': $reply = worksheetReply(130);
+            break;
+        case 'metadata size': $reply['citations'][0]['passage'] = str_repeat('x', 1048576);
+            break;
+    }
+    Http::fake(['127.0.0.1:8001/api/v1/chat/stream' => Http::response(richEvidenceStream($reply))]);
+
+    $response = $this->post('/chat/stream', ['message' => 'Show supplied evidence.']);
+    $response->assertOk();
+    $output = $response->streamedContent();
+
+    expect($output)->toContain('"type":"error"')->not->toContain('"type":"token"', '"type":"done"');
+    expect(session('sandig.conversations', []))->toBe([]);
+})->with(['quote citation', 'quote phrase', 'map id', 'duplicate maps', 'row source', 'row citation', 'oversized value', 'too many rows', 'metadata size']);
+
+test('all 129 worksheet results and complete qualifications survive a large stream and reload', function () {
+    $reply = worksheetReply();
+    $body = richEvidenceStream($reply);
+    expect(strlen($body))->toBeGreaterThan(262144);
+    fakeChat([], ['127.0.0.1:8001/api/v1/chat/stream' => Http::response($body)]);
+
+    $response = $this->post('/chat/stream', ['message' => 'List the worksheet results.']);
+    expect($response->streamedContent())->toContain('"type":"done"')->not->toContain('"type":"error"');
+    $saved = session('sandig.conversations')[0];
+    expect($saved['messages'][1]['citations'])->toHaveCount(129);
+    expect($saved['messages'][1]['worksheet_results'])->toBe($reply['worksheet_results']);
+    expect($saved['messages'][1]['citations'][128]['passage'])->toBe($reply['citations'][128]['passage']);
+    $this->get(route('chat.show', ['conversation' => $saved['id']]))->assertOk()
+        ->assertSee('Worksheet results (129)')->assertSee('Sample 129')->assertSee('Row 130 [129]')
+        ->assertSee('id="answer-1-citation-129"', false)->assertSee('Keep the complete final qualification.');
+});
+
+test('rich history stays within its byte budget while retaining the complete latest worksheet response', function () {
+    $reply = worksheetReply(129, true);
+    fakeChat($reply);
+    $id = null;
+    for ($turn = 1; $turn <= 9; $turn++) {
+        $this->post('/chat', array_filter(['message' => 'Worksheet request '.$turn, 'conversation_id' => $id]))->assertStatus(303);
+        $id = session('sandig.conversations')[0]['id'];
+    }
+
+    $history = session('sandig.conversations');
+    $messages = $history[0]['messages'];
+    expect(strlen(json_encode($history, JSON_UNESCAPED_UNICODE)))->toBeLessThanOrEqual(ConversationStore::MAX_HISTORY_BYTES);
+    expect(count($messages))->toBeLessThan(18);
+    expect($messages[count($messages) - 2]['content'])->toBe('Worksheet request 9');
+    expect($messages[count($messages) - 1]['worksheet_results'])->toBe($reply['worksheet_results']);
 });

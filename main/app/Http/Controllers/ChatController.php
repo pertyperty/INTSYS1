@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Services\ConversationStore;
+use App\Services\KnowledgeEvidence;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -95,8 +98,11 @@ class ChatController extends Controller
         }
 
         try {
+            if (! app()->runningUnitTests() && function_exists('set_time_limit')) {
+                @set_time_limit(240);
+            }
             $upstream = Http::acceptJson()->withToken($token)->withoutRedirecting()
-                ->withOptions(['proxy' => ''])->connectTimeout(3)->timeout(90)
+                ->withOptions(['proxy' => ''])->connectTimeout(3)->timeout($prepared['payload']['answer_mode'] === 'rag' ? 210 : 90)
                 ->post('http://127.0.0.1:8001/api/v1/chat', $prepared['payload']);
         } catch (ConnectionException) {
             return $failure();
@@ -123,7 +129,7 @@ class ChatController extends Controller
     public function stream(Request $request): JsonResponse|StreamedResponse
     {
         if (! app()->runningUnitTests() && function_exists('set_time_limit')) {
-            @set_time_limit(180);
+            @set_time_limit(240);
         }
 
         $store = $this->store($request);
@@ -134,35 +140,42 @@ class ChatController extends Controller
 
         $token = config('services.sandig.token');
         if (! is_string($token) || $token === '') {
-            return response()->json(['detail' => 'Service token is not configured.'], 503);
+            return response()->json(['detail' => 'The local service connection is not configured. Complete the setup and try again.'], 503);
         }
 
         $conversationId = $prepared['conversationId'];
+        $streamToken = $store->beginStream($conversationId);
+        if ($streamToken === null) {
+            return response()->json(['detail' => 'An answer is already being prepared for this chat. Wait for it to finish.'], 409);
+        }
         $existing = $prepared['existing'];
         $messageText = $prepared['message'];
         $webOff = $prepared['webOff'];
         $allowWebSearch = $prepared['allowWebSearch'];
-        $payload = $prepared['payload'];
         $conversationTitle = $existing !== null
             ? $existing['title']
             : Str::limit(trim((string) preg_replace('/\s+/', ' ', $messageText)), ConversationStore::MAX_TITLE_LENGTH);
 
         try {
             $upstream = Http::accept('application/x-ndjson')->withToken($token)->withoutRedirecting()
-                ->withOptions(['proxy' => '', 'stream' => true])->connectTimeout(3)->timeout(120)
-                ->post('http://127.0.0.1:8001/api/v1/chat/stream', $payload);
+                ->withOptions(['proxy' => '', 'stream' => true])->connectTimeout(3)->timeout($prepared['payload']['answer_mode'] === 'rag' ? 210 : 120)
+                ->post('http://127.0.0.1:8001/api/v1/chat/stream', $prepared['payload']);
         } catch (ConnectionException) {
-            return response()->json(['detail' => 'SANDIG cannot reach the AI backend right now.'], 503);
+            $store->finishStream($conversationId, $streamToken, $messageText, null);
+
+            return response()->json(['detail' => 'SANDIG cannot reach the local backend. Start the backend service and try again.'], 503);
         }
 
         if ($upstream->status() !== 200) {
-            return response()->json(['detail' => 'SANDIG cannot answer right now.'], 503);
+            $store->finishStream($conversationId, $streamToken, $messageText, null);
+
+            return response()->json(['detail' => 'SANDIG cannot answer right now. Check the knowledge status and local services, then try again.'], 503);
         }
 
         $body = $upstream->toPsrResponse()->getBody();
         $session = $request->session();
 
-        return response()->stream(function () use ($body, $store, $session, $conversationId, $conversationTitle, $messageText, $webOff, $allowWebSearch): void {
+        return response()->stream(function () use ($body, $session, $conversationId, $streamToken, $conversationTitle, $messageText, $webOff, $allowWebSearch): void {
             $flushOutput = ! app()->runningUnitTests();
             if ($flushOutput && function_exists('ob_get_level')) {
                 while (ob_get_level() > 0) {
@@ -189,72 +202,127 @@ class ChatController extends Controller
             $meta = null;
             $accumulated = '';
             $finalAnswer = null;
+            $completed = false;
+            $errorDetail = 'The answer was interrupted and was not saved. Please try again.';
 
-            $processLine = function (string $line) use (&$meta, &$accumulated, &$finalAnswer, $allowWebSearch, $emit): void {
-                $trimmed = trim($line);
-                if ($trimmed === '') {
+            $processLine = function (string $line) use (&$meta, &$accumulated, &$finalAnswer, &$completed, &$errorDetail, $allowWebSearch, $emit): void {
+                if (trim($line) === '') {
                     return;
                 }
-
-                $decoded = json_decode($trimmed, true);
-                if (! is_array($decoded) || ! is_string($decoded['type'] ?? null)) {
-                    return;
+                $decoded = json_decode(trim($line), true);
+                if ($completed || ! is_array($decoded) || ! is_string($decoded['type'] ?? null)) {
+                    throw new \RuntimeException('Invalid stream sequence.');
                 }
 
-                if ($decoded['type'] === 'meta') {
-                    $sanitizedMeta = $this->parseMetaPayload($decoded, $allowWebSearch);
-                    if ($sanitizedMeta !== null) {
-                        $meta = $sanitizedMeta;
-                        $emit(['type' => 'meta', ...$sanitizedMeta]);
+                if ($decoded['type'] === 'error') {
+                    if (is_string($decoded['detail'] ?? null) && trim($decoded['detail']) !== '') {
+                        $errorDetail = Str::limit(trim($decoded['detail']), 400, '').' This response was not saved.';
                     }
-                } elseif ($decoded['type'] === 'token' && is_string($decoded['text'] ?? null)) {
-                    $accumulated .= $decoded['text'];
-                    $emit(['type' => 'token', 'text' => $decoded['text']]);
-                } elseif ($decoded['type'] === 'done') {
-                    $finalAnswer = is_string($decoded['answer'] ?? null) && trim($decoded['answer']) !== ''
-                        ? $decoded['answer']
-                        : $accumulated;
+                    throw new \RuntimeException('Upstream stream failed.');
                 }
+                if ($decoded['type'] === 'meta') {
+                    $parsed = $this->parseMetaPayload($decoded, $allowWebSearch);
+                    if ($parsed === null || $accumulated !== '') {
+                        throw new \RuntimeException('Invalid stream metadata.');
+                    }
+                    $meta = $parsed;
+                    $emit(['type' => 'meta', ...$parsed]);
+
+                    return;
+                }
+                if ($meta === null) {
+                    throw new \RuntimeException('Missing stream metadata.');
+                }
+                if ($decoded['type'] === 'token' && is_string($decoded['text'] ?? null)) {
+                    $accumulated .= $decoded['text'];
+                    if (strlen($accumulated) > 131072) {
+                        throw new \RuntimeException('Stream answer exceeds its limit.');
+                    }
+                    $emit(['type' => 'token', 'text' => $decoded['text']]);
+
+                    return;
+                }
+                if ($decoded['type'] === 'done' && is_string($decoded['answer'] ?? null)
+                    && trim($decoded['answer']) !== '' && strlen($decoded['answer']) <= 131072) {
+                    $finalAnswer = trim($decoded['answer']);
+                    $completed = true;
+
+                    return;
+                }
+
+                throw new \RuntimeException('Invalid stream event.');
             };
 
-            while (! $body->eof()) {
-                $chunk = $body->read(1024);
-                if ($chunk === '') {
-                    usleep(10000);
+            try {
+                while (! $body->eof()) {
+                    $chunk = $body->read(1024);
+                    if ($chunk === '') {
+                        usleep(10000);
 
-                    continue;
+                        continue;
+                    }
+                    $buffer .= $chunk;
+                    if (strlen($buffer) > 2097152) {
+                        throw new \RuntimeException('Stream event exceeds its limit.');
+                    }
+                    while (($pos = strpos($buffer, "\n")) !== false) {
+                        $line = substr($buffer, 0, $pos);
+                        $buffer = substr($buffer, $pos + 1);
+                        $processLine($line);
+                    }
                 }
-                $buffer .= $chunk;
-
-                while (($pos = strpos($buffer, "\n")) !== false) {
-                    $line = substr($buffer, 0, $pos);
-                    $buffer = substr($buffer, $pos + 1);
-                    $processLine($line);
+                if (trim($buffer) !== '') {
+                    $processLine($buffer);
                 }
-            }
+                if (! $completed || $meta === null || $finalAnswer === null) {
+                    throw new \RuntimeException('Stream ended before completion.');
+                }
 
-            if (trim($buffer) !== '') {
-                $processLine($buffer);
-            }
-
-            $answerText = trim((string) ($finalAnswer ?? $accumulated));
-            if ($meta !== null && $answerText !== '') {
-                $store->recordExchange($conversationId, $messageText, [
+                $saved = $this->finishStreamSession($session, $conversationId, $streamToken, $messageText, [
                     ...$meta,
-                    'answer' => $answerText,
+                    'answer' => $finalAnswer,
                     'web_mode' => $webOff ? 'off' : 'auto',
                 ]);
-                $session->save();
-                $emit(['type' => 'done', 'answer' => $answerText, 'conversation_id' => $conversationId]);
-            } else {
-                $session->save();
-                $emit(['type' => 'error', 'detail' => 'SANDIG could not complete this response.']);
+                if ($saved) {
+                    $emit(['type' => 'done', 'answer' => $finalAnswer, 'conversation_id' => $conversationId]);
+                } else {
+                    $emit(['type' => 'error', 'detail' => 'This response was not saved. The chat may have been deleted or changed in another tab.']);
+                }
+            } catch (\Throwable) {
+                $this->finishStreamSession($session, $conversationId, $streamToken, $messageText, null);
+                $emit(['type' => 'error', 'detail' => $errorDetail]);
+            } finally {
+                $body->close();
             }
         }, 200, [
             'Content-Type' => 'application/x-ndjson',
             'Cache-Control' => 'no-store',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * Reload under the same lock used by session middleware before committing.
+     *
+     * @param  array<string, mixed>|null  $assistant
+     */
+    private function finishStreamSession(Session $session, string $conversationId, string $streamToken, string $question, ?array $assistant): bool
+    {
+        try {
+            return Cache::store(app('session')->blockDriver())->lock('session:'.$session->getId(), 15)
+                ->block(10, function () use ($session, $conversationId, $streamToken, $question, $assistant): bool {
+                    $session->flush();
+                    $session->start();
+                    $saved = (new ConversationStore($session))->finishStream($conversationId, $streamToken, $question, $assistant);
+                    $session->save();
+
+                    return $saved;
+                });
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     public function destroy(Request $request, string $conversation): RedirectResponse
@@ -279,7 +347,7 @@ class ChatController extends Controller
         ), [
             'response_detail' => ['required', 'in:brief,standard,detailed'],
             'return_to' => ['nullable', 'uuid'],
-            'answer_mode' => ['sometimes', 'required', 'in:retrieval,llm'],
+            'answer_mode' => ['sometimes', 'required', 'in:rag,llm'],
             'model' => ['nullable', 'string', 'max:128'],
             'temperature' => ['nullable', 'numeric', 'min:0', 'max:1.5'],
             'top_p' => ['nullable', 'numeric', 'min:0.1', 'max:1'],
@@ -363,22 +431,24 @@ class ChatController extends Controller
             'auto_web_search' => $allowWebSearch,
         ];
 
-        if ($llm) {
+        if (in_array($settings['answer_mode'], ['rag', 'llm'], true)) {
             $payload += [
-                'history' => $existing !== null ? $store->historyForApi($existing['id']) : [],
                 'temperature' => $settings['temperature'],
                 'top_p' => $settings['top_p'],
                 'max_tokens' => $settings['max_tokens'],
                 'num_ctx' => $settings['num_ctx'],
             ];
 
+            if ($llm) {
+                $payload['history'] = $existing !== null ? $store->historyForApi($existing['id']) : [];
+            }
             if ($settings['model'] !== null) {
                 $payload['model'] = $settings['model'];
             }
             if ($settings['system_prompt'] !== '') {
                 $payload['system_prompt'] = $settings['system_prompt'];
             }
-            if (isset($input['latitude'], $input['longitude'])) {
+            if ($llm && isset($input['latitude'], $input['longitude'])) {
                 $payload['location'] = [
                     'latitude' => (float) $input['latitude'],
                     'longitude' => (float) $input['longitude'],
@@ -402,7 +472,8 @@ class ChatController extends Controller
      */
     private function fetchAvailableModels(): array
     {
-        $fallback = ['default_model' => 'llama3.1:8b', 'models' => [['name' => 'llama3.1:8b', 'size' => 0]]];
+        $defaultModel = (string) config('services.sandig.default_model', 'qwen2.5:3b');
+        $fallback = ['default_model' => $defaultModel, 'models' => [['name' => $defaultModel, 'size' => 0]]];
         $token = config('services.sandig.token');
         if (! is_string($token) || $token === '') {
             return $fallback;
@@ -435,6 +506,55 @@ class ChatController extends Controller
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function fetchKnowledgeStatus(): array
+    {
+        $unavailable = [
+            'status' => 'unavailable', 'ready' => false,
+            'message' => 'Knowledge status is unavailable. Start the local backend, then refresh this page.',
+            'document_count' => 0, 'indexed_documents' => 0, 'chunk_count' => 0,
+            'historical' => false, 'confidential' => false,
+        ];
+        $token = config('services.sandig.token');
+        if (! is_string($token) || $token === '') {
+            return [...$unavailable, 'message' => 'Complete the local service setup before using Document RAG.'];
+        }
+
+        try {
+            $response = Http::acceptJson()->withToken($token)->withoutRedirecting()
+                ->withOptions(['proxy' => ''])->connectTimeout(1)->timeout(5)
+                ->get('http://127.0.0.1:8001/api/v1/knowledge/status');
+            $data = $response->json();
+            if ($response->status() !== 200 || ! is_array($data)
+                || ! is_bool($data['ready'] ?? null) || ! is_string($data['message'] ?? null)
+                || ! is_string($data['status'] ?? null)) {
+                return $unavailable;
+            }
+            foreach (['document_count', 'indexed_documents', 'chunk_count'] as $key) {
+                if (! is_int($data[$key] ?? null) || $data[$key] < 0) {
+                    return $unavailable;
+                }
+            }
+            if (! in_array($data['status'], ['ready', 'manifest_missing', 'manifest_invalid', 'index_missing', 'index_stale', 'embedding_unavailable', 'model_unavailable', 'unavailable'], true)
+                || $data['ready'] !== ($data['status'] === 'ready')) {
+                return $unavailable;
+            }
+
+            return [
+                'status' => $data['status'], 'ready' => $data['ready'],
+                'message' => Str::limit($data['message'], 400, ''),
+                'document_count' => $data['document_count'], 'indexed_documents' => $data['indexed_documents'],
+                'chunk_count' => $data['chunk_count'],
+                'historical' => ($data['historical'] ?? false) === true,
+                'confidential' => ($data['confidential'] ?? false) === true,
+            ];
+        } catch (ConnectionException) {
+            return $unavailable;
+        }
+    }
+
     private function store(Request $request): ConversationStore
     {
         return new ConversationStore($request->session());
@@ -449,8 +569,8 @@ class ChatController extends Controller
         $store = $this->store($request);
         $latest = $request->session()->get(self::LATEST_FLASH);
         $settings = $store->settings();
-        $model = $settings['model'] ?? 'llama3.1:8b';
-        $modelInfo = $status === 200 && $settings['answer_mode'] === 'llm'
+        $model = $settings['model'] ?? (string) config('services.sandig.default_model', 'qwen2.5:3b');
+        $modelInfo = $status === 200
             ? $this->fetchAvailableModels()
             : ['default_model' => $model, 'models' => [['name' => $model, 'size' => 0]]];
 
@@ -463,6 +583,7 @@ class ChatController extends Controller
             'conversation' => $conversation,
             'settings' => $settings,
             'availableModels' => $modelInfo['models'],
+            'knowledgeStatus' => $status === 200 && $settings['answer_mode'] === 'rag' ? $this->fetchKnowledgeStatus() : null,
             'activeModel' => $settings['model'] ?? $modelInfo['default_model'],
             'highlightLatest' => $conversation !== null && is_string($latest) && hash_equals($conversation['id'], $latest),
             'statusMessage' => $request->session()->get(self::STATUS_FLASH),
@@ -532,7 +653,7 @@ class ChatController extends Controller
             return null;
         }
 
-        if (! is_array($rawCitations) || ! array_is_list($rawCitations)) {
+        if (! is_array($rawCitations) || ! array_is_list($rawCitations) || count($rawCitations) > KnowledgeEvidence::MAX_CITATIONS) {
             return null;
         }
 
@@ -545,11 +666,16 @@ class ChatController extends Controller
             $citations[] = $normalized;
         }
 
-        if (in_array($evidenceStatus, ['supported', 'partially_supported'], true) && $citations === []) {
+        $evidence = KnowledgeEvidence::normalize($payload, $citations);
+        if ($evidence === null) {
+            return null;
+        }
+        if ($citations === [] && ($evidenceStatus === 'supported'
+            || ($evidenceStatus === 'partially_supported' && $evidence['maps'] === []))) {
             return null;
         }
 
-        return [
+        $normalized = [
             'response_type' => $responseType,
             'evidence_status' => $evidenceStatus,
             'citations' => $citations,
@@ -557,7 +683,11 @@ class ChatController extends Controller
             'language' => $language,
             'checked_at' => is_string($checkedAt) && trim($checkedAt) !== '' ? $checkedAt : null,
             'model' => is_string($model) && trim($model) !== '' ? trim($model) : null,
+            ...$evidence,
         ];
+        $encoded = json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return is_string($encoded) && strlen($encoded) <= KnowledgeEvidence::MAX_META_BYTES ? $normalized : null;
     }
 
     /**
@@ -628,7 +758,7 @@ class ChatController extends Controller
             return null;
         }
 
-        $optionalStrings = ['source_id', 'version', 'section', 'publication_date', 'observed_at', 'passage'];
+        $optionalStrings = ['source_id', 'version', 'section', 'publication_date', 'observed_at', 'passage', 'source_note'];
         $optionalValues = [];
         foreach ($optionalStrings as $field) {
             $value = $item[$field] ?? null;
@@ -647,6 +777,12 @@ class ChatController extends Controller
         if ($rawUrl !== null && ! is_string($rawUrl)) {
             return null;
         }
+        if (isset($item['verification_status']) && ! in_array($item['verification_status'], ['approved', 'local', 'unverified'], true)) {
+            return null;
+        }
+        if (isset($item['source_type']) && ! in_array($item['source_type'], ['document', 'worksheet'], true)) {
+            return null;
+        }
 
         return [
             'kind' => $kind,
@@ -661,6 +797,11 @@ class ChatController extends Controller
             'publication_date' => $optionalValues['publication_date'],
             'observed_at' => $optionalValues['observed_at'],
             'passage' => $optionalValues['passage'],
+            'source_note' => $optionalValues['source_note'],
+            'historical' => ($item['historical'] ?? false) === true,
+            'confidential' => ($item['confidential'] ?? false) === true,
+            'source_type' => ($item['source_type'] ?? null) === 'worksheet' ? 'worksheet' : 'document',
+            'verification_status' => in_array($item['verification_status'] ?? null, ['local', 'unverified'], true) ? $item['verification_status'] : 'approved',
         ];
     }
 

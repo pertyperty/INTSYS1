@@ -14,6 +14,40 @@ TOKEN = 'test-service-token'
 AUTH = {'Authorization': f'Bearer {TOKEN}'}
 
 
+@pytest.mark.parametrize('configured,explicit,expected', [
+    (None, None, 'http://127.0.0.1:11434'),
+    ('http://127.0.0.1:11435', None, 'http://127.0.0.1:11435'),
+    ('http://127.0.0.1:11435', 'http://localhost:11436', 'http://localhost:11436'),
+])
+def test_ollama_url_configuration_precedence_reaches_private_rag(monkeypatch, configured, explicit, expected):
+    from sandig import llmrag_api
+    from sandig.local_rag import LocalRagStore
+
+    if configured is None:
+        monkeypatch.delenv('SANDIG_OLLAMA_URL', raising=False)
+    else:
+        monkeypatch.setenv('SANDIG_OLLAMA_URL', configured)
+    engine = RagChatEngine(**({'ollama_url': explicit} if explicit is not None else {}))
+    assert engine.ollama_url == expected
+    resolved = []
+
+    def capture_store(**kwargs):
+        store = LocalRagStore(**kwargs)
+        resolved.append(store.ollama_url)
+        return store
+
+    monkeypatch.setattr(llmrag_api, 'LocalRagStore', capture_store)
+    # Exercise the default constructor path as well as an explicitly supplied engine.
+    llmrag_api.create_app(TOKEN, '', **({'rag_chat': engine} if explicit is not None else {}))
+    assert resolved == [expected]
+
+
+def test_nonlocal_environment_ollama_url_is_rejected_by_private_rag(monkeypatch):
+    monkeypatch.setenv('SANDIG_OLLAMA_URL', 'https://example.org')
+    with pytest.raises(ValueError, match='loopback'):
+        create_app(TOKEN, '')
+
+
 @pytest.mark.parametrize('message', [
     'Can you look for weather updates',
     'weather updates please',
@@ -34,6 +68,8 @@ def test_approved_documents_are_injected_as_primary_source_in_ai_chat(monkeypatc
     captured = []
 
     def fake_ollama(request: httpx.Request):
+        if request.url.path == '/api/show':
+            return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [{'name': 'llama3.1:8b', 'size': 4920753328}]})
         if request.url.path == '/api/chat':
@@ -185,6 +221,8 @@ def test_unverified_local_and_official_warning_injects_safety_limitation_and_nev
     web_called = False
 
     def fake_ollama(request: httpx.Request):
+        if request.url.path == '/api/show':
+            return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [{'name': 'llama3.1:8b', 'size': 4920753328}]})
         if request.url.path == '/api/chat':
@@ -217,6 +255,8 @@ def test_unverified_local_and_official_warning_injects_safety_limitation_and_nev
 
 def test_web_search_links_never_upgrade_evidence_status_with_absent_corpus():
     def fake_ollama(request: httpx.Request):
+        if request.url.path == '/api/show':
+            return httpx.Response(200, json={'model_info': {}})
         if request.url.path == '/api/tags':
             return httpx.Response(200, json={'models': [{'name': 'llama3.1:8b', 'size': 4920753328}]})
         if request.url.path == '/api/chat':
