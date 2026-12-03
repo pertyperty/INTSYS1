@@ -629,3 +629,33 @@ def test_incomplete_llm_stream_emits_error_without_success():
     events = [json.loads(line) for line in response.text.splitlines()]
     assert any(event['type'] == 'token' for event in events)
     assert events[-1]['type'] == 'error' and not any(event['type'] == 'done' for event in events)
+
+
+def test_sources_catalog_uses_short_pg_timeout_and_survives_stale_state(private_store, monkeypatch):
+    import psycopg
+    from sandig import rag_catalog
+
+    store, ollama, _ = private_store
+    # Mark state.json stale by changing the recorded manifest fingerprint
+    state = json.loads(store.state_path.read_text(encoding='utf-8'))
+    state['manifest_fingerprint'] = '0' * 64
+    store.state_path.write_text(json.dumps(state), encoding='utf-8')
+
+    seen_timeouts = []
+
+    def fail_connect(database_url, *, timeout=5):
+        seen_timeouts.append(timeout)
+        raise psycopg.OperationalError('legacy postgres stopped')
+
+    monkeypatch.setattr(rag_catalog, 'connect', fail_connect)
+    engine = RagChatEngine(transport=httpx.MockTransport(ollama))
+    with TestClient(create_app('synthetic-test-token', 'postgresql://unused@127.0.0.1:55432/db',
+                               rag_chat=engine, local_rag=store)) as client:
+        response = client.get('/api/v1/sources', headers=AUTH)
+
+    assert response.status_code == 200
+    assert seen_timeouts == [1]
+    items = response.json()['items']
+    assert len(items) == 1
+    assert items[0]['source_id'] == 'synthetic-plan'
+    assert items[0]['page_count'] == 2

@@ -121,8 +121,8 @@ def public_source(metadata: dict) -> Source:
     return Source.model_validate({**manifest.model_dump(), 'verification_status': 'approved'})
 
 
-def list_sources(database_url: str, after: str, limit: int) -> list[Source]:
-    with connect(database_url) as connection:
+def list_sources(database_url: str, after: str, limit: int, *, timeout: int = 1) -> list[Source]:
+    with connect(database_url, timeout=timeout) as connection:
         connection.execute('SET LOCAL statement_timeout = 3000')
         rows = connection.execute(
             f'''SELECT metadata FROM sandig_source_versions WHERE {ACTIVE} AND source_id COLLATE "C" > %s
