@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { documentLink, renderKnowledgeEvidence } from './knowledge-evidence';
+import { bindWorksheetFilter, documentLink, renderKnowledgeEvidence } from './knowledge-evidence';
+import { renderSafeMarkdown } from './markdown';
 
 const BAGUIO_CENTER = [16.4023, 120.596];
 const BAGUIO_BOUNDS = [
@@ -540,9 +541,17 @@ document.addEventListener('DOMContentLoaded', () => {
         webTextSpan.appendChild(webRest);
         webBanner.appendChild(webTextSpan);
 
-        const answerP = document.createElement('p');
-        answerP.className = 'whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-900 sm:text-base';
-        answerP.textContent = '';
+        const answerP = document.createElement('div');
+        answerP.className = 'sandig-prose break-words';
+        const typing = document.createElement('div');
+        typing.className = 'sandig-typing';
+        typing.setAttribute('aria-label', 'Preparing response');
+        for (let d = 0; d < 3; d++) {
+            const dot = document.createElement('span');
+            dot.className = 'sandig-typing-dot';
+            typing.appendChild(dot);
+        }
+        answerP.appendChild(typing);
 
         const evidenceBox = document.createElement('div');
         evidenceBox.className = 'empty:hidden';
@@ -580,7 +589,7 @@ document.addEventListener('DOMContentLoaded', () => {
         copyLabel.setAttribute('aria-live', 'polite');
         copyLabel.textContent = 'Copy answer';
         copyBtn.appendChild(copyLabel);
-        bindCopyButton(copyBtn, () => answerP.textContent ?? '');
+        bindCopyButton(copyBtn, () => answerP.dataset.rawText ?? answerP.textContent ?? '');
         footer.appendChild(copyBtn);
 
         const modelPill = document.createElement('span');
@@ -915,12 +924,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (evt.type === 'token' && typeof evt.text === 'string') {
                         if (!receivedMeta) throw new Error('The response did not include valid source information. This answer was not saved.');
                         streamedText += evt.text;
-                        card.answerP.textContent = streamedText;
+                        renderSafeMarkdown(card.answerP, streamedText);
                         scrollThreadToBottom(false);
                     } else if (evt.type === 'done' && typeof evt.answer === 'string' && evt.answer.trim()) {
                         if (!receivedMeta) throw new Error('The response did not include valid source information. This answer was not saved.');
                         completed = true;
-                        card.answerP.textContent = evt.answer;
+                        renderSafeMarkdown(card.answerP, evt.answer);
                         if (pendingConversation) {
                             if (conversationIdInput) conversationIdInput.value = pendingConversation.id;
                             if (pendingConversation.url && window.history?.replaceState) {
@@ -962,10 +971,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.evidenceBox.textContent = '';
                 card.modelPill.textContent = '';
                 card.checkedBadge.textContent = '';
-                card.answerP.textContent =
+                renderSafeMarkdown(
+                    card.answerP,
                     err instanceof Error && err.message && !err.message.startsWith('Failed to fetch')
                         ? err.message
-                        : 'Could not stream a response right now. Make sure FastAPI and local Ollama are running, then try again.';
+                        : 'Could not stream a response right now. Make sure FastAPI and local Ollama are running, then try again.',
+                );
                 if (!messageInput.value.trim()) {
                     messageInput.value = promptText;
                 }
@@ -1019,8 +1030,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('[data-copy-target]').forEach((button) => {
-        bindCopyButton(button, () => document.getElementById(button.dataset.copyTarget)?.textContent ?? '');
+        bindCopyButton(button, () => {
+            const target = document.getElementById(button.dataset.copyTarget);
+            return target?.dataset.copyRaw ?? target?.dataset.rawText ?? target?.textContent ?? '';
+        });
     });
+
+    document.querySelectorAll('[data-worksheet-filter]').forEach(bindWorksheetFilter);
 
     document.addEventListener('click', (event) => {
         const link = event.target instanceof Element ? event.target.closest('[data-citation-link]') : null;

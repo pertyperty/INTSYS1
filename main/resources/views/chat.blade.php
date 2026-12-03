@@ -25,10 +25,10 @@
             ['prompt' => 'What are the four thematic areas of the Baguio disaster risk reduction and management plan?', 'label' => 'Disaster plan priorities', 'description' => 'Four thematic areas in the LDRRM plan', 'icon' => 'book', 'tone' => 'teal'],
             ['prompt' => 'What is the purpose of Baguio\'s earthquake contingency plan?', 'label' => 'Earthquake plan', 'description' => 'Purpose and response planning', 'icon' => 'activity', 'tone' => 'teal'],
             ['prompt' => 'Which cluster manages evacuation camps in Baguio\'s hydrometeorological contingency plan?', 'label' => 'Evacuation camp roles', 'description' => 'Find the responsible response cluster', 'icon' => 'shield', 'tone' => 'teal'],
-            ['prompt' => 'According to the barangay worksheet, what is the landslide information for Irisan?', 'label' => 'Irisan worksheet', 'description' => 'Landslide information and its qualifications', 'icon' => 'mountain', 'tone' => 'teal'],
-            ['prompt' => 'What does "Needs validation" mean in the barangay worksheet?', 'label' => 'Understand worksheet labels', 'description' => 'What Needs validation means', 'icon' => 'help-circle', 'tone' => 'teal'],
+            ['prompt' => 'Tell me about Barangay Irisan', 'label' => 'Barangay profile (Irisan)', 'description' => 'Hazard levels, population, and local planning context', 'icon' => 'mountain', 'tone' => 'teal'],
+            ['prompt' => 'Show all barangays with Low risk in landslide', 'label' => 'Low-risk landslide barangays', 'description' => 'Filter all 129 barangays by hazard class', 'icon' => 'book', 'tone' => 'teal'],
             ['prompt' => 'Show the landslide reference map.', 'label' => 'View a reference map', 'description' => 'Open and enlarge the supplied landslide map', 'icon' => 'map', 'tone' => 'teal'],
-            ['prompt' => 'Which barangays have Low landslide hazard in the worksheet?', 'label' => 'Filter worksheet entries', 'description' => 'Low landslide entries with their qualifications', 'icon' => 'book', 'tone' => 'teal'],
+            ['prompt' => 'What does "Needs validation" mean in the barangay worksheet?', 'label' => 'Understand worksheet labels', 'description' => 'What Needs validation means', 'icon' => 'help-circle', 'tone' => 'teal'],
         ],
     ];
 
@@ -373,7 +373,7 @@
                                     </p>
                                 @endif
 
-                                <p id="answer-text-{{ $index }}" lang="{{ $message['language'] ?? 'en' }}" class="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-900 sm:text-base">{{ $message['content'] }}</p>
+                                <div id="answer-text-{{ $index }}" lang="{{ $message['language'] ?? 'en' }}" data-copy-raw="{{ $message['content'] }}" class="sandig-prose break-words">{!! \App\Support\SafeMarkdown::toHtml($message['content']) !!}</div>
 
                                 <x-knowledge-evidence :message="$message" :prefix="'answer-'.$index" />
 

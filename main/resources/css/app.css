@@ -63,6 +63,154 @@
     .kbd {
         @apply rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] font-semibold text-slate-600;
     }
+
+    /* Clean prose formatting for assistant replies (server & streamed). */
+    .sandig-prose {
+        @apply space-y-3 text-[15px] leading-relaxed text-slate-900 sm:text-base;
+    }
+
+    .sandig-prose > :first-child {
+        @apply mt-0;
+    }
+
+    .sandig-prose > :last-child {
+        @apply mb-0;
+    }
+
+    .sandig-prose p {
+        @apply leading-relaxed;
+    }
+
+    .sandig-prose h3 {
+        @apply mt-4 text-sm font-bold tracking-tight text-slate-950 sm:text-[15px];
+    }
+
+    .sandig-prose h4 {
+        @apply mt-3 text-sm font-semibold text-slate-900;
+    }
+
+    .sandig-prose ul {
+        @apply list-disc space-y-1.5 pl-5;
+    }
+
+    .sandig-prose ol {
+        @apply list-decimal space-y-1.5 pl-5;
+    }
+
+    .sandig-prose li {
+        @apply leading-relaxed;
+    }
+
+    .sandig-prose strong {
+        @apply font-semibold text-slate-950;
+    }
+
+    .sandig-prose code {
+        @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.86em] text-slate-800;
+    }
+
+    .sandig-prose blockquote {
+        @apply border-l-2 border-teal-500 bg-teal-50/35 py-1.5 pl-3 pr-2 text-sm text-slate-800;
+    }
+
+    .sandig-prose a {
+        @apply font-semibold text-teal-800 underline decoration-teal-800/35 underline-offset-2 hover:text-teal-950;
+    }
+
+    .sandig-prose hr {
+        @apply my-3 border-slate-200;
+    }
+
+    .sandig-prose sup,
+    .sandig-prose sub {
+        @apply text-[0.72em] font-semibold text-teal-900;
+    }
+
+    .sandig-table-wrap {
+        @apply my-3 max-h-[28rem] overflow-auto rounded-xl border border-slate-200 bg-white;
+    }
+
+    .sandig-table-wrap table {
+        @apply w-full border-collapse text-left text-xs sm:text-[13px];
+    }
+
+    .sandig-table-wrap thead th {
+        @apply sticky top-0 z-10 border-b border-slate-200 bg-slate-100 px-3 py-2 font-semibold text-slate-800;
+    }
+
+    .sandig-table-wrap tbody td {
+        @apply border-b border-slate-100 px-3 py-2 align-top text-slate-800;
+    }
+
+    .sandig-table-wrap tbody tr:nth-child(even) {
+        @apply bg-slate-50/70;
+    }
+
+    .sandig-table-wrap tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    /* Risk level badges for barangay hazard tables. */
+    .risk-badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset;
+    }
+
+    .risk-badge-very-low {
+        @apply bg-emerald-50 text-emerald-900 ring-emerald-200;
+    }
+
+    .risk-badge-low {
+        @apply bg-teal-50 text-teal-900 ring-teal-200;
+    }
+
+    .risk-badge-moderate {
+        @apply bg-amber-50 text-amber-950 ring-amber-200;
+    }
+
+    .risk-badge-moderate-high {
+        @apply bg-orange-50 text-orange-950 ring-orange-200;
+    }
+
+    .risk-badge-high {
+        @apply bg-rose-50 text-rose-900 ring-rose-200;
+    }
+
+    .risk-badge-very-high {
+        @apply bg-red-100 text-red-950 ring-red-300;
+    }
+
+    .risk-badge-neutral {
+        @apply bg-slate-100 text-slate-700 ring-slate-200;
+    }
+
+    /* Animated pulsing dots while waiting for first streamed token. */
+    .sandig-typing {
+        @apply inline-flex items-center gap-1.5 py-1 text-sm text-slate-500;
+    }
+
+    .sandig-typing-dot {
+        @apply h-2 w-2 rounded-full bg-teal-600/70;
+        animation: sandigPulse 1.2s ease-in-out infinite;
+    }
+
+    .sandig-typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .sandig-typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+}
+
+@keyframes sandigPulse {
+    0%, 80%, 100% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 /* Leaflet sits inside rounded cards. */
