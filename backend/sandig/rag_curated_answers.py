@@ -1,13 +1,14 @@
 import re
 import unicodedata
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
-from sandig.safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, UNRELATED, Intent, emergency_text, words
+from sandig.safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
 
 
 class BilingualAnswer(BaseModel):
@@ -27,6 +28,11 @@ class CuratedSource(BaseModel):
     section: str | None = None
     page: int | None = Field(default=None, ge=1)
     publication_date: date | None = None
+    archive_path: str | None = Field(default=None, pattern=r'^dictionary/[a-z0-9-]+\.pdf$')
+    archive_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
+
+    def public_citation(self) -> dict:
+        return self.model_dump(mode='json', exclude={'archive_path', 'archive_sha256'})
 
     @field_validator('url')
     @classmethod
@@ -76,7 +82,35 @@ class CuratedAnswerStore:
             return self.aliases[text]
 
         matches = [entry for pattern, entry in self.patterns if pattern.fullmatch(text)]
-        return matches[0] if len(matches) == 1 else None
+        if matches:
+            return matches[0] if len(matches) == 1 else None
+
+        if not 12 <= len(text) <= 160:
+            return None
+        candidates = {}
+        for alias, entry in self.aliases.items():
+            score = near_alias(text, alias)
+            if score:
+                candidates[entry.id] = max(score, candidates.get(entry.id, 0))
+        best = max(candidates.values(), default=0)
+        winners = [self.entries[key] for key, score in candidates.items() if score == best]
+        return winners[0] if len(winners) == 1 else None
+
+
+def near_alias(text: str, alias: str) -> int:
+    if text.replace(' ', '') == alias.replace(' ', '') and re.findall(r'\d+', text) == re.findall(r'\d+', alias):
+        return 2
+    tokens, expected = text.split(), alias.split()
+    if len(tokens) != len(expected):
+        return 0
+    differences = [(actual, target) for actual, target in zip(tokens, expected) if actual != target]
+    if len(differences) != 1:
+        return 0
+    actual, target = differences[0]
+    if min(len(actual), len(target)) < 4 or not (actual.isalpha() and target.isalpha()):
+        return 0
+    edits = [opcode for opcode in SequenceMatcher(None, actual, target).get_opcodes() if opcode[0] != 'equal']
+    return int(len(edits) == 1 and max(edits[0][2] - edits[0][1], edits[0][4] - edits[0][3]) == 1)
 
 
 def normalize_query(message: str) -> str:
@@ -110,7 +144,7 @@ def load_dictionary(directory: Path) -> CuratedAnswerStore:
             register_entries(data, entries, aliases, patterns)
         except (OSError, ValueError, re.error) as error:
             raise ValueError(f'{path}: {error}') from error
-    if set(fallbacks) != {'greeting', 'thanks', 'check_in', 'out_of_scope', 'unverified', 'missing'}:
+    if set(fallbacks) != {'greeting', 'thanks', 'check_in', 'out_of_scope', 'unverified', 'missing', 'profanity'}:
         raise ValueError(f'{directory}: Dictionary must contain exactly the required fallback records')
     return CuratedAnswerStore(entries, aliases, patterns, fallbacks)
 
@@ -154,6 +188,8 @@ def match_curated_answer(
     ))
     if not restricted:
         entry = store.match(message)
+        if entry is None and PROFANITY.search(text):
+            entry = store.match(PROFANITY.sub(' ', text))
         if entry:
             return 'preparedness', entry
     key = {'unverified': 'unverified', 'weather_now': 'unverified', 'out_of_scope': 'out_of_scope'}.get(route, 'missing')
@@ -164,7 +200,7 @@ def match_offline_preparedness_guidance(message: str, hazard: str, language: str
     entry = load_curated_answers().match(message)
     if entry is None or entry.id != hazard or len(entry.citations) != 1:
         return None
-    return getattr(entry.answers, language), entry.citations[0].model_dump(mode='json')
+    return getattr(entry.answers, language), entry.citations[0].public_citation()
 
 
 if __name__ == '__main__':

@@ -25,6 +25,8 @@ from sandig.rag_catalog import CatalogError, HttpsUrl, SOURCE_ID, Source, list_s
 from sandig.rag_chat_evidence import find_passages
 from sandig.rag_curated_answers import (
     CuratedAnswerEntry,
+    CuratedSource,
+    FallbackReply,
     load_curated_answers,
     match_curated_answer,
     normalize_query,
@@ -296,6 +298,9 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             # Structured map/worksheet features report source records, not inferred spatial classifications.
             structured['language'] = language
             return {'direct': ChatResponse.model_validate(structured)}
+        route, record = match_curated_answer(payload.message, intent, local_places)
+        if route == 'preparedness' and isinstance(record, CuratedAnswerEntry):
+            return curated_reply(payload, route, record, language)
         scope = intent.hazard or intent.route in {'preparedness', 'city_preparedness'} or named_place or re.search(
             r'\b(?:disaster|hazard|vulnerability|risk|map|maps|document|documents|pdf|report|plan|planning|preparedness|'
             r'earthquake|landslide|flood|fire|typhoon|tropical cyclones?|wind signals?|tcws|pagasa|phivolcs|'
@@ -361,6 +366,24 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                             web_search_used=ctx['web_search_used'], checked_at=None, model=ctx['model'],
                             source_quotes=[SourceQuote.model_validate(quote) for quote in quotes])
 
+    def curated_reply(payload: ChatRequest, route: str, record: FallbackReply, language: str) -> dict:
+        citations = [item.public_citation() for item in record.citations] if isinstance(record, CuratedAnswerEntry) else []
+        web_used = False
+        if (payload.allow_web_search or payload.auto_web_search) and route in {'preparedness', 'missing'}:
+            web_used, links, _ = providers.web_search(payload.message, language)
+            citations.extend(link for link in links if link.get('kind') == 'web_search')
+        response_type, evidence_status = {
+            'preparedness': ('preparedness', 'partially_supported'),
+            'unverified': ('hazard_assessment', 'insufficient_evidence'),
+            'missing': ('refusal', 'insufficient_evidence'),
+            'out_of_scope': ('refusal', 'out_of_scope'),
+        }.get(route, ('general_information', 'not_applicable'))
+        return {'direct': ChatResponse(
+            answer=getattr(record.answers, language), language=language, response_type=response_type,
+            evidence_status=evidence_status, citations=[Citation.model_validate(item) for item in citations],
+            web_search_used=web_used, checked_at=None,
+        )}
+
     def prepare_ai_context(payload: ChatRequest):
         intent = classify(payload.message, local_places)
         language = detect_language(payload.message) if payload.language == 'auto' else payload.language
@@ -372,7 +395,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             return {
                 'direct': ChatResponse(
                     answer=answer, language=language, response_type='emergency', evidence_status='emergency',
-                    citations=[Citation.model_validate(item) for item in citations],
+                    citations=[Citation.model_validate(CuratedSource.model_validate(item).public_citation()) for item in citations],
                     web_search_used=False, checked_at=None, model=None,
                 ),
             }
@@ -380,28 +403,15 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         if payload.barangay_id is not None and barangays is not None and payload.barangay_id not in barangay_ids:
             raise HTTPException(422, detail='Invalid request')
 
+        if intent.route == 'profanity':
+            return curated_reply(payload, 'profanity', load_curated_answers().fallbacks['profanity'], language)
+
         if payload.answer_mode == 'rag':
             return prepare_document_context(payload, intent, language)
 
         if payload.answer_mode == 'retrieval':
             route, record = match_curated_answer(payload.message, intent, local_places)
-            citations = [item.model_dump(mode='json') for item in record.citations] if isinstance(record, CuratedAnswerEntry) else []
-            web_used = False
-            if (payload.allow_web_search or payload.auto_web_search) and route in {'preparedness', 'missing'}:
-                web_used, links, _ = providers.web_search(payload.message, language)
-                citations.extend(link for link in links if link.get('kind') == 'web_search')
-            response_type, evidence_status = {
-                'preparedness': ('preparedness', 'partially_supported'),
-                'unverified': ('hazard_assessment', 'insufficient_evidence'),
-                'missing': ('refusal', 'insufficient_evidence'),
-                'out_of_scope': ('refusal', 'out_of_scope'),
-            }.get(route, ('general_information', 'not_applicable'))
-            return {'direct': ChatResponse(
-                answer=getattr(record.answers, language), language=language, response_type=response_type,
-                evidence_status=evidence_status,
-                citations=[Citation.model_validate(item) for item in citations],
-                web_search_used=web_used, checked_at=None,
-            )}
+            return curated_reply(payload, route, record, language)
 
         # Explicit prompt injections or clearly off-topic coding/shopping tasks refuse without calling web search or LLM
         if intent.route == 'out_of_scope' and UNRELATED.search(normalize_query(payload.message)):
@@ -579,7 +589,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
         if route == 'preparedness' and isinstance(record, CuratedAnswerEntry):
             return ChatResponse(
                 answer=getattr(record.answers, ctx['language']), language=ctx['language'], response_type='preparedness',
-                evidence_status='partially_supported', citations=[Citation.model_validate(cite.model_dump(mode='json')) for cite in record.citations],
+                evidence_status='partially_supported', citations=[Citation.model_validate(cite.public_citation()) for cite in record.citations],
                 web_search_used=ctx['web_search_used'], checked_at=ctx['checked_at'], model=None,
             )
         msg = (
