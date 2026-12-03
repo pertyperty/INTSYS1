@@ -91,22 +91,22 @@ def test_profile_preserves_real_row_qualifiers_unknowns_and_one_shared_citation(
     assert result['model'] is None and not result['web_search_used']
 
 
-def test_low_class_filter_excludes_ranges_confidence_and_unknown_cells(views):
+def test_low_class_filter_includes_ranges_and_excludes_confidence_and_unknown_cells(views):
     result = views.query('Show all low risk barangays in Baguio for landslide')
-    assert [item['barangay'] for item in result['worksheet_results']] == ['Sample Vale', 'Sample Flats']
-    assert [item['citation'] for item in result['worksheet_results']] == [1, 2]
+    assert [item['barangay'] for item in result['worksheet_results']] == ['Sample Vale', 'Sample Flats', 'Sample Grove']
+    assert [item['citation'] for item in result['worksheet_results']] == [1, 2, 3]
     assert [item['section'] for item in result['citations']] == [
-        'Barangays row 3 — Sample Vale', 'Barangays row 7 — Sample Flats',
+        'Barangays row 3 — Sample Vale', 'Barangays row 7 — Sample Flats', 'Barangays row 4 — Sample Grove',
     ]
-    assert '2 of 8' in result['answer']
-    assert 'provisional' in result['answer'] and 'Mixed class ranges' in result['answer']
+    assert '3 of 8' in result['answer']
+    assert 'Provisional' in result['answer'] and 'Mixed ranges including Low' in result['answer']
     assert 'unverified' not in result['answer']
     assert result['worksheet_results'][0]['value'] == 'Low Risk (supplied; unverified)'
 
 
-def test_high_and_very_high_are_distinct_classes(views):
+def test_high_and_very_high_include_ranges_and_remain_distinct(views):
     result = views.query('List all high landslide risk barangays')
-    assert [item['barangay'] for item in result['worksheet_results']] == ['Sample Heights']
+    assert [item['barangay'] for item in result['worksheet_results']] == ['Sample Heights', 'Sample Grove', 'Sample Plain']
     very_high = views.query('Which barangays have very high landslide risk?')
     assert [item['barangay'] for item in very_high['worksheet_results']] == ['Sample Ridge (SR)']
     assert 'localized; documented' in very_high['worksheet_results'][0]['value']
@@ -192,7 +192,8 @@ def test_named_hazard_lookup_does_not_claim_it_matches_requested_low_class(views
     result = views.query('Is Sample Ridge low risk for landslide?')
     assert len(result['worksheet_results']) == 1
     assert result['worksheet_results'][0]['value'].startswith('Very High')
-    assert 'Recorded worksheet values' in result['answer']
+    assert 'Sample Ridge (SR) — Hazard Profile' in result['answer']
+    assert 'Very High' in result['answer']
 
 
 def test_flood_image_is_labeled_vulnerability_and_forest_blank_is_unknown(views):
@@ -218,13 +219,13 @@ def test_map_only_request_does_not_need_a_readable_workbook(views):
 def test_map_and_filter_can_return_both_structured_views(views):
     result = views.query('Show the landslide map and list all low risk barangays')
     assert len(result['maps']) == 1
-    assert len(result['worksheet_results']) == 2
+    assert len(result['worksheet_results']) == 3
 
 
 def test_missing_map_does_not_claim_an_image_was_shown_or_hide_worksheet(views):
     (views.store.manifest_path.parent / 'maps' / 'landslide map.webp').unlink()
     result = views.query('Show the landslide map and list all low risk barangays')
-    assert not result['maps'] and len(result['worksheet_results']) == 2
+    assert not result['maps'] and len(result['worksheet_results']) == 3
     assert 'map image is unavailable' in result['answer']
     assert 'map is shown' not in result['answer']
 
@@ -272,7 +273,7 @@ def test_manifest_text_source_is_not_a_downloadable_document(views):
 
 def test_singular_barangay_filter_range_filter_and_info_profile(views):
     singular = views.query('Show all barangay thats low risk in landslide')
-    assert [item['barangay'] for item in singular['worksheet_results']] == ['Sample Vale', 'Sample Flats']
+    assert [item['barangay'] for item in singular['worksheet_results']] == ['Sample Vale', 'Sample Flats', 'Sample Grove']
 
     mixed = views.query('Show all barangays with moderate to high risk in landslide')
     assert [item['barangay'] for item in mixed['worksheet_results']] == ['Sample Plain']
@@ -288,25 +289,34 @@ def test_real_enriched_barangay_workbook_has_all_129_processed_profiles():
     real_views = LocalKnowledgeViews(LocalRagStore(manifest_path=manifest_path))
     low_landslide = real_views.query('Show all barangay thats low risk in landslide')
     assert low_landslide is not None
-    assert len(low_landslide['worksheet_results']) == 28
-    assert 'of 129 recorded barangays' in low_landslide['answer']
-    assert '**Matching barangays:**' in low_landslide['answer']
+    assert len(low_landslide['worksheet_results']) == 81
+    assert 'of 129** recorded barangays' in low_landslide['answer']
+    assert 'Exact Low (28)' in low_landslide['answer']
     assert 'Ambiong' in low_landslide['answer']
+
+    high_landslide = real_views.query('Show all barangays with High risk in landslide')
+    assert high_landslide is not None
+    assert len(high_landslide['worksheet_results']) == 23
+    assert 'Bayan Park East' in high_landslide['answer']
+    # Continuous ranges like "Moderate to Very High Risk" and "Very Low to Very High Risk" span High!
+    assert 'Asin Road (Moderate to Very High Risk)' in high_landslide['answer']
+    assert 'Irisan (Very Low to Very High Risk)' in high_landslide['answer']
 
     low_all = real_views.query('what are the low risk hazard areas in baguio?')
     assert low_all is not None
     assert low_all['evidence_status'] == 'partially_supported'
-    assert len(low_all['worksheet_results']) == 81
-    assert 'Landslide Hazard | **28**' in low_all['answer']
-    assert 'Sinkhole Hazard | **56**' in low_all['answer']
+    assert len(low_all['worksheet_results']) == 117
+    assert '| Landslide | **28** | 53 | **81** |' in low_all['answer']
+    assert '| Sinkhole | **56** | 10 | **66** |' in low_all['answer']
     assert 'Barangays with Low / Very Low in Both Landslide & Sinkhole (33)' in low_all['answer']
     assert 'Ambiong' in low_all['answer']
 
     high_all = real_views.query('what are the high risk areas in baguio?')
     assert high_all is not None
-    assert len(high_all['worksheet_results']) == 28
+    assert len(high_all['worksheet_results']) == 90
+    assert '| Landslide | **1** | 22 | **23** |' in high_all['answer']
+    assert 'Asin Road' in high_all['answer']
     assert 'Atok Trail' in high_all['answer']
-    assert 'Bayan Park East' in high_all['answer']
 
     irisan = real_views.query('Information about Barangay Irisan')
     assert irisan is not None

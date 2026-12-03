@@ -377,7 +377,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                                 web_search_used=ctx['web_search_used'], checked_at=None, model=None)
         formatted_quotes = [
             (
-                f'*Source table excerpt [{quote["citation"]}]:*\n\n{quote["text"]}'
+                quote['text']
                 if _is_markdown_table(quote['text'])
                 else f'“{quote["text"]}” [{quote["citation"]}]'
             )
@@ -390,9 +390,9 @@ def create_app(service_token: str | None = None, database_url: str | None = None
                            if ctx['language'] == 'fil' else 'These are historical or planning references, not a current alert or safety clearance.')
         if any(item.get('verification_status') == 'unverified' for item in ctx['documents']):
             notices.append('Pansamantala at hindi opisyal na hazard rating ang anumang pagtataya mula sa worksheet.'
-                           if ctx['language'] == 'fil' else 'Any worksheet estimates cited below are provisional, not official hazard ratings.')
+                           if ctx['language'] == 'fil' else 'Any worksheet estimates cited above are provisional, not official hazard ratings.')
         if notices:
-            answer = ' '.join(notices) + '\n\n' + answer
+            answer = answer + '\n\n*' + ' '.join(notices) + '*'
         return ChatResponse(answer=answer, language=ctx['language'], response_type='preparedness',
                             evidence_status='partially_supported', citations=ctx['citations'],
                             web_search_used=ctx['web_search_used'], checked_at=None, model=ctx['model'],

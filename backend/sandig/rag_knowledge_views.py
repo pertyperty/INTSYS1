@@ -163,12 +163,46 @@ def _single_class(value: str) -> str | None:
     return classes[0] if len(classes) == 1 else None
 
 
+_RISK_ORDER = {
+    'very low': 0,
+    'low': 1,
+    'moderate': 2,
+    'high': 3,
+    'very high': 4,
+}
+
+
 def _range_classes(value: str) -> tuple[str, str] | None:
     label = re.split(r'[([]', value, maxsplit=1)[0].strip()
     if re.search(r'\b(?:confidence|certainty)\b', label, re.IGNORECASE):
         return None
     classes = _classes(label)
     return (classes[0], classes[1]) if len(classes) == 2 else None
+
+
+def _cell_matches_class(value: str, requested: str) -> tuple[bool, bool]:
+    """Return (matched, is_range). Continuous ranges (e.g. 'Moderate to Very High') include intermediate classes."""
+    single = _single_class(value)
+    if single is not None:
+        return single == requested, False
+    label = re.split(r'[([]', value, maxsplit=1)[0].strip()
+    if re.search(r'\b(?:confidence|certainty)\b', label, re.IGNORECASE):
+        return False, False
+    pair = _range_classes(value)
+    if pair is None:
+        return False, False
+    lo, hi = pair
+    if requested in pair:
+        return True, True
+    if (
+        re.search(r'\bto\b|[-–]', label, re.IGNORECASE)
+        and lo in _RISK_ORDER
+        and hi in _RISK_ORDER
+        and requested in _RISK_ORDER
+    ):
+        lo_i, hi_i = sorted((_RISK_ORDER[lo], _RISK_ORDER[hi]))
+        return lo_i <= _RISK_ORDER[requested] <= hi_i, True
+    return False, False
 
 
 def _preparedness_focus(fields: dict[str, str]) -> list[str]:
@@ -496,7 +530,7 @@ class LocalKnowledgeViews:
                         meta_bullets.append(f'- **2020 Population:** {pop_fmt} (Earthquake Contingency Plan, Table 4)')
                     if flds.get('hydromet_exposure'):
                         meta_bullets.append(f'- **Documented Hydromet Exposure (Table 5):** {flds["hydromet_exposure"]}')
-                    if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith('not assessed'):
+                    if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith(('not assessed', 'needs validation')):
                         meta_bullets.append(f'- **Fault Reference:** {flds["Fault proximity"]}')
                     if flds.get('facilities'):
                         meta_bullets.append(f'- **Density & Reference Facilities (LDRRM Plan):** {flds["facilities"]}')
@@ -513,29 +547,38 @@ class LocalKnowledgeViews:
                 requested = classes[0]
                 primary_hazards = [h for h in HAZARDS if h.primary]
                 summary_rows = []
-                matched_by_barangay: dict[int, list[tuple[Hazard, str]]] = {}
+                matched_by_barangay: dict[int, list[tuple[Hazard, str, bool]]] = {}
                 for h in primary_hazards:
-                    exact_recs = [r for r in records if _single_class(r['fields'].get(h.column, '')) == requested]
-                    mixed_count = sum(
-                        1 for r in records
-                        if (pair := _range_classes(r['fields'].get(h.column, ''))) is not None and requested in pair
-                    )
+                    exact_recs = []
+                    range_recs = []
+                    for r in records:
+                        val = r['fields'].get(h.column, '')
+                        ok, is_range = _cell_matches_class(val, requested)
+                        if not ok:
+                            continue
+                        if is_range:
+                            range_recs.append(r)
+                        else:
+                            exact_recs.append(r)
                     extra_note = ''
                     if requested == 'low' and h.id == 'landslide':
                         very_low = sum(1 for r in records if _single_class(r['fields'].get(h.column, '')) == 'very low')
                         if very_low:
-                            extra_note = f'Plus {very_low} Very Low Risk'
+                            extra_note = f'Plus {very_low} Very Low'
                     elif h.id == 'forest-fire':
                         unclassified = sum(1 for r in records if 'not classified' in r['fields'].get(h.column, '').lower())
                         if unclassified:
-                            extra_note = f'{unclassified} uncolored/unclassified (not Low)'
+                            extra_note = f'{unclassified} uncolored/unclassified'
                     elif h.id == 'seismic' and requested in {'very low', 'low', 'moderate'}:
-                        extra_note = 'All 129 barangays are High to Very High'
+                        extra_note = 'All 129 are High–Very High'
                     elif h.id == 'physical-environmental' and requested in {'very low', 'low'}:
-                        extra_note = 'All 129 barangays are Moderate to High'
-                    summary_rows.append((h.column, len(exact_recs), mixed_count, extra_note or '—'))
+                        extra_note = 'All 129 are Moderate–High'
+                    total_h = len(exact_recs) + len(range_recs)
+                    summary_rows.append((h.column.replace(' Hazard', ''), len(exact_recs), len(range_recs), total_h, extra_note or '—'))
                     for rec in exact_recs:
-                        matched_by_barangay.setdefault(rec['row'], []).append((h, rec['fields'].get(h.column, '')))
+                        matched_by_barangay.setdefault(rec['row'], []).append((h, rec['fields'].get(h.column, ''), False))
+                    for rec in range_recs:
+                        matched_by_barangay.setdefault(rec['row'], []).append((h, rec['fields'].get(h.column, ''), True))
 
                 record_by_row = {r['row']: r for r in records}
                 ordered_rows = sorted(matched_by_barangay)
@@ -544,8 +587,8 @@ class LocalKnowledgeViews:
                 for idx, row_num in enumerate(ordered_rows, 1):
                     rec = record_by_row[row_num]
                     hits = matched_by_barangay[row_num]
-                    hazard_names = ', '.join(h.column.replace(' Hazard', '') for h, _ in hits)
-                    val_summary = ' | '.join(f'{h.column.replace(" Hazard", "")}: {val}' for h, val in hits)
+                    hazard_names = ', '.join(h.column.replace(' Hazard', '') for h, _, _ in hits)
+                    val_summary = ' | '.join(f'{h.column.replace(" Hazard", "")}: {val}' for h, val, _ in hits)
                     results.append({
                         'barangay': rec['name'], 'row': rec['row'],
                         'hazard': hazard_names, 'value': val_summary,
@@ -554,12 +597,12 @@ class LocalKnowledgeViews:
 
                 req_title = requested.title()
                 table_lines = [
-                    f'| Hazard Category | Exact “{req_title}” Barangays | Mixed Ranges Including “{req_title}” | Notes |',
-                    '| --- | --- | --- | --- |',
-                    *[f'| {col} | **{cnt}** | {mix} | {note} |' for col, cnt, mix, note in summary_rows],
+                    f'| Hazard Category | Exact “{req_title}” | In Range Including “{req_title}” | Total | Notes |',
+                    '| --- | --- | --- | --- | --- |',
+                    *[f'| {col} | **{ex}** | {rg} | **{tot}** | {note} |' for col, ex, rg, tot, note in summary_rows],
                 ]
                 answer_parts = [
-                    f'Here is the complete **{req_title}** hazard breakdown across all **{len(records)} Baguio City barangays** from the current provisional worksheet (**{len(ordered_rows)}** barangays have exact “{req_title}” in at least one hazard category).',
+                    f'**{len(ordered_rows)} of {len(records)} Baguio City barangays** include **{req_title}** risk in at least one hazard category (including mixed ranges that span *{req_title}*):',
                     '\n'.join(table_lines),
                 ]
                 if requested == 'low':
@@ -576,13 +619,11 @@ class LocalKnowledgeViews:
                         )
                 elif ordered_rows:
                     listed_names = [record_by_row[r]['name'] for r in ordered_rows[:35]]
-                    suffix = f' *(and {len(ordered_rows) - 35} more in the searchable table below)*' if len(ordered_rows) > 35 else ''
+                    suffix = f' *(and {len(ordered_rows) - 35} more in the Worksheet results dropdown below)*' if len(ordered_rows) > 35 else ''
                     answer_parts.append(f'### Matching Barangays ({len(ordered_rows)})\n' + ', '.join(listed_names) + '.' + suffix)
 
                 answer_parts.append(
-                    'Use the searchable table below to filter by barangay, or ask for one specific hazard '
-                    '(for example, *"Show all barangays with Low risk in landslide"* or *"Tell me about Irisan"*). '
-                    'Provisional worksheet labels are not an official property-level safety clearance; note that all 129 barangays carry High to Very High seismic ratings.'
+                    '*Provisional planning labels (all 129 barangays carry High–Very High seismic ratings); not a property-level safety clearance.*'
                 )
                 return self._reply('\n\n'.join(answer_parts), results=results, citations=citations, maps=maps)
             if filter_request and not named:
@@ -595,55 +636,63 @@ class LocalKnowledgeViews:
                     results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
                     names_list = ', '.join(r['name'] for r in selected)
                     answer = (
-                        f'The current worksheet has **{len(selected)} of {len(records)}** recorded barangays with '
-                        f'the mixed range “{label_str}” in **{hazard.column}**.'
+                        f'**{len(selected)} of {len(records)}** recorded barangays have the mixed range **“{label_str}”** in **{hazard.column}**.'
                         + (f'\n\n**Matching barangays:** {names_list}.' if names_list else '')
-                        + '\n\nThis is an exact filter of provisional worksheet labels, not a citywide safety classification. '
-                        'Single-class entries, Not assessed, and Needs validation are excluded.'
+                        + '\n\n*Provisional worksheet labels; not an official safety clearance.*'
                     )
                 elif or_classes:
                     wanted_set = set(classes)
                     selected = [
                         record for record in records
-                        if _single_class(record['fields'].get(hazard.column, '')) in wanted_set
-                        or ((pair := _range_classes(record['fields'].get(hazard.column, ''))) is not None and bool(wanted_set & set(pair)))
+                        if any(_cell_matches_class(record['fields'].get(hazard.column, ''), cls)[0] for cls in wanted_set)
                     ]
                     label_str = ' or '.join(c.title() for c in classes)
                     citations = [self._citation(spec, record) for record in selected]
                     results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
                     names_preview = ', '.join(r['name'] for r in selected[:35])
-                    more_suffix = f' *(plus {len(selected) - 35} more in the searchable table below)*' if len(selected) > 35 else ''
+                    more_suffix = f' *(plus {len(selected) - 35} more in the Worksheet results dropdown below)*' if len(selected) > 35 else ''
                     answer = (
-                        f'The current worksheet has **{len(selected)} of {len(records)}** recorded barangays matching '
-                        f'“{label_str}” (including mixed ranges spanning those levels) in **{hazard.column}**.'
+                        f'**{len(selected)} of {len(records)}** recorded barangays include **“{label_str}”** (exact or within a mixed range) in **{hazard.column}**.'
                         + (f'\n\n**Matching barangays:** {names_preview}.{more_suffix}' if names_preview else '')
-                        + '\n\nProvisional worksheet labels are planning references, not an official safety clearance.'
+                        + '\n\n*Provisional worksheet labels; not an official safety clearance.*'
                     )
                 else:
                     requested = classes[0]
-                    selected = [record for record in records if _single_class(record['fields'].get(hazard.column, '')) == requested]
-                    mixed_including = sum(
-                        1 for record in records
-                        if (pair := _range_classes(record['fields'].get(hazard.column, ''))) is not None
-                        and requested in pair
-                    )
+                    exact_selected = []
+                    range_selected = []
+                    for record in records:
+                        ok, is_range = _cell_matches_class(record['fields'].get(hazard.column, ''), requested)
+                        if not ok:
+                            continue
+                        if is_range:
+                            range_selected.append(record)
+                        else:
+                            exact_selected.append(record)
+                    selected = [*exact_selected, *range_selected]
                     citations = [self._citation(spec, record) for record in selected]
                     results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
-                    names_preview = ', '.join(r['name'] for r in selected[:35])
-                    more_suffix = f' *(plus {len(selected) - 35} more in the searchable table below)*' if len(selected) > 35 else ''
-                    answer = (
-                        f'The current worksheet has {len(selected)} of {len(records)} recorded barangays with '
-                        f'the single class “{requested.title()}” in {hazard.column}.'
-                        + (f'\n\n**Matching barangays:** {names_preview}.{more_suffix}\n\n' if names_preview else ' ')
-                        + 'This is an exact filter of provisional worksheet labels, not a citywide safety classification. '
-                        'Mixed class ranges, Not assessed and Needs validation are excluded. Supplied ratings need validation; '
-                        'map samples and documented exposure describe limited locations or exposure, not every part of a barangay.'
-                    )
-                    if mixed_including:
-                        answer += (
-                            f'\n\nNote: {mixed_including} additional barangay(s) have a mixed range that includes '
-                            f'{requested.title()} (for example “{requested.title()} to Moderate”) and are excluded from this single-class filter.'
+
+                    parts = [
+                        f'**{len(selected)} of {len(records)}** recorded barangays include **“{requested.title()}”** in **{hazard.column}**'
+                        + (
+                            f' ({len(exact_selected)} exact, {len(range_selected)} within a mixed range).'
+                            if range_selected
+                            else '.'
                         )
+                    ]
+                    if exact_selected:
+                        ex_preview = ', '.join(r['name'] for r in exact_selected[:35])
+                        ex_more = f' *(+{len(exact_selected) - 35} more in Worksheet results below)*' if len(exact_selected) > 35 else ''
+                        parts.append(f'**Exact {requested.title()} ({len(exact_selected)}):** {ex_preview}.{ex_more}')
+                    if range_selected:
+                        rg_preview = ', '.join(
+                            f"{r['name']} ({re.split(r'[([]', r['fields'].get(hazard.column, ''), maxsplit=1)[0].strip()})"
+                            for r in range_selected[:25]
+                        )
+                        rg_more = f' *(+{len(range_selected) - 25} more in Worksheet results below)*' if len(range_selected) > 25 else ''
+                        parts.append(f'**Mixed ranges including {requested.title()} ({len(range_selected)}):** {rg_preview}.{rg_more}')
+                    parts.append('*Provisional worksheet labels (Not assessed and Needs validation excluded); not an official safety clearance.*')
+                    answer = '\n\n'.join(parts)
                 if not selected:
                     answer += ' No matching rows were found; this does not establish that no such locations exist.'
                 if maps:
@@ -659,34 +708,48 @@ class LocalKnowledgeViews:
                 results = [self._item(spec, record, hazard, index)
                            for index, record in enumerate(named, 1) for hazard in selected_hazards]
                 names_str = ', '.join(record['name'] for record in named)
-                answer_lines = [
-                    f'Recorded worksheet values for **{names_str}**. '
-                    'The table quotes the current editable workbook and retains its uncertainty. '
-                    + WORKSHEET_NOTE,
-                ]
-                # Append rich barangay context when enriched fields exist in the worksheet.
+                answer_lines: list[str] = []
                 if len(named) == 1:
                     flds = named[0]['fields']
+                    risk_table = [
+                        '| Hazard Category | Provisional Rating |',
+                        '| --- | --- |',
+                        *[f'| {h.column} | **{flds.get(h.column, "Not assessed")}** |' for h in selected_hazards],
+                    ]
+                    answer_lines.append(f'### {names_str} — Hazard Profile')
+                    answer_lines.append('\n'.join(risk_table))
                     meta_bullets = []
                     if flds.get('psgc'):
-                        meta_bullets.append(f'- **PSGC Code:** `{flds["psgc"]}` (PSA Baguio City Roster)')
+                        meta_bullets.append(f'- **PSGC Code:** `{flds["psgc"]}`')
                     if flds.get('population'):
                         pop_raw = flds['population']
                         pop_fmt = f'{int(pop_raw):,}' if pop_raw.isdigit() else pop_raw
-                        meta_bullets.append(f'- **2020 Population:** {pop_fmt} (Earthquake Contingency Plan, Table 4)')
+                        meta_bullets.append(f'- **2020 Population:** {pop_fmt}')
                     if flds.get('hydromet_exposure'):
-                        meta_bullets.append(f'- **Documented Hydromet Exposure (Table 5):** {flds["hydromet_exposure"]}')
-                    if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith('not assessed'):
+                        meta_bullets.append(f'- **Hydromet Exposure (Table 5):** {flds["hydromet_exposure"]}')
+                    if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith(('not assessed', 'needs validation')):
                         meta_bullets.append(f'- **Fault Reference:** {flds["Fault proximity"]}')
                     if flds.get('facilities'):
-                        meta_bullets.append(f'- **Density & Reference Facilities (LDRRM Plan):** {flds["facilities"]}')
+                        meta_bullets.append(f'- **Density & Facilities:** {flds["facilities"]}')
                     if meta_bullets:
-                        answer_lines.append('\n### Barangay Profile & Planning Context\n' + '\n'.join(meta_bullets))
+                        answer_lines.append('### Planning Context\n' + '\n'.join(meta_bullets))
                     tips = _preparedness_focus(flds)
                     if tips and not hazards:
-                        answer_lines.append('\n### Key Preparedness Focus\n' + '\n'.join(f'- {tip}' for tip in tips))
+                        answer_lines.append('### Key Preparedness Focus\n' + '\n'.join(f'- {tip}' for tip in tips))
+                else:
+                    cols = [h.column.replace(' Hazard', '') for h in selected_hazards]
+                    header = '| Barangay | ' + ' | '.join(cols) + ' |'
+                    sep = '| --- | ' + ' | '.join('---' for _ in cols) + ' |'
+                    data_rows = [
+                        '| **' + rec['name'] + '** | ' + ' | '.join(rec['fields'].get(h.column, 'Not assessed') for h in selected_hazards) + ' |'
+                        for rec in named
+                    ]
+                    answer_lines.append(f'### Hazard Comparison: {names_str}')
+                    answer_lines.append('\n'.join([header, sep, *data_rows]))
                 if any(hazard.id == 'physical-environmental' for hazard in selected_hazards):
-                    answer_lines.append('Physical-environmental vulnerability is not direct flood susceptibility.')
+                    answer_lines.append('*Note: Physical-environmental vulnerability is not direct flood susceptibility. Provisional planning reference; not a parcel-level safety clearance.*')
+                else:
+                    answer_lines.append('*Provisional planning reference; not a parcel-level safety clearance.*')
                 if map_request and not maps:
                     answer_lines.append('The requested map image is unavailable; the worksheet results remain available.')
                 answer = '\n\n'.join(answer_lines)

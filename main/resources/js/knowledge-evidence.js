@@ -128,11 +128,16 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
     }
 
     if (rows.length) {
-        const section = element('section', 'mt-4 space-y-2.5');
+        const details = element('details', 'group/worksheet mt-4 rounded-xl border border-slate-200 bg-slate-50/40');
+        const summary = element('summary', 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100/70');
+        summary.textContent = `Worksheet results (${rows.length})`;
+        details.append(summary);
+
+        const section = element('section', 'space-y-2.5 border-t border-slate-200/70 p-3.5');
         section.setAttribute('aria-label', 'Worksheet results');
 
         const headerRow = element('div', 'flex flex-wrap items-center justify-between gap-2');
-        headerRow.append(element('h3', 'text-sm font-bold text-slate-900', `Worksheet results (${rows.length})`));
+        headerRow.append(element('p', 'text-xs leading-relaxed text-amber-900', 'Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.'));
         const downloads = element('div', 'flex flex-wrap items-center gap-3 text-xs');
         [...new Set(rows.map(row => row.source_id))].forEach((sourceId) => {
             const cite = citations.find(item => item.source_id === sourceId && item.source_type === 'worksheet');
@@ -141,7 +146,6 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
         });
         headerRow.append(downloads);
         section.append(headerRow);
-        section.append(element('p', 'text-xs leading-relaxed text-amber-900', 'Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.'));
 
         const tableId = `${prefix}-table`;
         let filterInput = null;
@@ -192,7 +196,8 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
         table.append(head, body);
         wrapper.append(table);
         section.append(wrapper);
-        container.append(section);
+        details.append(section);
+        container.append(details);
         if (filterInput) {
             bindWorksheetFilter(filterInput);
         }

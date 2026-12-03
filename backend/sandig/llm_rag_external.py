@@ -42,6 +42,40 @@ SEARCH_PUBLISHERS = {
 }
 
 
+_PH_OTHER_LOCATIONS = re.compile(
+    r'\b(?:philippines|pilipinas|manila|metro manila|cebu|davao|quezon city|makati|iloilo|benguet|la trinidad|cordillera|luzon|visayas|mindanao)\b',
+    re.IGNORECASE,
+)
+
+
+def _localized_web_queries(cleaned_query: str) -> list[str]:
+    """Build localized search queries: Baguio City first, then Philippines fallback."""
+    lower = cleaned_query.lower()
+    has_baguio = bool(re.search(r'\bbaguio\b', lower))
+    has_ph = bool(re.search(r'\b(?:philippines|pilipinas)\b', lower))
+    has_other_ph = bool(_PH_OTHER_LOCATIONS.search(lower))
+
+    candidates: list[str] = []
+    if has_baguio:
+        candidates.append(cleaned_query if has_ph else f'{cleaned_query} Philippines')
+        if not has_ph:
+            candidates.append(cleaned_query)
+    elif has_other_ph:
+        candidates.append(cleaned_query if has_ph else f'{cleaned_query} Philippines')
+        if not has_ph:
+            candidates.append(cleaned_query)
+    else:
+        candidates.append(f'{cleaned_query} Baguio City Philippines')
+        candidates.append(f'{cleaned_query} Philippines')
+
+    deduped: list[str] = []
+    for q in candidates:
+        trimmed = q.strip()[:200]
+        if trimmed and trimmed not in deduped:
+            deduped.append(trimmed)
+    return deduped
+
+
 def requests_usgs(message: str) -> bool:
     return bool(re.fullmatch(
         r'(?:show (?:me )?(?:the )?)?(?:(?:recent|latest) )?usgs earthquake reports(?: near the philippines)?[.!?]?',
@@ -220,78 +254,90 @@ class ExternalInformation:
             self._search_lock.release()
 
     def web_search(self, query: str, language: str = 'en') -> tuple[bool, list[dict], list[str]]:
-        """General web search: uses Brave Search when key is configured, otherwise free Wikipedia search."""
+        """Localized web search: prioritizes Baguio City, falling back to Philippines."""
         cleaned_query = ' '.join(query.strip().split())[:200]
         if not cleaned_query or not self._search_lock.acquire(blocking=False):
             return False, [], []
+        localized_queries = _localized_web_queries(cleaned_query)
         try:
             if self.brave_key:
                 try:
-                    payload = self._get(
-                        BRAVE_SEARCH,
-                        params={'q': cleaned_query, 'count': 6, 'text_decorations': 'false'},
-                        headers={'X-Subscription-Token': self.brave_key},
-                    )
-                    citations: list[dict] = []
-                    snippets: list[str] = []
-                    seen: set[str] = set()
-                    for entry in payload.get('web', {}).get('results', []):
-                        if not isinstance(entry, dict):
-                            continue
-                        link = safe_link(entry.get('url'))
-                        if link is None or link in seen:
-                            continue
-                        seen.add(link)
-                        hostname = urlsplit(link).hostname or 'Web'
-                        publisher = next(
-                            (pub for dom, pub in SEARCH_PUBLISHERS.items() if hostname == dom or hostname.endswith('.' + dom)),
-                            hostname,
+                    for attempt_query in localized_queries:
+                        payload = self._get(
+                            BRAVE_SEARCH,
+                            params={
+                                'q': attempt_query,
+                                'country': 'PH',
+                                'count': 6,
+                                'text_decorations': 'false',
+                            },
+                            headers={'X-Subscription-Token': self.brave_key},
                         )
-                        title = ' '.join(str(entry.get('title') or '').split())[:180] or 'External web result'
-                        desc = ' '.join(str(entry.get('description') or '').split())[:300]
-                        citations.append(dict(kind='web_search', title=title, publisher=publisher, url=link))
-                        if desc:
-                            snippets.append(f'{title} ({publisher}): {desc}')
-                        if len(citations) >= 4:
-                            break
-                    return True, citations, snippets
+                        citations: list[dict] = []
+                        snippets: list[str] = []
+                        seen: set[str] = set()
+                        for entry in payload.get('web', {}).get('results', []):
+                            if not isinstance(entry, dict):
+                                continue
+                            link = safe_link(entry.get('url'))
+                            if link is None or link in seen:
+                                continue
+                            seen.add(link)
+                            hostname = urlsplit(link).hostname or 'Web'
+                            publisher = next(
+                                (pub for dom, pub in SEARCH_PUBLISHERS.items() if hostname == dom or hostname.endswith('.' + dom)),
+                                hostname,
+                            )
+                            title = ' '.join(str(entry.get('title') or '').split())[:180] or 'External web result'
+                            desc = ' '.join(str(entry.get('description') or '').split())[:300]
+                            citations.append(dict(kind='web_search', title=title, publisher=publisher, url=link))
+                            if desc:
+                                snippets.append(f'{title} ({publisher}): {desc}')
+                            if len(citations) >= 4:
+                                break
+                        if citations:
+                            return True, citations, snippets
+                    return True, [], []
                 except (httpx.HTTPError, ValueError, TypeError, AttributeError, RecursionError):
                     return True, [], []
 
-            # Free zero-key public fallback via Wikipedia API (no CAPTCHA, clean HTTPS JSON)
+            # Free zero-key public fallback via Wikipedia API (Baguio -> Philippines)
             try:
                 wiki_host = 'https://tl.wikipedia.org/w/api.php' if language == 'fil' else WIKIPEDIA_SEARCH
                 wiki_base = 'https://tl.wikipedia.org/wiki/' if language == 'fil' else 'https://en.wikipedia.org/wiki/'
-                payload = self._get(
-                    wiki_host,
-                    params={
-                        'action': 'query',
-                        'list': 'search',
-                        'srsearch': cleaned_query,
-                        'srlimit': 3,
-                        'format': 'json',
-                        'utf8': 1,
-                    },
-                )
-                results = payload.get('query', {}).get('search', [])
-                citations = []
-                snippets = []
-                for entry in results:
-                    if not isinstance(entry, dict):
-                        continue
-                    title = ' '.join(str(entry.get('title') or '').split())[:180]
-                    if not title:
-                        continue
-                    slug = quote(title.replace(' ', '_'), safe='()_-.:')
-                    link = safe_link(f'{wiki_base}{slug}')
-                    if link is None:
-                        continue
-                    raw_snippet = HTML_TAG.sub('', str(entry.get('snippet') or ''))
-                    clean_snippet = ' '.join(raw_snippet.split())[:300]
-                    citations.append(dict(kind='web_search', title=title, publisher='Wikipedia', url=link))
-                    if clean_snippet:
-                        snippets.append(f'{title} (Wikipedia): {clean_snippet}')
-                return True, citations, snippets
+                for attempt_query in localized_queries:
+                    payload = self._get(
+                        wiki_host,
+                        params={
+                            'action': 'query',
+                            'list': 'search',
+                            'srsearch': attempt_query,
+                            'srlimit': 3,
+                            'format': 'json',
+                            'utf8': 1,
+                        },
+                    )
+                    results = payload.get('query', {}).get('search', [])
+                    citations = []
+                    snippets = []
+                    for entry in results:
+                        if not isinstance(entry, dict):
+                            continue
+                        title = ' '.join(str(entry.get('title') or '').split())[:180]
+                        if not title:
+                            continue
+                        slug = quote(title.replace(' ', '_'), safe='()_-.:')
+                        link = safe_link(f'{wiki_base}{slug}')
+                        if link is None:
+                            continue
+                        raw_snippet = HTML_TAG.sub('', str(entry.get('snippet') or ''))
+                        clean_snippet = ' '.join(raw_snippet.split())[:300]
+                        citations.append(dict(kind='web_search', title=title, publisher='Wikipedia', url=link))
+                        if clean_snippet:
+                            snippets.append(f'{title} (Wikipedia): {clean_snippet}')
+                    if citations:
+                        return True, citations, snippets
+                return True, [], []
             except (httpx.HTTPError, ValueError, TypeError, AttributeError, RecursionError):
                 return True, [], []
         finally:

@@ -209,7 +209,7 @@ def test_rag_web_toggle_keeps_local_quotes_and_never_sends_private_passages(priv
             'auto_web_search': auto_web_search,
         }).json()
     enabled = allow_web_search or auto_web_search
-    assert searches == ([question] if enabled else [])
+    assert searches == ([f'{question} Baguio City Philippines'] if enabled else [])
     assert all('SYNTHETIC_PRIVATE_TOKEN' not in search for search in searches)
     assert result['web_search_used'] is enabled
     assert result['evidence_status'] == 'partially_supported'
