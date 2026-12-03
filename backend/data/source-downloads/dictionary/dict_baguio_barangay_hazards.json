@@ -1,0 +1,142 @@
+{
+  "entries": [
+    {
+      "id": "baguio-barangay-worksheet-overview",
+      "prompts": [
+        "Summarize the Baguio barangay hazard risk assessment worksheet",
+        "Give an overview of the 129 barangay hazard ratings in Baguio",
+        "What hazards are in the Baguio barangay worksheet?",
+        "Buod ng Baguio barangay hazard risk assessment worksheet",
+        "Ano ang laman ng 129 barangay hazard worksheet ng Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio Barangay Hazard Risk Assessment Worksheet** (`Barangay_Hazard_Risk_Assessment_Completed.xlsx`) covers all **129 Baguio City barangays** (PSA 2020 population: **366,358**) across **5 primary hazard categories**:\n\n| Hazard Category | Distribution Across All 129 Barangays |\n| --- | --- |\n| **Physical-Environmental Vulnerability** | **93** Moderate Risk · **34** Moderate to High Risk · **2** High Risk · **0** Low |\n| **Forest Fire Hazard** | **2** High · **8** Moderate · **12** Low · **7** Mixed · **100** Not classified (uncolored on map) |\n| **Landslide Hazard** | **32** Very Low · **28** Low · **21** Very Low to Low · **8** Moderate · **1** High · **1** Very High · **38** Mixed ranges |\n| **Sinkhole Hazard** | **56** Low · **34** Moderate · **7** High · **4** Very High · **12** High to Very High · **16** Mixed ranges |\n| **Seismic Hazard** | **18** High · **40** High to Very High · **71** Very High · **0** Low or Moderate |\n\nYou can query this dataset directly in SANDIG — try asking:\n- *\"What are the low risk hazard areas in Baguio?\"*\n- *\"Show all barangays with High risk in sinkhole\"*\n- *\"Tell me about Irisan\"* (or any of the 129 barangays)\n\n*Note: Worksheet ratings are provisional planning references derived from CDRRMO hazard maps and local plans, not official property-level safety clearances.*",
+        "fil": "Saklaw ng **Baguio Barangay Hazard Risk Assessment Worksheet** ang lahat ng **129 barangay ng Baguio City** (populasyon sa 2020 Census: **366,358**) sa **5 pangunahing kategorya ng panganib**:\n\n| Kategorya ng Panganib | Kabuuang Bilang sa 129 Barangay |\n| --- | --- |\n| **Physical-Environmental Vulnerability** | **93** Moderate · **34** Moderate to High · **2** High · **0** Low |\n| **Forest Fire Hazard** | **2** High · **8** Moderate · **12** Low · **7** Mixed · **100** Not classified (walang kulay sa mapa) |\n| **Landslide Hazard** | **32** Very Low · **28** Low · **21** Very Low to Low · **8** Moderate · **1** High · **1** Very High · **38** Mixed ranges |\n| **Sinkhole Hazard** | **56** Low · **34** Moderate · **7** High · **4** Very High · **12** High to Very High · **16** Mixed ranges |\n| **Seismic Hazard** | **18** High · **40** High to Very High · **71** Very High · **0** Low o Moderate |\n\n*Paalala: Pansamantalang sangguniang pang-plano ang mga rating na ito at hindi opisyal na safety clearance para sa isang lote.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Barangays Sheet - Citywide Summary (129 Barangays)"
+        }
+      ]
+    },
+    {
+      "id": "baguio-worksheet-label-definitions",
+      "prompts": [
+        "What do the labels in the Baguio hazard worksheet mean?",
+        "What does Not classified uncolored on map mean in the forest fire column?",
+        "Why does the worksheet use Physical-Environmental Vulnerability instead of Flood?",
+        "Ano ang ibig sabihin ng mga label sa Baguio hazard worksheet?",
+        "Ano ang ibig sabihin ng mixed range sa barangay hazard worksheet?"
+      ],
+      "answers": {
+        "en": "Key conventions used in the **129-Barangay Hazard Risk Assessment Worksheet**:\n\n- **Mixed Ranges (e.g., `Low to Moderate Risk`, `Very Low to High Risk`):** Indicates that different zones within the same barangay fall under different color bands on the CDRRMO hazard map. Single-class filters exclude mixed ranges so counts remain exact.\n- **`Not classified (uncolored on map)` (Forest Fire):** Applies to **100 urbanized/unshaded barangays** outside the shaded forest-fire hazard zones on the Baguio map. It does **not** mean zero urban fire risk or an official \"Low\" classification.\n- **`Physical-Environmental Vulnerability` vs. Flood:** The supplied city map measures combined **Physical-Environmental Vulnerability** (not a standalone flood depth map). Separate documented flood exposure from **Hydrometeorological Plan Table 5** is recorded in the worksheet's exposure column.\n- **Provisional Status:** All workbook entries are classroom/planning extractions from city maps and documents — never parcel-level engineering clearances.",
+        "fil": "Mga pangunahing kahulugan ng label sa **129-Barangay Hazard Risk Assessment Worksheet**:\n\n- **Mixed Ranges (hal. `Low to Moderate Risk`, `Very Low to High Risk`):** Ibig sabihin ay magkaiba ang hazard zone sa iba't ibang bahagi ng barangay sa mapa.\n- **`Not classified (uncolored on map)` (Forest Fire):** Tumutukoy sa **100 barangay** na walang kulay sa forest-fire map. Hindi ito nangangahulugang walang panganib ng sunog sa kabahayan.\n- **`Physical-Environmental Vulnerability` vs. Baha:** Ang mapa ng lungsod ay sukatan ng Physical-Environmental Vulnerability; ang dokumentadong exposure sa baha mula sa **Hydromet Plan Table 5** ay nakatala sa hiwalay na kolum.\n- **Provisional Status:** Sangguniang pang-plano lamang ito at hindi parcel-level na safety clearance."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Methodology, Column Definitions and Caveats"
+        }
+      ]
+    },
+    {
+      "id": "baguio-forest-fire-classified-barangays",
+      "prompts": [
+        "Which barangays are classified for forest fire in Baguio?",
+        "List the forest fire hazard barangays in Baguio City",
+        "Forest fire hazard ratings in Baguio",
+        "Alin ang mga barangay na may forest fire rating sa Baguio?",
+        "Mga barangay na may forest fire hazard sa Baguio"
+      ],
+      "answers": {
+        "en": "Out of **129 Baguio City barangays**, **29 barangays** are shaded/classified on the **Forest Fire Hazard Map** in the provisional worksheet (the remaining **100** are `Not classified (uncolored on map)`):\n\n- **High (2):** **Atok Trail**, **Fort del Pilar**\n- **Moderate (8):** **Bal-Marcoville (Marcoville)**, **Country Club Village**, **Dagsian Lower**, **Dagsian Upper**, **DPS Area**, **Greenwater Village**, **Hillside**, **Scout Barrio**\n- **Low (12):** **BGH Compound**, **Cabinet Hill-Teacher's Camp**, **Camp 7**, **Engineers' Hill**, **Gabriela Silang**, **General Luna Upper**, **Lucnab**, **Military Cut-off**, **Outlook Drive**, **Poliwes**, **Salud Mitra**, **Session Road Area**\n- **Mixed Ranges (7):** **Apugan-Loakan** (`Low to Moderate`), **Dontogan** (`Low & High`), **Happy Hollow** (`Low & Moderate`), **Kias** (`Low & High`), **Liwanag-Loakan** (`Low & Moderate`), **Loakan Proper** (`Low & High`), **Santa Escolastica** (`Low & Moderate`)\n\n*Note: Uncolored barangays are unclassified for forest fire on the map, which does not rule out residential or urban structural fire risk.*",
+        "fil": "Sa **129 barangay ng Baguio City**, **29 barangay** ang may kulay/klasipikasyon sa **Forest Fire Hazard Map** (ang natitirang **100** ay `Not classified (uncolored on map)`):\n\n- **High (2):** **Atok Trail**, **Fort del Pilar**\n- **Moderate (8):** **Bal-Marcoville (Marcoville)**, **Country Club Village**, **Dagsian Lower**, **Dagsian Upper**, **DPS Area**, **Greenwater Village**, **Hillside**, **Scout Barrio**\n- **Low (12):** **BGH Compound**, **Cabinet Hill-Teacher's Camp**, **Camp 7**, **Engineers' Hill**, **Gabriela Silang**, **General Luna Upper**, **Lucnab**, **Military Cut-off**, **Outlook Drive**, **Poliwes**, **Salud Mitra**, **Session Road Area**\n- **Mixed Ranges (7):** **Apugan-Loakan** (`Low to Moderate`), **Dontogan** (`Low & High`), **Happy Hollow** (`Low & Moderate`), **Kias** (`Low & High`), **Liwanag-Loakan** (`Low & Moderate`), **Loakan Proper** (`Low & High`), **Santa Escolastica** (`Low & Moderate`)\n\n*Paalala: Hindi ibig sabihin ng uncolored na walang panganib ng sunog sa mga bahay o gusali.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Forest Fire Hazard Column (29 Classified / 100 Uncolored)"
+        }
+      ]
+    },
+    {
+      "id": "baguio-sinkhole-high-risk-summary",
+      "prompts": [
+        "Summarize sinkhole hazard ratings in Baguio City",
+        "Which Baguio barangays have High or Very High sinkhole ratings?",
+        "Sinkhole hazard overview in Baguio",
+        "Buod ng sinkhole hazard ratings sa Baguio City",
+        "Alin ang mga barangay na may High o Very High sinkhole hazard sa Baguio?"
+      ],
+      "answers": {
+        "en": "In the **129-Barangay Hazard Risk Assessment Worksheet**, **Sinkhole Hazard** ratings break down as:\n\n- **Very High (4):** **City Camp Central**, **Lourdes Subdivision Extension**, **Lourdes Subdivision Lower**, **Rock Quarry Lower**\n- **High (7):** **Andres Bonifacio (Lower Bokawkan)**, **Asin Road**, **Campo Filipino**, **City Camp Proper**, **Dominican Hill-Mirador**, **Fairview Village**, **Quirino-Magsaysay Upper (Upper QM)**\n- **High to Very High (12):** Mixed High/Very High zones across 12 barangays\n- **Moderate (34)** | **Low (56)** | **Other Mixed Ranges (16):** `Low to Moderate` (9), `Moderate to Very High` (4), `Moderate to High` (2), `Low to High` (1)\n\n*Ask \"Show all barangays with High risk in sinkhole\" or \"Show all barangays with Low risk in sinkhole\" to view the interactive searchable table with row citations.*",
+        "fil": "Sa **129-Barangay Hazard Risk Assessment Worksheet**, ganito ang distribusyon ng **Sinkhole Hazard**:\n\n- **Very High (4):** **City Camp Central**, **Lourdes Subdivision Extension**, **Lourdes Subdivision Lower**, **Rock Quarry Lower**\n- **High (7):** **Andres Bonifacio (Lower Bokawkan)**, **Asin Road**, **Campo Filipino**, **City Camp Proper**, **Dominican Hill-Mirador**, **Fairview Village**, **Quirino-Magsaysay Upper (Upper QM)**\n- **High to Very High (12)** | **Moderate (34)** | **Low (56)** | **Ibang Mixed Ranges (16)**\n\n*Provisional planning labels lamang ito at hindi opisyal na geological clearance para sa isang lote.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Sinkhole Hazard Column (129 Barangays)"
+        }
+      ]
+    },
+    {
+      "id": "baguio-seismic-summary",
+      "prompts": [
+        "Summarize seismic hazard ratings across Baguio barangays",
+        "Are there any low seismic risk barangays in Baguio?",
+        "Seismic hazard overview for Baguio City",
+        "Buod ng seismic hazard ratings sa mga barangay ng Baguio",
+        "Mayroon bang mababang seismic risk na barangay sa Baguio?"
+      ],
+      "answers": {
+        "en": "In the **129-Barangay Hazard Risk Assessment Worksheet**, **zero barangays** are rated Low or Moderate for **Seismic Hazard**. Every barangay in Baguio City carries a **High** or **Very High** seismic rating:\n\n| Seismic Rating | Number of Barangays |\n| --- | --- |\n| **Very High** | **71** |\n| **High to Very High** | **40** |\n| **High** | **18** |\n| **Low / Moderate** | **0** |\n\nBecause Baguio sits near active splays of the Philippine Fault Zone (Digdig, Tuba/Tebbo, Pugo), **all households and buildings across the city need earthquake preparedness** regardless of their landslide or sinkhole rating.",
+        "fil": "Sa **129-Barangay Hazard Risk Assessment Worksheet**, **walang barangay (0)** ang may Low o Moderate na **Seismic Hazard**. Lahat ng 129 barangay sa Baguio City ay nasa **High** hanggang **Very High**:\n\n| Seismic Rating | Bilang ng Barangay |\n| --- | --- |\n| **Very High** | **71** |\n| **High to Very High** | **40** |\n| **High** | **18** |\n| **Low / Moderate** | **0** |\n\nDahil malapit ang Baguio sa mga aktibong fault ng Philippine Fault Zone, **kailangan ng lahat ng sambahayan sa buong lungsod ang paghahanda sa lindol**."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Seismic Hazard Column (129 Barangays)"
+        }
+      ]
+    },
+    {
+      "id": "baguio-landslide-high-low-summary",
+      "prompts": [
+        "Summarize landslide hazard ratings across Baguio barangays",
+        "Landslide hazard overview for Baguio City",
+        "How many barangays in Baguio have low or very low landslide ratings?",
+        "Buod ng landslide hazard ratings sa mga barangay ng Baguio",
+        "Ilang barangay sa Baguio ang may mababa o mataas na landslide rating?"
+      ],
+      "answers": {
+        "en": "Across all **129 Baguio City barangays** in the provisional worksheet, **Landslide Hazard** ratings break down as:\n\n| Landslide Rating | Barangays |\n| --- | --- |\n| **Very Low Risk** | **32** |\n| **Low Risk** | **28** |\n| **Very Low to Low Risk** | **21** |\n| **Moderate Risk** | **8** |\n| **High Risk** | **1** (**Bayan Park East**) |\n| **Very High Risk** | **1** (**Atok Trail**) |\n| **Mixed Ranges Spanning Moderate–Very High** | **38** (`Low to Moderate`: 13, `Very Low to High`: 8, `Very Low to Very High`: 5, `Moderate to High`: 3, `Moderate to Very High`: 3, `Very Low to Moderate`: 3, `Low to Very High`: 2, `Low to High`: 1) |\n\n*Try asking \"Show all barangays with Low risk in landslide\" or \"What are the low risk hazard areas in Baguio?\" to see the full searchable barangay table.*",
+        "fil": "Sa **129 barangay ng Baguio City** sa provisional worksheet, ganito ang distribusyon ng **Landslide Hazard**:\n\n| Landslide Rating | Bilang ng Barangay |\n| --- | --- |\n| **Very Low Risk** | **32** |\n| **Low Risk** | **28** |\n| **Very Low to Low Risk** | **21** |\n| **Moderate Risk** | **8** |\n| **High Risk** | **1** (**Bayan Park East**) |\n| **Very High Risk** | **1** (**Atok Trail**) |\n| **Ibang Mixed Ranges** | **38** |\n\n*Provisional planning labels lamang ito at hindi opisyal na safety clearance para sa isang lote.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Landslide Hazard Column (129 Barangays)"
+        }
+      ]
+    }
+  ]
+}

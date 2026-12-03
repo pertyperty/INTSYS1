@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "id": "baguio-hydromet-plan-goal",
+      "prompts": [
+        "What is the goal of the Baguio Hydrometeorological Contingency Plan?",
+        "Summarize the Baguio Hydrometeorological Contingency Plan",
+        "What does the Baguio hydromet contingency plan cover?",
+        "Ano ang layunin ng Baguio Hydrometeorological Contingency Plan?",
+        "Buod ng Baguio Hydrometeorological Contingency Plan"
+      ],
+      "answers": {
+        "en": "The **Baguio City Contingency Plan for Hydrometeorological Hazards (November 2025, Chapter II)** aims to ensure timely, coordinated response during severe typhoons, monsoon rains, landslides, and localized flooding by:\n\n- Optimizing city, barangay, and partner agency resources;\n- Maintaining essential health services and lifeline operations;\n- Minimizing casualties, displacement, and economic or environmental damage.\n\nIt defines **historical vs. worst-case typhoon scenarios**, **CDRA barangay exposure inventories (83,975 exposed individuals across 60 documented barangays)**, and **8 response clusters** coordinated through the Baguio EOC and Incident Management Team.\n\n*Reference: Baguio City Hydrometeorological Contingency Plan (November 2025) — planning reference, not a live weather bulletin.*",
+        "fil": "Layunin ng **Baguio City Contingency Plan for Hydrometeorological Hazards (Nobyembre 2025, Chapter II)** na matiyak ang mabilis at koordinadong pagtugon sa matinding bagyo, ulan, landslide, at pagbaha sa pamamagitan ng:\n\n- Maayos na paggamit ng mga mapagkukunan ng lungsod at barangay;\n- Pagpapanatili ng serbisyong pangkalusugan at kritikal na serbisyo;\n- Pagbabawas ng biktima, pagkasira ng kabuhayan, at pinsala sa kapaligiran.\n\nKabilang dito ang mga **typhoon scenario**, **CDRA barangay exposure list (83,975 exposed na indibidwal sa 60 barangay)**, at ang **8 response clusters**.\n\n*Sanggunian: Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025) — sangguniang pang-plano lamang.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Chapter II - Goal and General Objectives",
+          "page": 25
+        }
+      ]
+    },
+    {
+      "id": "baguio-hydromet-scenarios",
+      "prompts": [
+        "What are the typhoon scenarios in the Baguio Hydrometeorological Contingency Plan?",
+        "What is the worst case typhoon scenario for Baguio City?",
+        "Compare Typhoon Pepeng and the super typhoon scenario in Baguio",
+        "Ano ang mga typhoon scenario sa Baguio Hydrometeorological Contingency Plan?",
+        "Ano ang worst case typhoon scenario para sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio City Hydrometeorological Contingency Plan (November 2025, Table 4)** models two planning scenarios:\n\n| Scenario Metric | Bad Scenario (Typhoon Pepeng / Ondoy 2009) | Worst-Case Scenario (Hypothetical Super Typhoon) |\n| --- | --- | --- |\n| **Hazard Basis** | 2009 Typhoon Pepeng / Ondoy historical impact | **Super Typhoon >220 km/h** with **250 km/h gusts** (TCWS #4 scenario) |\n| **Affected Population** | 285,531 | **407,251** projected |\n| **Fatalities** | 70 dead | **100** projected |\n| **Injured** | 40 injured | **58** projected |\n| **Missing** | 8 missing | **12** projected |\n| **Houses Affected** | 395 houses | **600** houses projected |\n| **Power / Utilities** | Major outages and road slips | **100% of barangays without electric supply** |\n\n*Important: The Super Typhoon scenario is a **hypothetical planning assumption**, not a current weather advisory or forecast.*",
+        "fil": "May dalawang planning scenario sa **Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025, Table 4)**:\n\n| Sukatan | Bad Scenario (Bagyong Pepeng / Ondoy 2009) | Worst-Case Scenario (Hypothetical Super Typhoon) |\n| --- | --- | --- |\n| **Batayan** | Epekto ng Bagyong Pepeng / Ondoy (2009) | **Super Typhoon >220 km/h** na may bugsong **250 km/h** (TCWS #4 scenario) |\n| **Apektadong Populasyon** | 285,531 | **407,251** (tinataya) |\n| **Nasawi** | 70 | **100** (tinataya) |\n| **Nasugatan** | 40 | **58** (tinataya) |\n| **Nawawala** | 8 | **12** (tinataya) |\n| **Apektadong Bahay** | 395 | **600** (tinataya) |\n| **Kuryente / Imprastraktura** | Malawakang brownout at road slips | **100% ng mga barangay walang kuryente** |\n\n*Mahalaga: Ang Super Typhoon scenario ay **hypothetical planning assumption** lamang at hindi kasalukuyang taya ng panahon.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 4 - Hydrometeorological Hazard Scenario Generation",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "id": "baguio-hydromet-cdra-exposure",
+      "prompts": [
+        "How many people are exposed to landslides and flooding in Baguio CDRA Table 5?",
+        "What does Table 5 of the Baguio Hydrometeorological Contingency Plan show?",
+        "Which barangays have the highest exposed population in the Baguio hydromet plan?",
+        "Ilang tao ang exposed sa landslide at baha sa Baguio Hydrometeorological Plan?",
+        "Buod ng Table 5 ng Baguio Hydrometeorological Contingency Plan"
+      ],
+      "answers": {
+        "en": "**Table 5** of the **Baguio City Hydrometeorological Contingency Plan (November 2025)** summarizes the **Climate and Disaster Risk Assessment (CDRA) exposed population** for rain-induced **Landslide** and/or **Flooding**:\n\n- **Total Documented Exposure:** **83,975 exposed individuals** across **60 documented barangays**.\n- **Highest Documented Barangay Exposure Counts (examples from Table 5):**\n  - **Irisan:** 9,367 (Landslide)\n  - **City Camp Central:** 3,082 (Landslide & Flooding)\n  - **Camp 8:** 2,736 (Landslide)\n  - **Balsigan:** 2,284 (Landslide)\n  - **Asin Road:** 1,567 (Landslide)\n\n*Note: Table 5 exposure figures describe specific hazard-exposed populations/zones within listed barangays, not whole-barangay safety clearances; an unlisted barangay does not automatically mean zero hazard. Ask about any specific barangay name to check its full worksheet profile and Table 5 exposure.*",
+        "fil": "Ipinapakita ng **Table 5** ng **Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025)** ang **CDRA exposed population** sa **Landslide** at/o **Pagbaha**:\n\n- **Kabuuang Dokumentadong Exposure:** **83,975 indibidwal** sa **60 nakalistang barangay**.\n- **Mga Halimbawa ng Pinakamatataas na Bilang:**\n  - **Irisan:** 9,367 (Landslide)\n  - **City Camp Central:** 3,082 (Landslide at Pagbaha)\n  - **Camp 8:** 2,736 (Landslide)\n  - **Balsigan:** 2,284 (Landslide)\n  - **Asin Road:** 1,567 (Landslide)\n\n*Paalala: Tumutukoy ang mga bilang na ito sa mga exposed zone sa loob ng barangay at hindi safety clearance para sa buong barangay.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 5 - Summary of Exposed Population per Barangay (CDRA)",
+          "page": 21
+        }
+      ]
+    },
+    {
+      "id": "baguio-hydromet-response-clusters",
+      "prompts": [
+        "What are the response clusters in the Baguio Hydrometeorological Contingency Plan?",
+        "Who leads each response cluster for typhoons and floods in Baguio?",
+        "List the 8 hydromet response clusters in Baguio City",
+        "Ano ang mga response cluster sa Baguio Hydrometeorological Contingency Plan?",
+        "Sino ang namumuno sa mga response cluster sa bagyo at baha sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio City Hydrometeorological Contingency Plan (November 2025, Table 6)** organizes typhoon, landslide, and flood response into **8 Response Clusters**:\n\n| Response Cluster | Lead Office |\n| --- | --- |\n| **1. Health** | City Health Services Office (**CHSO**) |\n| **2. Evacuation Management / CCCM / FNFI / IDP Protection** | City Social Welfare and Development Office (**CSWDO**) |\n| **3. Logistics** | **CDRRMO** |\n| **4. Emergency Telecommunications** | **CDRRMO** |\n| **5. Search, Rescue, and Retrieval (SRR)** | Bureau of Fire Protection (**BFP**) |\n| **6. Law and Order** | Baguio City Police Office (**BCPO**) |\n| **7. Management of the Dead and Missing** | **DILG-BAGUIO** |\n| **8. Infrastructure** | City Engineering Office (**CEO**) |\n\n*Reference: Baguio City Hydrometeorological Contingency Plan (November 2025, Table 6).*",
+        "fil": "Nakaayos sa **8 Response Clusters** ang pagtugon sa bagyo, baha, at landslide sa **Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025, Table 6)**:\n\n| Response Cluster | Nangungunang Opisina |\n| --- | --- |\n| **1. Health** | **CHSO** |\n| **2. Evacuation Management / CCCM / FNFI / IDP Protection** | **CSWDO** |\n| **3. Logistics** | **CDRRMO** |\n| **4. Emergency Telecommunications** | **CDRRMO** |\n| **5. Search, Rescue, and Retrieval (SRR)** | **BFP** |\n| **6. Law and Order** | **BCPO** |\n| **7. Management of the Dead and Missing** | **DILG-BAGUIO** |\n| **8. Infrastructure** | **CEO** |\n\n*Sanggunian: Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025, Table 6).*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 6 - Hydrometeorological Response Clusters and Lead Agencies",
+          "page": 26
+        }
+      ]
+    }
+  ]
+}

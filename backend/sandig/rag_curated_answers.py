@@ -8,10 +8,14 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
-from sandig.llm_rag_safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
+from sandig.llm_rag_safety import CURRENT, DATA_DIR, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
 
 SOURCE_DOWNLOADS_DIR = DATA_DIR / 'source-downloads'
 DICTIONARY_DIR = SOURCE_DOWNLOADS_DIR / 'dictionary'
+_PERSONAL_OR_CLEARANCE = re.compile(
+    r'\b(?:my (?:house|home|area|road|location)|near me|safe|unsafe|ligtas|open|bukas|'
+    r'passable|road closures?|safe routes?|dito|bahay ko|lugar namin)\b'
+)
 
 
 class BilingualAnswer(BaseModel):
@@ -186,7 +190,9 @@ def match_curated_answer(
         return route, store.fallbacks[route]
     text = normalize_query(message)
     restricted = route == 'weather_now' or (route == 'unverified' and (
-        LOCAL.search(text) or LOCAL_CONTEXT.search(text) or (local_places and local_places.search(text))
+        _PERSONAL_OR_CLEARANCE.search(text)
+        or LOCAL_CONTEXT.search(text)
+        or (local_places and local_places.search(text))
         or CURRENT.search(text)
     ))
     if not restricted:

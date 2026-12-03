@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "id": "baguio-earthquake-plan-goal",
+      "prompts": [
+        "What is the goal of the Baguio Earthquake Contingency Plan?",
+        "What are the objectives of the Baguio Earthquake Contingency Plan?",
+        "Summarize the Baguio Earthquake Contingency Plan",
+        "Ano ang layunin ng Baguio Earthquake Contingency Plan?",
+        "Buod ng Baguio Earthquake Contingency Plan"
+      ],
+      "answers": {
+        "en": "The **Baguio City Contingency Plan for Earthquake (November 2025, Chapter II)** aims to establish an effective, efficient, and immediate response mechanism to protect lives, properties, and the environment, reduce casualties, and contain infrastructure damage following a major earthquake.\n\n### Seven Core Objectives\n1. Conduct rapid **Damage Assessment and Needs Analysis (DANA)**.\n2. Execute immediate **evacuation** of affected communities.\n3. Deliver **Camp Coordination and Camp Management (CCCM)** and **Food and Non-Food Items (FNFI)**.\n4. Deploy **Search, Rescue, and Retrieval (SRR)** operations.\n5. Provide rapid **emergency medical intervention** and hospital surge support.\n6. Maintain **law and order** and secure critical lifelines.\n7. Activate the **Emergency Operations Center (EOC)**, **Incident Management Team (IMT)**, and the **8 response clusters**.\n\n*Reference: Baguio City Earthquake Contingency Plan (November 2025) — planning document, not an active incident report.*",
+        "fil": "Layunin ng **Baguio City Contingency Plan for Earthquake (Nobyembre 2025, Chapter II)** na magtatag ng mabilis at maayos na mekanismo ng pagtugon upang maprotektahan ang buhay, ari-arian, at kapaligiran, mabawasan ang bilang ng biktima, at malimitahan ang pinsala sa imprastraktura.\n\n### Pitong Pangunahing Layunin\n1. Mabilis na **Damage Assessment and Needs Analysis (DANA)**.\n2. Agarang **paglikas (evacuation)** ng mga apektadong komunidad.\n3. **Camp Coordination and Camp Management (CCCM)** at pamamahagi ng **pagkain at non-food items (FNFI)**.\n4. **Search, Rescue, and Retrieval (SRR)**.\n5. Agarang **tulong medikal**.\n6. Pagpapanatili ng **kaayusan at seguridad (law and order)**.\n7. Pag-activate ng **EOC**, **IMT**, at ng **8 response clusters**.\n\n*Sanggunian: Baguio City Earthquake Contingency Plan (Nobyembre 2025) — dokumentong pang-plano lamang.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Chapter II - Goal and General Objectives",
+          "page": 16
+        }
+      ]
+    },
+    {
+      "id": "baguio-earthquake-faults",
+      "prompts": [
+        "What fault lines affect Baguio City?",
+        "What are the earthquake faults near Baguio?",
+        "Which faults are listed in the Baguio Earthquake Contingency Plan?",
+        "Ano ang mga fault line malapit sa Baguio City?",
+        "Mga fault line na nakakaapekto sa Baguio"
+      ],
+      "answers": {
+        "en": "The **Baguio City Earthquake Contingency Plan (November 2025, Chapter I)** documents several **Philippine Fault Zone splays** and local geological structures affecting Baguio City:\n\n- **Major Regional Fault Splays:** **Digdig Fault** (source of the July 16, 1990 Luzon earthquake), **Tuba River Fault** (also cited with the Tuba/Tebbo Fault worst-case scenario), **Pugo Fault**, and **Antamok Mines** fault structures.\n- **Documented Local Faults:** Fault traces noted near **Mines View Park** and the **Baguio General Hospital (BGH)** area.\n- **Suspect NW-Trending Fault Lineaments:** Mapped across **San Vicente**, **Camp John Hay**, and **Loakan**.\n\nBecause of these nearby active fault systems and mountain topography, **all 129 barangays in the provisional Baguio hazard worksheet carry High to Very High seismic ratings**.\n\n*Note: For official active fault distance verification on a specific property, consult **DOST-PHIVOLCS** / **HazardHunterPH**.*",
+        "fil": "Tinutukoy sa **Baguio City Earthquake Contingency Plan (Nobyembre 2025, Chapter I)** ang mga sangay ng **Philippine Fault Zone** at lokal na fault na nakakaapekto sa Baguio City:\n\n- **Mga Pangunahing Regional Fault Splays:** **Digdig Fault** (pinagmulan ng lindol noong Hulyo 16, 1990), **Tuba River Fault** (kasama ang Tuba/Tebbo Fault scenario), **Pugo Fault**, at mga fault sa **Antamok Mines**.\n- **Mga Dokumentadong Lokal na Fault:** Sa paligid ng **Mines View Park** at **Baguio General Hospital (BGH)**.\n- **Pinaghihinalaang NW-Trending Fault Lineaments:** Sa **San Vicente**, **Camp John Hay**, at **Loakan**.\n\nDahil sa mga ito, **lahat ng 129 barangay** sa Baguio worksheet ay may **High hanggang Very High** na seismic rating. Para sa opisyal na sukat ng distansya ng isang lote mula sa fault, kumonsulta sa **DOST-PHIVOLCS** / **HazardHunterPH**."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Chapter I - Background, Geology and Fault Systems",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "baguio-earthquake-scenarios",
+      "prompts": [
+        "What are the earthquake scenarios in the Baguio Earthquake Contingency Plan?",
+        "What is the worst case earthquake scenario for Baguio City?",
+        "Compare the 1990 earthquake and worst case scenario in Baguio",
+        "Ano ang mga earthquake scenario sa Baguio Earthquake Contingency Plan?",
+        "Ano ang worst case earthquake scenario para sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio City Earthquake Contingency Plan (November 2025, Table 3)** models two planning scenarios (historical vs. hypothetical worst-case):\n\n| Scenario Metric | Bad Scenario (July 16, 1990 Historical) | Worst-Case Scenario (Hypothetical Tuba/Tebbo Fault) |\n| --- | --- | --- |\n| **Trigger / Intensity** | July 16, 1990 Luzon Earthquake | **Magnitude 7.2–7.4 / Intensity 9** (~45 seconds shaking) |\n| **Affected Population** | 222,000 | **366,358** (entire city population) |\n| **Fatalities (Projected/Historical)** | 408 dead | **3,500** projected (~1% of population) |\n| **Injured** | 1,102 injured | **25,000** projected |\n| **Missing** | 167 missing | **350** projected |\n| **Lifeline Impacts** | Total blackout; all access roads impassable | Road cuts/isolation; widespread power and water outage |\n\n*Important: The worst-case figures are **hypothetical planning assumptions** used to size emergency response resources, not predictions or actual incident reports.*",
+        "fil": "May dalawang planning scenario sa **Baguio City Earthquake Contingency Plan (Nobyembre 2025, Table 3)**:\n\n| Sukatan | Bad Scenario (Hulyo 16, 1990) | Worst-Case Scenario (Hypothetical Tuba/Tebbo Fault) |\n| --- | --- | --- |\n| **Sanhi / Lakas** | Lindol noong Hulyo 16, 1990 | **Magnitude 7.2–7.4 / Intensity 9** (~45 segundong pagyanig) |\n| **Apektadong Populasyon** | 222,000 | **366,358** (buong populasyon ng lungsod) |\n| **Nasawi** | 408 | **3,500** (tinatayang ~1%) |\n| **Nasugatan** | 1,102 | **25,000** (tinataya) |\n| **Nawawala** | 167 | **350** (tinataya) |\n| **Epekto sa Imprastraktura** | Total blackout; hindi madaanan ang mga kalsada | Naputol na kalsada; malawakang kawalan ng kuryente at tubig |\n\n*Mahalaga: Ang worst-case scenario ay **hypothetical planning assumption** lamang para sa paghahanda, hindi prediksyon o totoong ulat ng sakuna.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 3 - Earthquake Scenario Generation (Bad vs. Worst Case)",
+          "page": 11
+        }
+      ]
+    },
+    {
+      "id": "baguio-earthquake-response-clusters",
+      "prompts": [
+        "What are the response clusters in the Baguio Earthquake Contingency Plan?",
+        "Who leads each response cluster for an earthquake in Baguio?",
+        "List the 8 earthquake response clusters in Baguio City",
+        "Ano ang mga response cluster sa Baguio Earthquake Contingency Plan?",
+        "Sino ang namumuno sa mga response cluster sa lindol sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio City Earthquake Contingency Plan (November 2025, Table 5)** organizes emergency operations into **8 Response Clusters**, each led by a designated city/national office:\n\n| Response Cluster | Lead Office |\n| --- | --- |\n| **1. Health** | City Health Services Office (**CHSO**) |\n| **2. Camp Coordination, Camp Management, FNFI & IDP Protection** | City Social Welfare and Development Office (**CSWDO**) |\n| **3. Logistics** | City Disaster Risk Reduction and Management Office (**CDRRMO**) |\n| **4. Emergency Telecommunications** | **CDRRMO** |\n| **5. Search, Rescue, and Retrieval (SRR)** | Bureau of Fire Protection – Baguio City Fire Station (**BFP-BCFS**) |\n| **6. Infrastructure** | City Engineering Office (**CEO**) |\n| **7. Law and Order** | Baguio City Police Office (**BCPO**) |\n| **8. Management of the Dead and Missing** | **DILG-BAGUIO** |\n\n*Reference: Baguio City Earthquake Contingency Plan (November 2025, Table 5).*",
+        "fil": "Nakaayos sa **8 Response Clusters** ang pagtugon sa lindol sa **Baguio City Earthquake Contingency Plan (Nobyembre 2025, Table 5)**:\n\n| Response Cluster | Nangungunang Opisina |\n| --- | --- |\n| **1. Health** | City Health Services Office (**CHSO**) |\n| **2. CCCM, FNFI & IDP Protection** | City Social Welfare and Development Office (**CSWDO**) |\n| **3. Logistics** | **CDRRMO** |\n| **4. Emergency Telecommunications** | **CDRRMO** |\n| **5. Search, Rescue, and Retrieval (SRR)** | **BFP-BCFS** |\n| **6. Infrastructure** | City Engineering Office (**CEO**) |\n| **7. Law and Order** | Baguio City Police Office (**BCPO**) |\n| **8. Management of the Dead and Missing** | **DILG-BAGUIO** |\n\n*Sanggunian: Baguio City Earthquake Contingency Plan (Nobyembre 2025, Table 5).*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 5 - Response Clusters and Lead Agencies",
+          "page": 17
+        }
+      ]
+    }
+  ]
+}

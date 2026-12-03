@@ -1,0 +1,196 @@
+{
+  "entries": [
+    {
+      "id": "baguio-ldrrm-vision-thematic-areas",
+      "prompts": [
+        "What is the Baguio LDRRM Plan vision and thematic areas?",
+        "What are the 4 thematic areas of the Baguio LDRRM Plan?",
+        "What are the thematic areas in the Baguio LDRRM Plan 2023-2025?",
+        "Ano ang vision at apat na thematic areas ng Baguio LDRRM Plan?",
+        "Baguio LDRRM Plan thematic areas"
+      ],
+      "answers": {
+        "en": "The **Baguio Local Disaster Risk Reduction and Management (LDRRM) Plan 2023–2025** adopts the vision:\n\n> *\"Safer, adaptive, and disaster-resilient Baguio City towards sustainable development.\"*\n\nIts programs are organized under **4 DRRM Thematic Areas** grouped into **3 Key Result Areas (KRAs)**:\n\n| Thematic Area | Core Focus |\n| --- | --- |\n| **1. Disaster Prevention and Mitigation** | Hazard mapping, land-use and building risk reduction, flood/slope mitigation, and reducing exposure. |\n| **2. Disaster Preparedness** | Early warning systems, community training, contingency plans, stockpiling, and evacuation readiness. |\n| **3. Disaster Response** | Emergency Operations Center (EOC), Incident Management Team (IMT), search and rescue, evacuation management, and relief clusters. |\n| **4. Disaster Rehabilitation and Recovery** | Post-disaster damage assessment, lifeline restoration, livelihood recovery, and *Build Back Better* reconstruction. |\n\n*Reference: Baguio LDRRM Plan 2023–2025 (planning document, not a live budget or current operations report).*",
+        "fil": "Ang vision ng **Baguio Local Disaster Risk Reduction and Management (LDRRM) Plan 2023–2025** ay:\n\n> *\"Safer, adaptive, and disaster-resilient Baguio City towards sustainable development.\"*\n\nNakaayos ang mga programa nito sa **4 na Thematic Area ng DRRM**:\n\n| Thematic Area | Pangunahing Pokus |\n| --- | --- |\n| **1. Disaster Prevention and Mitigation** | Hazard mapping, pagbabawas ng panganib sa baha at pagguho ng lupa, at ligtas na paggamit ng lupa. |\n| **2. Disaster Preparedness** | Early warning, pagsasanay sa komunidad, contingency plans, at kahandaan sa paglikas. |\n| **3. Disaster Response** | Emergency Operations Center (EOC), Incident Management Team (IMT), search and rescue, pamamahala ng evacuation, at relief clusters. |\n| **4. Disaster Rehabilitation and Recovery** | Pagtatasa ng pinsala, pagbabalik ng serbisyo at kabuhayan, at *Build Back Better* na pagbabangon. |\n\n*Sanggunian: Baguio LDRRM Plan 2023–2025 (dokumentong pang-plano lamang).*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 5.1 - LDRRM Plan Vision, Key Result Areas and Thematic Areas",
+          "page": 93
+        }
+      ]
+    },
+    {
+      "id": "baguio-population-top-barangays",
+      "prompts": [
+        "What is the population of Baguio City?",
+        "What are the most populated barangays in Baguio City?",
+        "Top 10 most populated barangays in Baguio",
+        "Ano ang populasyon ng Baguio City?",
+        "Alin ang pinakamaraming populasyon na barangay sa Baguio?"
+      ],
+      "answers": {
+        "en": "According to the **2020 PSA Census** cited in the **Baguio LDRRM Plan 2023–2025 (Table 1.1)**, Baguio City has a total population of **366,358** across **129 barangays** (363,151 household population, 3,302 institutional population, and 95 overseas/abroad), growing at **1.26% per year** (2015–2020).\n\n### Top 10 Most Populated Barangays (36.5% of the City)\n\n| Rank | Barangay | 2020 Population | Share of City |\n| --- | --- | --- | --- |\n| 1 | **Irisan** | 36,562 | 10.0% |\n| 2 | **Camp 7** | 13,875 | 3.8% |\n| 3 | **Asin Road** | 13,823 | 3.8% |\n| 4 | **Bakakeng Central** | 13,092 | 3.6% |\n| 5 | **Loakan Proper** | 12,006 | 3.3% |\n| 6 | **Bakakeng North** | 10,867 | 3.0% |\n| 7 | **San Luis Village** | 8,981 | 2.5% |\n| 8 | **Pinsao Proper** | 8,361 | 2.3% |\n| 9 | **Gibraltar** | 8,043 | 2.2% |\n| 10 | **Fairview Village** | 7,984 | 2.2% |\n\n*You can also ask about any specific Baguio barangay (for example, \"Tell me about Camp 7\") to view its 2020 population and provisional hazard profile.*",
+        "fil": "Ayon sa **2020 PSA Census** na binanggit sa **Baguio LDRRM Plan 2023–2025 (Table 1.1)**, ang kabuuang populasyon ng Baguio City ay **366,358** sa **129 barangay** (growth rate na **1.26% bawat taon** mula 2015–2020).\n\n### Top 10 Barangay na May Pinakamalaking Populasyon (36.5% ng Lungsod)\n\n| Ranggo | Barangay | Populasyon (2020) | Bahagi ng Lungsod |\n| --- | --- | --- | --- |\n| 1 | **Irisan** | 36,562 | 10.0% |\n| 2 | **Camp 7** | 13,875 | 3.8% |\n| 3 | **Asin Road** | 13,823 | 3.8% |\n| 4 | **Bakakeng Central** | 13,092 | 3.6% |\n| 5 | **Loakan Proper** | 12,006 | 3.3% |\n| 6 | **Bakakeng North** | 10,867 | 3.0% |\n| 7 | **San Luis Village** | 8,981 | 2.5% |\n| 8 | **Pinsao Proper** | 8,361 | 2.3% |\n| 9 | **Gibraltar** | 8,043 | 2.2% |\n| 10 | **Fairview Village** | 7,984 | 2.2% |"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 1.1 - Population and Top 10 Most Populated Barangays (2020 PSA Census)",
+          "page": 11
+        }
+      ]
+    },
+    {
+      "id": "baguio-density-land-area",
+      "prompts": [
+        "What are the most densely populated barangays in Baguio?",
+        "What is the land area and population density of Baguio City?",
+        "Top 10 densest barangays in Baguio",
+        "Ano ang land area at population density ng Baguio City?",
+        "Alin ang pinakamasikip na barangay sa Baguio?"
+      ],
+      "answers": {
+        "en": "According to the **Baguio LDRRM Plan 2023–2025 (Table 1.2)**, Baguio City has a land area of **57.7 km²** and an average population density of **6,370 persons per km²**.\n\n### Top 10 Most Densely Populated Barangays\n\n| Rank | Barangay | Density (persons/hectare) |\n| --- | --- | --- |\n| 1 | **San Antonio Village** | 1,183 / ha |\n| 2 | **City Camp Central** | 673 / ha |\n| 3 | **Market Subdivision Upper** | 643 / ha |\n| 4 | **Quirino Hill Lower** | 564 / ha |\n| 5 | **Sanitary Camp South** | 468 / ha |\n| 6 | **City Camp Proper** | 430 / ha |\n| 7 | **Padre Zamora** | 401 / ha |\n| 8 | **Rock Quarry Upper** | 399 / ha |\n| 9 | **Slaughter House Area** | 375 / ha |\n| 10 | **Aurora Hill South Central** | 372 / ha |\n\nHigh density increases disaster exposure and evacuation demand during earthquakes, fires, and heavy rainfall.",
+        "fil": "Ayon sa **Baguio LDRRM Plan 2023–2025 (Table 1.2)**, ang sukat ng lupa ng Baguio City ay **57.7 km²** na may karaniwang population density na **6,370 katao bawat km²**.\n\n### Top 10 Barangay na May Pinakamataas na Population Density\n\n| Ranggo | Barangay | Density (katao/ektarya) |\n| --- | --- | --- |\n| 1 | **San Antonio Village** | 1,183 / ha |\n| 2 | **City Camp Central** | 673 / ha |\n| 3 | **Market Subdivision Upper** | 643 / ha |\n| 4 | **Quirino Hill Lower** | 564 / ha |\n| 5 | **Sanitary Camp South** | 468 / ha |\n| 6 | **City Camp Proper** | 430 / ha |\n| 7 | **Padre Zamora** | 401 / ha |\n| 8 | **Rock Quarry Upper** | 399 / ha |\n| 9 | **Slaughter House Area** | 375 / ha |\n| 10 | **Aurora Hill South Central** | 372 / ha |"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 1.2 - Land Area and Top 10 Densest Barangays",
+          "page": 12
+        }
+      ]
+    },
+    {
+      "id": "baguio-rivers-drainage",
+      "prompts": [
+        "What are the major rivers in Baguio City?",
+        "What are the 4 major river basins in Baguio?",
+        "Describe Baguio City drainage and river catchments",
+        "Ano ang mga pangunahing ilog sa Baguio City?",
+        "Mga ilog at drainage basin ng Baguio"
+      ],
+      "answers": {
+        "en": "The **Baguio LDRRM Plan 2023–2025** identifies **4 major river and drainage catchments** radiating from Baguio City:\n\n| River / Catchment | Direction & Outflow |\n| --- | --- |\n| **Balili River** | Drains **north** toward La Trinidad and the **Bauang River** basin. |\n| **Bued River** | Drains **south** toward Kennon Road and the **Patalan River / Lingayen Gulf**. |\n| **Galiano River** | Drains **west** toward the **Aringay River** basin. |\n| **Ambalanga River** | Drains **east** toward Itogon and the **Agno River** basin. |\n\nThe plan also notes the **Balili sewerage network** (~69 km of sewer lines) and the **Balili Sewage Treatment Plant (STP)** with a capacity of **8,600 m³/day**.",
+        "fil": "Tinutukoy sa **Baguio LDRRM Plan 2023–2025** ang **4 na pangunahing ilog at drainage catchment** na dumadaloy palabas ng Baguio City:\n\n| Ilog / Catchment | Direksyon at Daluyan |\n| --- | --- |\n| **Balili River** | Dumadaloy **pahilaga** patungong La Trinidad at **Bauang River**. |\n| **Bued River** | Dumadaloy **patimog** patungong **Patalan River / Lingayen Gulf**. |\n| **Galiano River** | Dumadaloy **pakanluran** patungong **Aringay River**. |\n| **Ambalanga River** | Dumadaloy **pasilangan** patungong Itogon at **Agno River**. |\n\nBinabanggit din sa plano ang **Balili sewerage network** (~69 km) at ang **Balili Sewage Treatment Plant (STP)** na may kapasidad na **8,600 m³/araw**."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "River Systems, Drainage Catchments and Sewerage Infrastructure",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "baguio-hospitals-list",
+      "prompts": [
+        "What are the hospitals in Baguio City?",
+        "List of hospitals in Baguio from the LDRRM Plan",
+        "How many hospitals and hospital beds are in Baguio City?",
+        "Ano ang mga ospital sa Baguio City?",
+        "Listahan ng mga ospital sa Baguio"
+      ],
+      "answers": {
+        "en": "The **Baguio LDRRM Plan 2023–2025 (Table 1.12, inventory as of December 2021)** lists **7 hospitals** with a combined planning capacity of **988 beds**:\n\n### Government Hospitals\n- **Baguio General Hospital and Medical Center (BGHMC)** — Level 4, **500 beds**\n- **Fort del Pilar Station Hospital (PMA)** — Level 2, **50 beds**\n\n### Private & Specialty Hospitals\n- **Saint Louis University (SLU) Hospital of the Sacred Heart** — Level 4, **120 beds**\n- **Notre Dame de Chartres Hospital** — Level 3, **125 beds**\n- **Pines City Doctors' Hospital** — Level 3, **110 beds**\n- **Baguio Medical Center** — Level 2, **36 beds**\n- **Roseville Rehabilitation Complex** — Special, **20 beds**\n\n*Note: This is a historical planning inventory (December 2021), not live bed availability or ER status. In a life-threatening emergency, call **911**.*",
+        "fil": "Sa **Baguio LDRRM Plan 2023–2025 (Table 1.12, imbentaryo noong Disyembre 2021)**, nakalista ang **7 ospital** na may kabuuang **988 kama**:\n\n### Pampublikong Ospital\n- **Baguio General Hospital and Medical Center (BGHMC)** — Level 4, **500 kama**\n- **Fort del Pilar Station Hospital (PMA)** — Level 2, **50 kama**\n\n### Pribado at Espesyal na Ospital\n- **Saint Louis University (SLU) Hospital of the Sacred Heart** — Level 4, **120 kama**\n- **Notre Dame de Chartres Hospital** — Level 3, **125 kama**\n- **Pines City Doctors' Hospital** — Level 3, **110 kama**\n- **Baguio Medical Center** — Level 2, **36 kama**\n- **Roseville Rehabilitation Complex** — Special, **20 kama**\n\n*Paalala: Makasaysayang talaan ito (Disyembre 2021) at hindi live bed availability. Sa agarang emergency, tumawag sa **911**.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 1.12 - List of Hospitals in Baguio City (as of December 2021)",
+          "page": 30
+        }
+      ]
+    },
+    {
+      "id": "baguio-district-health-centers",
+      "prompts": [
+        "What are the district health centers in Baguio City?",
+        "How many district health centers does Baguio have?",
+        "List of Baguio health centers",
+        "Ano ang mga district health center sa Baguio City?",
+        "Ilan ang health center sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio LDRRM Plan 2023–2025 (Table 1.13, as of December 2022)** lists **16 District Health Centers** operated across the city:\n\n1. **Asin**\n2. **Atab**\n3. **Atok Trail**\n4. **Aurora Hill**\n5. **Campo Filipino**\n6. **City Camp**\n7. **Engineers Hill**\n8. **Irisan**\n9. **Loakan**\n10. **Lucban**\n11. **Mines View**\n12. **Pacdal**\n13. **Pinsao**\n14. **Quezon Hill**\n15. **Quirino Hill**\n16. **Scout Barrio**\n\n*Note: This is a planning inventory as of December 2022, not live clinic hours or operating status.*",
+        "fil": "Nakalista sa **Baguio LDRRM Plan 2023–2025 (Table 1.13, noong Disyembre 2022)** ang **16 na District Health Center** sa lungsod:\n\n1. **Asin**\n2. **Atab**\n3. **Atok Trail**\n4. **Aurora Hill**\n5. **Campo Filipino**\n6. **City Camp**\n7. **Engineers Hill**\n8. **Irisan**\n9. **Loakan**\n10. **Lucban**\n11. **Mines View**\n12. **Pacdal**\n13. **Pinsao**\n14. **Quezon Hill**\n15. **Quirino Hill**\n16. **Scout Barrio**\n\n*Paalala: Talaan ito mula sa LDRRM Plan (Disyembre 2022) at hindi nagkukumpirma ng oras ng pagbubukas.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 1.13 - District Health Centers in Baguio City (as of December 2022)",
+          "page": 30
+        }
+      ]
+    },
+    {
+      "id": "baguio-evacuation-centers-inventory",
+      "prompts": [
+        "What are the evacuation centers in Baguio City?",
+        "What are the major evacuation centers in Baguio?",
+        "List of Baguio evacuation facilities in the LDRRM Plan",
+        "Ano ang mga evacuation center sa Baguio City?",
+        "Saan ang mga evacuation center sa Baguio?"
+      ],
+      "answers": {
+        "en": "The **Baguio LDRRM Plan 2023–2025 (Table 1.14, as of December 2022)** identifies three tiers of designated evacuation facilities in the city:\n\n1. **2 Major Dedicated Evacuation Centers:**\n   - **Lower Rock Quarry** Evacuation Center\n   - **Aurora Hill** Evacuation Center\n2. **65 CSWDO-Identified Temporary Facilities & Schools**, including major venues such as the **Baguio Athletic Bowl**, **Baguio Convention Center**, **PFVR Gymnasium**, **Teachers' Camp**, **Baguio City National High School**, and **Irisan National High School**.\n3. **Barangay Covered Courts** across Baguio's 129 barangays.\n\n*Important: This is a historical planning inventory (December 2022). It does not confirm which evacuation centers are activated or accepting evacuees during a live incident — always follow Baguio City CDRRMO, CSWDO, and barangay announcements.*",
+        "fil": "Tinutukoy sa **Baguio LDRRM Plan 2023–2025 (Table 1.14, noong Disyembre 2022)** ang tatlong antas ng evacuation facilities sa lungsod:\n\n1. **2 Pangunahing Evacuation Center:**\n   - **Lower Rock Quarry** Evacuation Center\n   - **Aurora Hill** Evacuation Center\n2. **65 Pansamantalang Pasilidad at Paaralan (CSWDO)**, kabilang ang **Baguio Athletic Bowl**, **Baguio Convention Center**, **PFVR Gymnasium**, **Teachers' Camp**, **Baguio City National High School**, at **Irisan National High School**.\n3. **Mga Barangay Covered Court** sa mga barangay ng Baguio.\n\n*Mahalaga: Talaang pang-plano ito (Disyembre 2022) at hindi nagkukumpirma kung alin ang aktibo sa oras ng sakuna. Sundin ang opisyal na abiso ng Baguio City CDRRMO, CSWDO, at inyong barangay.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 1.14 - Inventory of Evacuation Centers and Temporary Shelters (as of December 2022)",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "id": "baguio-climate-landslide-exposure",
+      "prompts": [
+        "How many typhoons affect Baguio City each year?",
+        "How much of Baguio City is affected by landslides?",
+        "What is the climate and landslide profile of Baguio City?",
+        "Ilang bagyo ang tumatama sa Baguio bawat taon?",
+        "Gaano kalaki ang bahagi ng Baguio na apektado ng landslide?"
+      ],
+      "answers": {
+        "en": "According to the **Baguio LDRRM Plan 2023–2025 (Hazard Profile)**:\n\n- **Tropical Cyclones:** Baguio City experiences an average of **5 tropical cyclones per year** (excluding southwest monsoon / *habagat* rain events).\n- **Landslide Susceptibility:** Because of its steep mountain terrain, fractured geology, and intense rainfall, **landslides highly affect about 78% of Baguio City's total land surface**.\n- **Compounding Hazards:** Intense rains from typhoons and monsoon troughs frequently trigger both rain-induced landslides and localized sinkhole/drainage flooding, while seismic activity can trigger earthquake-induced slope failures.\n\n*Reference: Baguio LDRRM Plan 2023–2025 (historical hazard profile, not a parcel-level engineering assessment).*",
+        "fil": "Ayon sa **Baguio LDRRM Plan 2023–2025 (Hazard Profile)**:\n\n- **Mga Bagyo:** Nakakaranas ang Baguio City ng humigit-kumulang **5 bagyo bawat taon** (hindi pa kasama ang ulan mula sa *habagat*).\n- **Landslide Susceptibility:** Dahil sa matatarik na dalisdis at malalakas na ulan, **humigit-kumulang 78% ng kabuuang lawak ng lupa ng Baguio ay mataas ang panganib sa pagguho ng lupa (landslide)**.\n- **Magkakaugnay na Panganib:** Ang malakas na ulan ay maaaring magdulot ng landslide at pagbaha sa mga sinkhole/drainage, habang ang lindol ay maaari ring magpabagsak ng lupa.\n\n*Sanggunian: Baguio LDRRM Plan 2023–2025 (makasaysayang profile ng panganib lamang).*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Climate, Tropical Cyclones and Landslide Susceptibility",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}
