@@ -12,7 +12,7 @@ import httpx
 from sandig.rag_catalog import ACTIVE, Manifest, connect
 from sandig.rag_index import OllamaEmbedder
 from sandig.rag_source_cli import open_collection
-from sandig.ollama_local import LocalModelError, require_local_model
+from sandig.llm_ollama import LocalModelError, require_local_model
 
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -247,7 +247,7 @@ def quotation_candidates(citations: list[dict], question: str = '') -> list[dict
 
 def quote_query(question: str, citations: list[dict]) -> tuple[list[str], int | None, set[str]]:
     """Use the same source-name/topic separation as passage retrieval."""
-    from sandig.local_rag import identity_words, source_query
+    from sandig.rag_local import identity_words, source_query
 
     documents = {}
     for index, citation in enumerate(citations, 1):
@@ -277,7 +277,7 @@ def quote_facets(question: str, citations: list[dict]) -> list[list[str]]:
     facet_question = re.sub(r'^\s*(?:according to|based on|in|from)\b[^,]+,\s*', '', question, flags=re.I)
     if ',' not in facet_question or definition_target(question):
         return []
-    from sandig.local_rag import retrieval_words
+    from sandig.rag_local import retrieval_words
 
     topic = set(quote_query(question, citations)[0])
     facets = []
@@ -295,7 +295,7 @@ def quote_body(text: str) -> str:
 
 def candidate_focus(text: str, facets: list[list[str]]) -> tuple[int | None, float]:
     """A leading topic heading outranks an incidental mention in another topic."""
-    from sandig.local_rag import retrieval_words
+    from sandig.rag_local import retrieval_words
 
     words = retrieval_words(quote_body(text))
     matches = []
@@ -321,7 +321,7 @@ def complete_enumeration(text: str, topic: list[str], count: int | None) -> bool
     """
     if count is None or not topic:
         return False
-    from sandig.local_rag import retrieval_words
+    from sandig.rag_local import retrieval_words
 
     wanted = set(topic)
     regions = []
@@ -361,7 +361,7 @@ def role_evidence_candidates(question: str, citations: list[dict], candidates: l
     Other question forms and role questions without this evidence keep the
     ordinary ranker, rather than guessing an acronym or a responsibility.
     """
-    from sandig.local_rag import retrieval_words
+    from sandig.rag_local import retrieval_words
 
     match = re.search(r'\bwhat\s+(?:does|do)\s+(.{1,180}?)\s+do\b', question, re.I)
     if not match:
@@ -419,7 +419,7 @@ def rank_quotation_candidates(question: str, citations: list[dict], candidates: 
     BM25/phrase matches distinguish answers inside those pages from headings
     and introductions; no additional embedding or external request is made.
     """
-    from sandig.local_rag import TOPIC_EXPANSIONS, retrieval_words
+    from sandig.rag_local import TOPIC_EXPANSIONS, retrieval_words
 
     topic, count, hard_sources = quote_query(question, citations)
     facets = quote_facets(question, citations)

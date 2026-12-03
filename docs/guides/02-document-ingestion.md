@@ -1,15 +1,15 @@
 # 02 - Index the bundled PDFs and barangay workbook
 
-This is the **current Document RAG workflow** implemented by [`local_rag.py`](../../backend/sandig/local_rag.py). It uses the local manifest, page/row extraction, Ollama embeddings, and embedded Chroma. It does not require PostgreSQL or the old publication wizard. The earlier approval workflow remains available as a [historical reference](legacy-postgresql-ingestion.md).
+This is the **current Document RAG workflow** implemented by [`rag_local.py`](../../backend/sandig/rag_local.py). It uses the local manifest, page/row extraction, Ollama embeddings, and embedded Chroma. It does not require PostgreSQL or the old publication wizard. The earlier approval workflow remains available as a [historical reference](legacy-postgresql-ingestion.md).
 
 ## Use the tracked knowledge sources
 
-Complete [setup](01-getting-started.md). The tracked `backend/source-downloads/` folder keeps the originals, workbook, manifest, and reviewed page-text sidecars together. The generated index at `private/index/` remains excluded from Git and is built on each machine. The catalog and citations link to originals through the authenticated backend and loopback-only Laravel asset proxy; originals are not placed in public static assets.
+Complete [setup](01-getting-started.md). The tracked `backend/data/source-downloads/` folder keeps the originals, workbook, manifest, stored dictionaries, and reviewed page-text sidecars together. The generated index at `private/index/` remains excluded from Git and is built on each machine. The catalog and citations link to originals through the authenticated backend and loopback-only Laravel asset proxy; originals are not placed in public static assets.
 
 The root environment selects the source location, local index, and embedding tag:
 
 ```dotenv
-SANDIG_KNOWLEDGE_MANIFEST=backend/source-downloads/manifest.json
+SANDIG_KNOWLEDGE_MANIFEST=backend/data/source-downloads/manifest.json
 SANDIG_LOCAL_INDEX_DIR=private/index
 SANDIG_EMBEDDING_MODEL=qwen3-embedding:0.6b
 ```
@@ -72,8 +72,8 @@ See the [README](../../README.md), [architecture](../architecture.md), and [fina
 
 ## Stored answers and source PDFs
 
-Reviewed FAQs live under `backend/data/answers/`, organized into three topic files (`core.json`, `baguio-preparedness.json`, `pagasa-guidance.json` — see [`backend/data/answers/README.md`](../../backend/data/answers/README.md)). Add an entry with English and Filipino answers, unique prompt aliases, and an official citation to the matching topic file (or a new JSON file under `backend/data/answers/`). The server loads nested JSON files at startup. Restart FastAPI after editing. A default RAG chat returns a matching stored answer without Ollama; questions that do not match can still go through local document RAG. With Web Search on, search links are supplementary and do not replace the stored answer.
+Reviewed FAQs live alongside their cited FEMA/Ready.gov PDFs (`ref_*.pdf`) under `backend/data/source-downloads/dictionary/`, organized into publisher-scoped `dict_*.json` files (`dict_core.json`, `dict_baguio_preparedness.json`, `dict_pagasa_guidance.json`, `dict_phivolcs_earthquake.json`, `dict_fema_preparedness.json` — see [`backend/data/source-downloads/dictionary/README.md`](../../backend/data/source-downloads/dictionary/README.md)). Add an entry with English and Filipino answers, unique prompt aliases, and an official citation to the matching topic file (or a new `dict_*.json` file under `backend/data/source-downloads/dictionary/`). The server loads nested JSON files at startup. Restart FastAPI after editing. A default RAG chat returns a matching stored answer without Ollama; questions that do not match can still go through local document RAG. With Web Search on, search links are supplementary and do not replace the stored answer.
 
 Add aliases for common variants. Matching handles missing or extra spaces and a single letter typo when there is one clear match; it does not guess between signal numbers. Keep current alerts and site-specific safety questions out of static entries.
 
-For a PDF that may be redistributed, retain the original file under `backend/source-downloads/dictionary/`, keep the official URL in the citation, and record `archive_path` (relative to `backend/source-downloads/`) and `archive_sha256` together. Keep the root of `backend/source-downloads/` reserved for files registered in `manifest.json` (and put indexed national reference archives under `backend/source-downloads/supplementary/`). On Windows, get the checksum with `Get-FileHash -Algorithm SHA256 <path-to-pdf>` and record it in lowercase. From the repo root, run `$env:PYTHONPATH='backend'; .\.venv\Scripts\python.exe -m pytest backend/tests/test_rag_curated_answers.py -q`. This checks the stored files, dictionary archives, manifest integrity, and answer routes; it does not publish an indexed document.
+For a PDF that may be redistributed, retain the original file under `backend/data/source-downloads/dictionary/` with a `ref_` prefix, keep the official URL in the citation, and record `archive_path` (relative to `backend/data/source-downloads/`) and `archive_sha256` together. Keep the root of `backend/data/source-downloads/` reserved for files registered in `manifest.json` (and put indexed national reference archives under `backend/data/source-downloads/supplementary/`). On Windows, get the checksum with `Get-FileHash -Algorithm SHA256 <path-to-pdf>` and record it in lowercase. From the repo root, run `$env:PYTHONPATH='backend'; .\.venv\Scripts\python.exe -m pytest backend/tests/test_rag_curated_answers.py -q`. This checks the stored files, dictionary archives, manifest integrity, and answer routes; it does not publish an indexed document.

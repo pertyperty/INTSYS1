@@ -5,10 +5,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from sandig.external import ExternalInformation
-from sandig.llmrag_api import create_app
-from sandig.llmrag_chat import RagChatEngine
-from sandig.safety import classify
+from sandig.llm_rag_external import ExternalInformation
+from sandig.llm_rag_api import create_app
+from sandig.llm_rag_chat import RagChatEngine
+from sandig.llm_rag_safety import classify
 
 
 TOKEN = 'test-service-token'
@@ -21,8 +21,8 @@ AUTH = {'Authorization': f'Bearer {TOKEN}'}
     ('http://127.0.0.1:11435', 'http://localhost:11436', 'http://localhost:11436'),
 ])
 def test_ollama_url_configuration_precedence_reaches_private_rag(monkeypatch, configured, explicit, expected):
-    from sandig import llmrag_api
-    from sandig.local_rag import LocalRagStore
+    from sandig import llm_rag_api
+    from sandig.rag_local import LocalRagStore
 
     if configured is None:
         monkeypatch.delenv('SANDIG_OLLAMA_URL', raising=False)
@@ -37,9 +37,9 @@ def test_ollama_url_configuration_precedence_reaches_private_rag(monkeypatch, co
         resolved.append(store.ollama_url)
         return store
 
-    monkeypatch.setattr(llmrag_api, 'LocalRagStore', capture_store)
+    monkeypatch.setattr(llm_rag_api, 'LocalRagStore', capture_store)
     # Exercise the default constructor path as well as an explicitly supplied engine.
-    llmrag_api.create_app(TOKEN, '', **({'rag_chat': engine} if explicit is not None else {}))
+    llm_rag_api.create_app(TOKEN, '', **({'rag_chat': engine} if explicit is not None else {}))
     assert resolved == [expected]
 
 
@@ -175,8 +175,8 @@ def test_semantic_retrieval_strict_gate_excludes_ineligible_docs(monkeypatch):
             return httpx.Response(200, json={'embeddings': [[0.1, 0.2, 0.3]]})
         raise AssertionError(f'Unexpected path {request.url.path}')
 
-    monkeypatch.setattr('sandig.llmrag_chat.connect', lambda *_a, **_kw: FakeConn())
-    monkeypatch.setattr('sandig.llmrag_chat.open_collection', lambda *_a, **_kw: FakeCollection())
+    monkeypatch.setattr('sandig.llm_rag_chat.connect', lambda *_a, **_kw: FakeConn())
+    monkeypatch.setattr('sandig.llm_rag_chat.open_collection', lambda *_a, **_kw: FakeCollection())
 
     engine = RagChatEngine(transport=httpx.MockTransport(fake_ollama))
     matches = engine.retrieve_semantic('postgresql://fake/db', 'Earthquake safety tips', 'earthquake', 'en', 3, strict_gate=True)
@@ -256,7 +256,7 @@ def test_unverified_local_and_official_warning_injects_safety_limitation_and_nev
 
 @pytest.mark.parametrize('allow_web_search,auto_web_search', [(False, False), (True, False), (False, True)])
 def test_llm_web_toggle_controls_prompt_context_without_private_document_rag(monkeypatch, allow_web_search, auto_web_search):
-    from sandig.local_rag import LocalRagStore
+    from sandig.rag_local import LocalRagStore
 
     captured = []
     searches = []

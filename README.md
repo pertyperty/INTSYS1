@@ -28,20 +28,26 @@ Install **Python 3.12**, **PHP 8.4.1 or newer** (8.5 tested), **Composer 2**, **
 
 The first setup downloads dependencies and approximately 2.6 GB of model weights. Complete this before the presentation. The models and indexed documents then run locally; web search is optional.
 
-The repository includes the knowledge sources under `backend/source-downloads/`: supplied PDFs, their page text, the completed workbook, source maps, verified supplementary references, provenance records, and a manifest. Cloning or pulling the repository supplies these inputs; a separate knowledge ZIP is not required. Confirm that `backend/source-downloads/manifest.json` exists. Keep the source files in this folder, not in `main/public/`.
+The repository includes all tracked knowledge sources under `backend/data/source-downloads/`: supplied PDFs, their page text, the completed workbook, source maps, verified supplementary references, stored Q&A dictionaries (`dictionary/`), provenance records, and a manifest. Cloning or pulling the repository supplies these inputs; a separate knowledge ZIP is not required. Confirm that `backend/data/source-downloads/manifest.json` exists. Keep the source files in this folder, not in `main/public/`.
 
 ```text
 SANDIG/
   backend/
-    source-downloads/      # tracked knowledge inputs
-      manifest.json
-      ... PDF and XLSX sources ...
-      maps/
+    data/
+      policy_safety.json           # deterministic emergency & routing policy
+      roster_baguio_barangays.tsv  # official PSA Baguio barangay roster
+      source-downloads/            # unified tracked knowledge inputs
+        manifest.json
+        ... PDF and XLSX sources ...
+        supplementary/
+        dictionary/                # dict_*.json answers & ref_*.pdf archives
+        maps/
+        provenance/
   docs/
   main/
   scripts/
   private/
-    index/                 # ignored by Git; generated local index
+    index/                         # ignored by Git; generated local index
 ```
 
 The supplied PDFs retain their original markings, including two marked Confidential Copy; source attribution and historical/provisional metadata are preserved. Model weights, generated vectors, local databases, sessions, credentials, and installed dependencies remain outside Git. Each machine still needs setup and a local index before the classroom demonstration.
@@ -103,7 +109,7 @@ Original PDFs, the XLSX and maps can be opened through the authenticated local b
 
 ## Update the workbook or documents
 
-Edit `backend/source-downloads/Barangay_Hazard_Risk_Assessment_Completed.xlsx`, save it, and rebuild:
+Edit `backend/data/source-downloads/Barangay_Hazard_Risk_Assessment_Completed.xlsx`, save it, and rebuild:
 
 ```bash
 python3 scripts/sandig.py index

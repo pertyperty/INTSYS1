@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from sandig.rag_catalog import CatalogError, HttpsUrl, Source
 from sandig.rag_index import OllamaEmbedder
-from sandig.ollama_local import LocalModelError, require_local_model
+from sandig.llm_ollama import LocalModelError, require_local_model
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -541,7 +541,7 @@ class LocalRagStore:
                  *, embedding_model: str | None = None, chat_model: str | None = None,
                  ollama_url: str | None = None, transport: httpx.BaseTransport | None = None,
                  max_distance: float = 0.55):
-        self.manifest_path = configured_path(manifest_path, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/source-downloads/manifest.json')
+        self.manifest_path = configured_path(manifest_path, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/data/source-downloads/manifest.json')
         self.index_dir = configured_path(index_dir, 'SANDIG_LOCAL_INDEX_DIR', 'private/index')
         self.embedding_model = embedding_model or os.getenv('SANDIG_EMBEDDING_MODEL', 'qwen3-embedding:0.6b')
         self.chat_model = chat_model or os.getenv('SANDIG_CHAT_MODEL', 'qwen2.5:3b')

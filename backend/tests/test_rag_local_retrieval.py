@@ -1,6 +1,6 @@
 """Synthetic retrieval cases: no private source wording or expected real answers."""
 
-from sandig.local_rag import DocumentSpec, rank_local_passages, source_query
+from sandig.rag_local import DocumentSpec, rank_local_passages, source_query
 
 
 def document(source_id, title, *, worksheet=False):

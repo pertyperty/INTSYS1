@@ -1,0 +1,170 @@
+{
+  "entries": [
+    {
+      "id": "phivolcs-earthquake-kit",
+      "prompts": [
+        "What should be in a 72-hour earthquake emergency kit?",
+        "PHIVOLCS emergency supply kit checklist",
+        "How many days of supplies should an earthquake kit have?",
+        "Ano ang laman ng 72-hour earthquake emergency kit?",
+        "Listahan ng PHIVOLCS emergency supply kit"
+      ],
+      "answers": {
+        "en": "DOST-PHIVOLCS recommends packing a waterproof, easy-to-carry emergency supply kit for at least 3 days (72 hours) kept in a secure, accessible spot: bottled water, food, first-aid kit, flashlight and spare batteries, battery-operated radio, whistle, mask and alcohol, important documents, knife, blankets, spare clothes and shoes, rope (at least 7 meters), toiletries, permanent marker/pen/paper, emergency contact numbers, cash, and any needed medications or baby supplies. Check expiration dates and replenish items regularly.",
+        "fil": "Inirerekomenda ng DOST-PHIVOLCS ang waterproof at madaling bitbiting emergency supply kit na sasapat nang hindi bababa sa 3 araw (72 oras) sa ligtas at madaling maabot na lugar: bottled water, pagkain, first-aid kit, flashlight at ekstrang baterya, battery-operated na radyo, pito, mask at alcohol, mahahalagang dokumento, kutsilyo, kumot, ekstrang damit at sapatos, lubid (hindi bababa sa 7 metro), toiletries, marker/panulat/papel, emergency contact numbers, cash, at kailangang gamot o gamit ng sanggol. Regular na suriin ang expiration dates at palitan ang mga gamit."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Emergency Kit Supply (Page 1)",
+          "page": 1,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-before-home",
+      "prompts": [
+        "How do I prepare a house before an earthquake?",
+        "How do I secure furniture before an earthquake?",
+        "Earthquake home preparation checklist",
+        "Paano ihanda ang bahay bago ang lindol?",
+        "Paano patibayin at ayusin ang loob ng bahay para sa lindol?"
+      ],
+      "answers": {
+        "en": "Before an earthquake, DOST-PHIVOLCS advises checking whether your area is near an active fault or landslide/tsunami hazard, assessing house sturdiness and considering structural retrofitting if needed, identifying safe and unsafe spots inside, securing heavy furniture and hanging objects like ceiling fans, and storing harmful chemicals and flammables properly. This is general guidance, not an inspection of a specific building.",
+        "fil": "Bago ang lindol, ipinapayo ng DOST-PHIVOLCS na alamin kung malapit ang lokasyon sa active fault o panganib ng landslide at tsunami, suriin ang tibay ng bahay at isaalang-alang ang structural retrofitting kung kailangan, tukuyin ang mga ligtas at delikadong bahagi sa loob ng bahay, tiyaking matatag ang mabibigat na muwebles at nakasabit na gamit tulad ng ceiling fan, at itago nang maayos ang mga kemikal at bagay na madaling magliyab. Pangkalahatang gabay ito, hindi inspeksyon ng isang partikular na gusali."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Know Your Hazards; Ensure the Safety of Your House (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-family-plan",
+      "prompts": [
+        "How do I make a family earthquake plan?",
+        "How should a family prepare for earthquakes together?",
+        "Earthquake communication and reunion plan",
+        "Paano gumawa ng plano ng pamilya para sa lindol?",
+        "Plano ng pamilya sa pagkikita pagkatapos ng lindol"
+      ],
+      "answers": {
+        "en": "DOST-PHIVOLCS recommends educating all family members on earthquake hazards, picking a reunion meeting place and walking the safest, fastest route to it, assigning an out-of-area relative or friend as a shared contact person, asking children's schools about their earthquake procedures, learning the barangay evacuation area, keeping updated emergency numbers, and actively joining community earthquake drills.",
+        "fil": "Inirerekomenda ng DOST-PHIVOLCS na turuan ang buong pamilya tungkol sa panganib ng lindol, magtakda ng lugar ng pagkikita at lakarin ang pinakaligtas at pinakamabilis na ruta patungo rito, magtalaga ng kamag-anak o kaibigan sa labas ng lugar bilang contact person, alamin ang patakaran ng paaralan ng mga anak kapag lumindol, tukuyin ang evacuation area ng barangay, magtago ng updated na emergency numbers, at lumahok sa mga community earthquake drill."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Develop a Family Evacuation and Communication Plan; Community Drills (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-aftershocks",
+      "prompts": [
+        "What should I do after an earthquake?",
+        "What should I do about aftershocks?",
+        "How long can aftershocks last after an earthquake?",
+        "Ano ang dapat gawin pagkatapos ng lindol?",
+        "Ano ang dapat gawin kapag may aftershock?"
+      ],
+      "answers": {
+        "en": "After an earthquake, DOST-PHIVOLCS advises checking yourself and others for injuries, inspecting walls, floors, electrical wires, gas lines, and water pipes for damage, staying out of damaged buildings until authorities clear them, and monitoring radio or official updates. Expect aftershocks—they can occur hours, days, weeks, or even months after a strong earthquake. This is general guidance, not an official building clearance.",
+        "fil": "Pagkatapos ng lindol, ipinapayo ng DOST-PHIVOLCS na suriin ang sarili at ibang kasama kung may sugat, tingnan kung may pinsala ang pader, sahig, linya ng kuryente, gas, at tubo ng tubig, huwag pumasok sa mga nasirang gusali hangga't walang pahintulot mula sa awtoridad, at makinig sa radyo o opisyal na abiso. Asahan ang mga aftershock na maaaring mangyari pagkalipas ng ilang oras, araw, linggo, o buwan matapos ang malakas na lindol. Pangkalahatang gabay ito, hindi opisyal na clearance ng gusali."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Assess Yourself, Your House, and Others (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-near-shore",
+      "prompts": [
+        "What should I do after an earthquake near the shore?",
+        "What should coastal residents do after a strong earthquake?",
+        "Ano ang gagawin pagkatapos ng lindol kung malapit sa dagat?",
+        "Paglikas sa tsunami pagkatapos ng malakas na lindol"
+      ],
+      "answers": {
+        "en": "If you are near the shore during a strong earthquake, protect yourself until shaking stops and then move immediately to higher ground or farther inland because tsunamis may follow. Before an emergency, coastal households should identify high ground and their community's designated tsunami evacuation area. This is general guidance, not a live tsunami alert.",
+        "fil": "Kung malapit ka sa baybayin kapag may malakas na lindol, protektahan muna ang sarili hanggang tumigil ang pagyanig at pagkatapos ay lumikas agad sa mas mataas na lugar o mas malayo sa baybayin dahil maaaring sundan ito ng tsunami. Bago ang sakuna, alamin na ng mga nakatira sa baybayin ang mataas na lugar at itinakdang tsunami evacuation area ng komunidad. Pangkalahatang gabay ito, hindi live na babala ng tsunami."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "If Near the Shore (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-hazards-tools",
+      "prompts": [
+        "What is HazardHunterPH?",
+        "What PHIVOLCS self-assessment tools check earthquake hazards?",
+        "How can I check Philippine earthquake hazards online?",
+        "Ano ang HazardHunterPH?",
+        "Ano ang mga online tool ng PHIVOLCS para sa pagsusuri ng lindol?"
+      ],
+      "answers": {
+        "en": "DOST-PHIVOLCS provides two public self-check tools mentioned in its family guide: HazardHunterPH (https://hazardhunter.georisk.gov.ph) to check whether a location is near an active fault or prone to landslides, tsunamis, and other hazards, and the 'How Safe Is My House?' tool (https://howsafeismyhouse.phivolcs.dost.gov.ph) to assess house sturdiness. SANDIG does not run those tools or certify property safety.",
+        "fil": "Nagbibigay ang DOST-PHIVOLCS ng dalawang pampublikong tool na binanggit sa gabay nito: ang HazardHunterPH (https://hazardhunter.georisk.gov.ph) upang malaman kung malapit ang isang lugar sa active fault o may panganib ng landslide at tsunami, at ang 'How Safe Is My House?' (https://howsafeismyhouse.phivolcs.dost.gov.ph) upang suriin ang tibay ng bahay. Hindi pinatatakbo ng SANDIG ang mga tool na ito at hindi ito nagbibigay ng sertipikasyon ng kaligtasan ng ari-arian."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Know Your Hazards; Ensure the Safety of Your House (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    },
+    {
+      "id": "phivolcs-earthquake-utilities",
+      "prompts": [
+        "Which home utilities should family members know how to shut off?",
+        "What safety skills should a family learn before an earthquake?",
+        "Anong mga linya sa bahay ang dapat matutuhang isara kapag may lindol?",
+        "Mga kasanayan ng pamilya bago ang lindol"
+      ],
+      "answers": {
+        "en": "DOST-PHIVOLCS advises teaching family members how to use a first-aid kit, fire extinguishers, and alarms, and how to safely shut off water lines, gas tanks, and the main circuit breaker. Practicing these steps ahead of time helps reduce post-earthquake fire and utility hazards.",
+        "fil": "Ipinapayo ng DOST-PHIVOLCS na turuan ang mga miyembro ng pamilya kung paano gumamit ng first-aid kit, fire extinguisher, at alarma, pati na rin kung paano ligtas na isara ang linya ng tubig, tangke ng gas, at circuit breaker. Ang pagsasanay nito bago ang sakuna ay nakakatulong upang maiwasan ang sunog at iba pang panganib pagkatapos ng lindol."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Earthquake Safety Guide for Family (Printed December 2022)",
+          "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+          "section": "Orient the Family Members (Page 2)",
+          "page": 2,
+          "url": "https://www.phivolcs.dost.gov.ph/general-information-products/"
+        }
+      ]
+    }
+  ]
+}

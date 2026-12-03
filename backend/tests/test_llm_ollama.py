@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from sandig.llmrag_chat import GenerationError, RagChatEngine
-from sandig.ollama_local import LocalModelError, require_local_model
+from sandig.llm_rag_chat import GenerationError, RagChatEngine
+from sandig.llm_ollama import LocalModelError, require_local_model
 from sandig.rag_catalog import CatalogError
 from sandig.rag_index import OllamaEmbedder
 

@@ -6,8 +6,8 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from sandig.knowledge_views import LocalKnowledgeViews, MAPS
-from sandig.local_rag import LocalRagError, LocalRagStore
+from sandig.rag_knowledge_views import LocalKnowledgeViews, MAPS
+from sandig.rag_local import LocalRagError, LocalRagStore
 
 
 HEADERS = [

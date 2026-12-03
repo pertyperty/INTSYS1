@@ -1,10 +1,12 @@
 # Keep source records byte-identical for manifest and provenance hashes.
-backend/source-downloads/** -text
+backend/data/source-downloads/** -text
 
 # Preserve the whitespace in these two original webpage captures.
-backend/source-downloads/supplementary/pagasa-floods.html -whitespace
-backend/source-downloads/supplementary/pagasa-tcws.html -whitespace
+backend/data/source-downloads/supplementary/pagasa-floods.html -whitespace
+backend/data/source-downloads/supplementary/pagasa-tcws.html -whitespace
 
-# The editable folder guides are project documentation, not archived sources.
-backend/source-downloads/README.md text eol=lf
-backend/source-downloads/dictionary/README.md text eol=lf
+# The editable folder guides and stored answer dictionaries use LF text endings; PDFs stay binary (-text).
+backend/data/source-downloads/README.md text eol=lf
+backend/data/source-downloads/dictionary/README.md text eol=lf
+backend/data/source-downloads/dictionary/*.json text eol=lf
+backend/data/source-downloads/dictionary/**/*.json text eol=lf

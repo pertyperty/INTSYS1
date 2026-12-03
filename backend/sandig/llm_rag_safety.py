@@ -6,7 +6,8 @@ from pathlib import Path
 
 
 DATA_DIR = Path(__file__).resolve().parents[1] / 'data'
-_SAFETY = json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))
+SAFETY_POLICY_PATH = DATA_DIR / 'policy_safety.json'
+_SAFETY = json.loads(SAFETY_POLICY_PATH.read_text(encoding='utf-8'))
 TOPICS = _SAFETY['topics']
 _PATTERNS = {name: re.compile(pattern) for name, pattern in _SAFETY['patterns'].items()}
 TRAP_SIGNAL = _PATTERNS['TRAP_SIGNAL']

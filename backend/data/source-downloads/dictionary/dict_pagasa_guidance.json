@@ -1,0 +1,403 @@
+{
+  "entries": [
+    {
+      "id": "flood-recovery-electrical-safety",
+      "prompts": [
+        "Can I use appliances after a flood?",
+        "Electrical safety after a flood",
+        "Puwede bang gumamit ng appliances pagkatapos ng baha?",
+        "Kaligtasan sa kuryente pagkatapos ng baha"
+      ],
+      "answers": {
+        "en": "Keep the main power off and do not use flood-damaged appliances until a qualified electrician has checked them. Stay away from damaged power lines and report them to the utility.",
+        "fil": "Huwag buksan ang pangunahing suplay ng kuryente o gamitin ang mga kagamitang nabaha hangga't hindi nasusuri ng kwalipikadong elektrisyan. Lumayo sa nasirang linya ng kuryente at iulat ito sa kompanya ng kuryente."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "After the Flood",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-wind-signal-1-definition",
+      "prompts": [
+        "What does signal number 1 mean?",
+        "What is Tropical Cyclone Wind Signal No. 1?",
+        "Ano ang ibig sabihin ng signal no 1?",
+        "Ano ang kahulugan ng signal number 1?"
+      ],
+      "answers": {
+        "en": "PAGASA's Tropical Cyclone Wind Signal No. 1 means cyclone winds of 39 to 61 km/h are expected in the warned area within 36 hours. This definition does not tell you whether a signal is active now.",
+        "fil": "Ang Tropical Cyclone Wind Signal No. 1 ng PAGASA ay nangangahulugang inaasahan ang hangin na 39 hanggang 61 km/h sa lugar na may babala sa loob ng 36 oras. Hindi nito sinasabi kung may aktibong babala ngayon."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #1",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-wind-signal-2-definition",
+      "prompts": [
+        "What does signal number 2 mean?",
+        "What is Tropical Cyclone Wind Signal No. 2?",
+        "Ano ang ibig sabihin ng signal no 2?",
+        "Ano ang kahulugan ng signal number 2?"
+      ],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 2 means cyclone winds of 62–88 km/h are expected in the warned area within 24 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 2 ng PAGASA, inaasahan ang hanging 62–88 km/h sa lugar na sakop ng babala sa loob ng 24 na oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #2",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-wind-signal-3-definition",
+      "prompts": [
+        "What does signal number 3 mean?",
+        "What is Tropical Cyclone Wind Signal No. 3?",
+        "Ano ang ibig sabihin ng signal no 3?",
+        "Ano ang kahulugan ng signal number 3?"
+      ],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 3 means cyclone winds of 89–117 km/h are expected in the warned area within 18 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 3 ng PAGASA, inaasahan ang hanging 89–117 km/h sa lugar na sakop ng babala sa loob ng 18 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #3",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-wind-signal-4-definition",
+      "prompts": [
+        "What does signal number 4 mean?",
+        "What is Tropical Cyclone Wind Signal No. 4?",
+        "Ano ang ibig sabihin ng signal no 4?",
+        "Ano ang kahulugan ng signal number 4?"
+      ],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 4 means cyclone winds of 118–184 km/h are expected in the warned area within 12 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 4 ng PAGASA, inaasahan ang hanging 118–184 km/h sa lugar na sakop ng babala sa loob ng 12 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #4",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-wind-signal-5-definition",
+      "prompts": [
+        "What does signal number 5 mean?",
+        "What is Tropical Cyclone Wind Signal No. 5?",
+        "Ano ang ibig sabihin ng signal no 5?",
+        "Ano ang kahulugan ng signal number 5?"
+      ],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 5 means cyclone winds of 185 km/h or more are expected in the warned area within 12 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 5 ng PAGASA, inaasahan ang hanging 185 km/h o mas malakas sa lugar na sakop ng babala sa loob ng 12 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #5",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-tcws-overview",
+      "prompts": [
+        "What is a Tropical Cyclone Wind Signal?",
+        "What does TCWS mean?",
+        "Explain the PAGASA wind signal system",
+        "Ano ang Tropical Cyclone Wind Signal?",
+        "Ano ang ibig sabihin ng TCWS?"
+      ],
+      "answers": {
+        "en": "A PAGASA Tropical Cyclone Wind Signal (TCWS) is a plain-text warning for a land area that may experience winds of at least 39 km/h within up to 36 hours during a tropical cyclone. The system has five levels (Signal No. 1 to No. 5), where higher signals indicate stronger expected winds and shorter lead times. This explains the system and does not report an active signal.",
+        "fil": "Ang Tropical Cyclone Wind Signal (TCWS) ng PAGASA ay babala para sa isang lugar na maaaring makaranas ng hanging hindi bababa sa 39 km/h sa loob ng hanggang 36 oras dahil sa bagyo. May lima itong antas (Signal No. 1 hanggang No. 5), kung saan ang mas mataas na signal ay nangangahulugan ng mas malakas na hangin at mas maikling oras ng paghahanda. Paliwanag ito ng sistema, hindi ulat ng aktibong signal."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Overview",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-tcws-local-winds",
+      "prompts": [
+        "Why can local winds feel stronger than the wind signal?",
+        "Can PAGASA skip wind signal levels?",
+        "How does terrain affect tropical cyclone wind signals?",
+        "Bakit mas malakas ang hangin sa matataas na lugar kahit mababa ang signal?",
+        "Puwede bang lumaktaw ng wind signal level ang PAGASA?"
+      ],
+      "answers": {
+        "en": "PAGASA notes that TCWS describes general wind strength over a province or city, while actual local winds can be substantially stronger over high ground, mountainous areas, or offshore waters and weaker in sheltered spots. PAGASA can also skip signal levels—for example upgrading directly from Signal No. 1 to Signal No. 3—when rapid storm changes make intermediate steps insufficient. This is general reference information, not a current forecast.",
+        "fil": "Ayon sa PAGASA, ang TCWS ay tumutukoy sa pangkalahatang lakas ng hangin sa isang lalawigan o lungsod, ngunit mas malakas ang lokal na hangin sa matataas o bulubunduking lugar at sa baybayin, at mas mahina sa mga kubling lugar. Maaari ring lumaktaw ng antas ang PAGASA—halimbawa mula Signal No. 1 diretso sa Signal No. 3—kapag mabilis na nagbabago ang lakas o kilos ng bagyo. Pangkalahatang impormasyon ito, hindi kasalukuyang ulat ng panahon."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Considerations When Using TCWS",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-tcws-impacts-summary",
+      "prompts": [
+        "What are the impacts of wind signal levels 1 to 5?",
+        "Compare PAGASA wind signals 1 to 5",
+        "Ano ang mga epekto ng signal 1 hanggang 5?",
+        "Pagkakaiba ng signal 1 hanggang signal 5"
+      ],
+      "answers": {
+        "en": "Under PAGASA's TCWS scale, Signal No. 1 brings minimal to minor damage to light or dilapidated structures; Signal No. 2 can cause minor roof damage, flying lightweight items, and local power outages; Signal No. 3 brings substantial damage to light structures, downed power lines, and moderate-to-significant transport disruption; Signal No. 4 causes severe damage to light/average houses, major roof failure, airborne debris, and near-total power and telecom loss; and Signal No. 5 brings severe-to-catastrophic damage and prolonged loss of electricity, water, and communications. This is an evergreen reference, not a current warning.",
+        "fil": "Sa TCWS ng PAGASA, ang Signal No. 1 ay may maliit na pinsala sa mahihinang istruktura; ang Signal No. 2 ay maaaring magdulot ng bahagyang sira sa bubong at lokal na brownout; ang Signal No. 3 ay malaking pinsala sa mahihinang bahay, naputol na linya ng kuryente, at abala sa transportasyon; ang Signal No. 4 ay matinding pinsala sa bubong at pader, lumilipad na debris, at halos kabuuang pagkawala ng kuryente at komunikasyon; at ang Signal No. 5 ay mapaminsala hanggang matinding pagkasira at matagalang pagkawala ng kuryente, tubig, at komunikasyon. Pangkalahatang gabay ito, hindi kasalukuyang babala."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Tropical Cyclone Wind Signal",
+          "publisher": "DOST-PAGASA",
+          "section": "Tropical Cyclone Wind Signal #1 to #5",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-definition",
+      "prompts": [
+        "What is a flood according to PAGASA?",
+        "How does PAGASA define a flood?",
+        "Ano ang kahulugan ng baha ayon sa PAGASA?",
+        "Ano ang baha?"
+      ],
+      "answers": {
+        "en": "Operationally, PAGASA defines a flood as an abnormal progressive rise in the water level of a stream that can overflow its normal confines and inundate areas not normally submerged, or the inundation of normally dry ground by accumulated rainwater when drainage is exceeded. This is a general definition, not a report of current flooding.",
+        "fil": "Sa operasyonal na kahulugan ng PAGASA, ang baha ay hindi karaniwang tuloy-tuloy na pagtaas ng tubig sa ilog o sapa na maaaring umapaw sa karaniwang daluyan at magpalubog sa mga lugar na karaniwang tuyo, o pag-ipon ng tubig-ulan kapag hindi ito kinaya ng drainage. Pangkalahatang kahulugan ito, hindi ulat ng kasalukuyang baha."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Definition and Nature",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-types",
+      "prompts": [
+        "What are the types of floods?",
+        "Difference between minor flooding, major flooding, and flash floods",
+        "Ano ang mga uri ng baha?",
+        "Pagkakaiba ng minor flood, major flood, at flash flood"
+      ],
+      "answers": {
+        "en": "PAGASA describes three main flood types: minor flooding (shallow water confined to low-lying areas or floodplains with little perceptible flow), major flooding (wide, deep, fast-moving inundation from overflowing rivers/lakes, broken dikes or dams, or heavy runoff), and flash floods (rapid flooding developing in six hours or less after intense rainfall in steep hilly or mountainous catchments). This is general reference information, not a local hazard report.",
+        "fil": "May tatlong pangunahing uri ng baha ayon sa PAGASA: minor flooding (mababaw na tubig sa mabababang lugar o floodplain na halos walang malakas na agos), major flooding (malawak, malalim, at mabilis kumalat na baha mula sa umapaw na ilog, nasirang dike o dam, o sobrang runoff), at flash flood (biglaang baha na nabubuo sa loob ng anim na oras o mas maikli sa matatarik o bulubunduking lugar). Pangkalahatang gabay ito, hindi lokal na ulat ng panganib."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood: Types",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flash-flood",
+      "prompts": [
+        "What is a flash flood?",
+        "How fast does a flash flood develop?",
+        "Why do flash floods happen in mountainous areas?",
+        "Ano ang flash flood?",
+        "Bakit mabilis mabuo ang flash flood sa bulubunduking lugar?"
+      ],
+      "answers": {
+        "en": "PAGASA explains that while ordinary floods may take 12 to 24 hours or longer to build after heavy rain, a flash flood develops in six hours or less—often much faster. Flash floods occur in hilly and mountainous terrain where steep slopes give rainwater a very short concentration time to rush into stream channels and overflow them. This is educational guidance, not an active flood warning.",
+        "fil": "Ayon sa PAGASA, habang ang karaniwang baha ay maaaring umabot ng 12 hanggang 24 oras bago mabuo, ang flash flood ay nangyayari sa loob ng anim na oras o mas maikli pa. Karaniwan ito sa bulubundukin at matatarik na lugar kung saan mabilis na dumadaloy ang ulan patungo sa mga sapa at ilog hanggang umapaw ang mga ito. Pang-edukasyong gabay ito, hindi aktibong babala ng baha."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood: Types (Flash Flood)",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-causes",
+      "prompts": [
+        "What causes floods?",
+        "Natural and human causes of flooding",
+        "Ano ang mga sanhi ng baha?",
+        "Bakit nagkakaroon ng baha?"
+      ],
+      "answers": {
+        "en": "PAGASA lists both natural causes of flooding—intense or prolonged rainfall, storm surges, tsunamis or earthquake-driven land sinking, and high tides coinciding with heavy rain—and artificial causes such as blasting-induced landslides that dam streams, temporary dams, failure or mismanagement of dikes and hydraulic structures, and denudation of forests and watersheds. This is general guidance, not an assessment of a specific site.",
+        "fil": "Ayon sa PAGASA, may natural na sanhi ng baha tulad ng malakas o tuloy-tuloy na ulan, storm surge, tsunami o pagbaba ng lupa dahil sa lindol, at high tide na kasabay ng malakas na ulan; at may sanhing gawa ng tao tulad ng pagguho mula sa blasting na bumabara sa ilog, pansamantalang dam, pagkasira o maling pamamahala ng dike, at pagkakalbo ng kagubatan at watershed. Pangkalahatang impormasyon ito, hindi pagsusuri sa isang partikular na lugar."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood: Causes",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-bulletins",
+      "prompts": [
+        "What is a PAGASA flood outlook and flood advisory?",
+        "What are the three PAGASA flood information categories?",
+        "Ano ang flood outlook at flood advisory ng PAGASA?",
+        "Ano ang tatlong kategorya ng abiso sa baha ng PAGASA?"
+      ],
+      "answers": {
+        "en": "PAGASA issues three public Flood Bulletin categories for monitored river basins: a Flood Outlook reports current hydrological conditions and alerts residents to a possible deteriorating rise; a Flood Advisory indicates imminent flooding (or improving conditions where caution is still needed) with suggested actions; and a Flood Warning is issued when flooding is a definite reality at least 24 hours ahead and stays active while inundation continues. This explains the categories and does not report current river conditions.",
+        "fil": "May tatlong kategorya ng Flood Bulletin ang PAGASA para sa mga binabantayang river basin: ang Flood Outlook ay nagbibigay-abiso sa posibleng pagtaas ng tubig; ang Flood Advisory ay nagsasaad ng nalalapit na pagbaha (o bumubuting lagay na kailangan pa ring mag-ingat) na may mungkahing hakbang; at ang Flood Warning ay inilalabas kapag tiyak na ang pagbaha nang hindi bababa sa 24 oras bago ito mangyari at nananatili habang may baha. Paliwanag ito ng mga kategorya, hindi kasalukuyang ulat ng ilog."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Preparation of Flood Forecast; Countermeasures and Mitigations of Flood Damage",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-when-warned",
+      "prompts": [
+        "What should I do when warned of a flood?",
+        "Steps to take when a flood is approaching",
+        "Ano ang dapat gawin kapag may abiso ng paparating na baha?",
+        "Mga hakbang kapag malapit nang bumaha"
+      ],
+      "answers": {
+        "en": "When warned of flooding, PAGASA advises watching for rapidly rising water, listening to radio instructions, evacuating to a safe area before access is cut off, storing drinking water in containers, moving household belongings to upper levels, moving livestock to higher ground, and switching off the main electricity switch and locking your house before leaving. Follow official local evacuation orders.",
+        "fil": "Kapag may babala ng baha, ipinapayo ng PAGASA na bantayan ang mabilis na pagtaas ng tubig, makinig sa radyo para sa tagubilin, lumikas agad bago maputol ang daanan, mag-imbak ng inuming tubig, ilipat ang mga gamit sa mas mataas na palapag, ilikas ang mga alagang hayop sa mataas na lugar, at patayin ang main switch ng kuryente at ikandado ang bahay bago umalis. Sundin ang opisyal na utos ng lokal na awtoridad."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood Safety Rules - When Warned of Flood",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-during-safety",
+      "prompts": [
+        "What should I do during a flood?",
+        "Food and water safety during a flood",
+        "Ano ang dapat gawin habang bumabaha?",
+        "Kaligtasan sa pagkain at tubig kapag may baha"
+      ],
+      "answers": {
+        "en": "During a flood, PAGASA advises avoiding areas prone to sudden flooding, never crossing flowing rivers or streams above knee depth, watching out for water-covered roads and bridges, avoiding swimming or boating in swollen rivers, eating only well-cooked food protected from contamination, and drinking only clean or boiled water. This is general safety guidance, not a live alert.",
+        "fil": "Habang may baha, ipinapayo ng PAGASA na umiwas sa mga lugar na madaling bahain, huwag tumawid sa umaagos na ilog o sapa na lagpas tuhod ang lalim, mag-ingat sa mga kalsada at tulay na lubog sa tubig, huwag lumangoy o mamangka sa umapaw na ilog, kumain lamang ng lutong-luto at hindi kontaminadong pagkain, at uminom lamang ng malinis o pinakuluang tubig. Pangkalahatang gabay ito, hindi live na babala."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood Safety Rules - During the Flood",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-after-health",
+      "prompts": [
+        "What should I do after a flood?",
+        "Health and cleanup precautions after a flood",
+        "Ano ang dapat gawin pagkatapos ng baha?",
+        "Mga pag-iingat sa kalusugan pagkatapos ng baha"
+      ],
+      "answers": {
+        "en": "After a flood, PAGASA advises re-entering buildings cautiously with flashlights rather than open-flame lanterns or torches because flammables may be inside, watching for broken wires and reporting damaged utilities, not eating or drinking items until checked for contamination, consulting health authorities about needed immunizations, and staying out of disaster zones so rescue work is not hindered.",
+        "fil": "Pagkatapos ng baha, ipinapayo ng PAGASA na pumasok nang maingat gamit ang flashlight sa halip na gasera o sulo dahil maaaring may mga bagay na madaling magliyab sa loob, mag-ingat sa naputol na kawad at iulat ang nasirang linya ng kuryente o tubig, huwag kumain o uminom nang hindi nasusuri sa kontaminasyon, kumonsulta sa mga awtoridad pangkalusugan tungkol sa bakuna, at huwag pumunta sa disaster area upang hindi makasagabal sa rescue."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Flood Safety Rules - After the Flood",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    },
+    {
+      "id": "pagasa-flood-mitigation",
+      "prompts": [
+        "How can communities mitigate or reduce floods?",
+        "How can I help prevent clogged drains and flooding?",
+        "Paano makakatulong ang komunidad para mabawasan ang baha?",
+        "Mga hakbang para maiwasan ang pagbara ng kanal at baha"
+      ],
+      "answers": {
+        "en": "PAGASA recommends community flood-mitigation habits such as regulating tree cutting, reporting illegal logging and illegal structures built in waterways, never throwing garbage or plastic wrappers into esteros, rivers, or drains, keeping neighborhoods clean, and supporting community channel-clearing and drainage efforts. These long-term measures reduce flood risk but cannot prevent every flood.",
+        "fil": "Iminumungkahi ng PAGASA ang mga hakbang pangkomunidad tulad ng pagkontrol sa pagputol ng puno, pag-uulat ng ilegal na pagtotroso at ilegal na istruktura sa mga daluyan ng tubig, hindi pagtatapon ng basura o plastik sa mga estero, ilog, at kanal, paglilinis ng paligid, at pagsuporta sa mga programang pangkomunidad laban sa baha. Nakakatulong ito upang mabawasan ang panganib ngunit hindi nito ganap na mapipigilan ang lahat ng baha."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Floods",
+          "publisher": "DOST-PAGASA",
+          "section": "Things One Can Do to Mitigate Floods",
+          "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods"
+        }
+      ]
+    }
+  ]
+}

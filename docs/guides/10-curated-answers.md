@@ -18,10 +18,10 @@ Explicit API `answer_mode: retrieval` remains available for compatibility. The o
 
 **Prerequisites:** Complete [Windows setup](01-getting-started.md), open the repository in VS Code, and identify a reliable source with an exact section or page. Review source reuse terms. Public availability is not permission to republish entire documents or an endorsement of SANDIG.
 
-1. Use [`backend/data/answers/README.md`](../../backend/data/answers/README.md) and [`core.json`](../../backend/data/answers/core.json) as templates. Stored answers are organized into `core.json` (general baseline + fallbacks), `baguio-preparedness.json` (Baguio CDRRMO entries), and `pagasa-guidance.json` (DOST-PAGASA flood & TCWS definitions). Every `.json` in `backend/data/answers/` and its subdirectories loads on startup. Give each entry a unique lowercase hyphenated `id`. Keep safety policy in `backend/data/safety.json`, outside this answer directory.
+1. Use [`backend/data/source-downloads/dictionary/README.md`](../../backend/data/source-downloads/dictionary/README.md) and [`dict_core.json`](../../backend/data/source-downloads/dictionary/dict_core.json) as templates. Stored answers are unified alongside their cited `ref_*.pdf` files in `backend/data/source-downloads/dictionary/`: `dict_core.json` (baseline + fallbacks), `dict_baguio_preparedness.json` (Baguio CDRRMO), `dict_pagasa_guidance.json` (DOST-PAGASA floods & TCWS), `dict_phivolcs_earthquake.json` (DOST-PHIVOLCS family earthquake safety), and `dict_fema_preparedness.json` (FEMA Ready & multi-hazard sheets). Every `.json` in `backend/data/source-downloads/dictionary/` and its subdirectories loads on startup. Give each entry a unique lowercase hyphenated `id`. Keep safety policy in `backend/data/policy_safety.json`, outside this knowledge folder.
 2. In `prompts`, put full prompts or short phrases you want to match. Include both English and Filipino. Case, punctuation, and spacing are normalized, so do not add duplicates like `Go-bag checklist` and `go bag checklist?`. Start with explicit prompts; the two existing optional full-match regular expressions are for controlled legacy phrasing, not broad keyword matching.
 3. Fill in both `answers.en` and `answers.fil`. Write a short paraphrase specific to the reviewed prompts. In `citations`, keep `kind` as `curated_guidance` and supply the exact title, publisher, HTTPS URL, and section or publication date if verified. If a date is unknown, omit it. Do not enter unverified contact numbers, current warnings, shelter availability, property-level safety judgments, or hazard classifications.
-4. For greetings and no-match wording, edit `fallbacks` in `core.json`. For emergency cases, language signals, and routing patterns, see [safety.json](../../backend/data/safety.json). Test those changes independently. Do not use generated emergency instructions. Approved-document ingestion remains separate; uploading a PDF does **not** create a dictionary entry.
+4. For greetings and no-match wording, edit `fallbacks` in `dict_core.json`. For emergency cases, language signals, and routing patterns, see [policy_safety.json](../../backend/data/policy_safety.json). Test those changes independently. Do not use generated emergency instructions. Approved-document ingestion remains separate; uploading a PDF does **not** create a dictionary entry.
 
 ### 2. Validate and test
 
@@ -31,7 +31,7 @@ From the repository root in PowerShell:
 Push-Location backend
 try {
     ..\.venv\Scripts\python.exe -m sandig.rag_curated_answers
-    ..\.venv\Scripts\python.exe -m pytest tests/test_rag_curated_answers.py tests/test_llmrag_api.py -q
+    ..\.venv\Scripts\python.exe -m pytest tests/test_rag_curated_answers.py tests/test_llm_rag_api.py -q
 } finally { Pop-Location }
 ```
 
@@ -56,7 +56,7 @@ For all four checks, ask `What should I pack in a go-bag?`. Save the answer mode
 | Local AI | Off | With Ollama running, a generated reply without Brave/Wikipedia. Separately configured live feeds may still run. |
 | Local AI | On | Generated reply with supplementary search context when available. Search results are not verification. |
 
-The tracked searchable archive of PAGASA's Tropical Cyclone Wind Signal web reference now lives at `backend/source-downloads/supplementary/pagasa-tcws-reference.pdf` (registered in `backend/source-downloads/manifest.json`). Do not download separate historical bulletins into the root `backend/source-downloads/` folder, which is reserved for manifest-registered primary Baguio sources. The dictionary cites the evergreen PAGASA wind-signal reference instead.
+The tracked searchable archive of PAGASA's Tropical Cyclone Wind Signal web reference now lives at `backend/data/source-downloads/supplementary/pagasa-tcws-reference.pdf` (registered in `backend/data/source-downloads/manifest.json`). Do not download separate historical bulletins into the root `backend/data/source-downloads/` folder, which is reserved for manifest-registered primary Baguio sources. The dictionary cites the evergreen PAGASA wind-signal reference instead.
 
 ### 3. Use Llama to draft prompt variants only
 

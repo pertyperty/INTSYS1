@@ -12,8 +12,8 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
-from sandig.llmrag_api import create_app
-from sandig.llmrag_chat import RagChatEngine
+from sandig.llm_rag_api import create_app
+from sandig.llm_rag_chat import RagChatEngine
 from sandig.rag_catalog import SCHEMA, CatalogError, Manifest, connect, list_sources
 from sandig.rag_index import Chunk, OllamaEmbedder, cleanup, deactivate, extract, passages, publish, retrieve, stage, version
 from sandig.rag_source_cli import ROOT, open_collection
@@ -74,7 +74,7 @@ def test_catalog_database_failure_is_generic(monkeypatch):
     def unavailable(*_args):
         raise psycopg.OperationalError('private connection detail')
 
-    monkeypatch.setattr('sandig.llmrag_api.list_sources', unavailable)
+    monkeypatch.setattr('sandig.llm_rag_api.list_sources', unavailable)
     with TestClient(create_app('token', 'configured')) as client:
         response = client.get('/api/v1/sources', headers={'Authorization': 'Bearer token'})
         assert response.status_code == 503
