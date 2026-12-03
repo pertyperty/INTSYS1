@@ -69,3 +69,11 @@ Use the existing pack manifest as the full template. An XLSX entry can specify `
 After indexing, check the knowledge panel and catalog, ask a known page/row question and a paraphrase, inspect each returned excerpt, and try an unsupported or current-safety question. Record actual observations using [the test guide](06-testing-and-evaluation.md). Current measured results belong in [validation](../validation.md), not in this procedure.
 
 See the [README](../../README.md), [architecture](../architecture.md), and [final presentation guide](../final-presentation.md) for the current scope and explanation.
+
+## Stored answers and source PDFs
+
+For a reviewed FAQ, add an entry with English and Filipino answers, unique prompt aliases, and an official citation to a new or existing JSON file under `backend/data/answers/`. The server loads nested JSON files at startup. Restart FastAPI after editing. A default RAG chat returns a matching stored answer without Ollama; questions that do not match can still go through local document RAG. With Web Search on, search links are supplementary and do not replace the stored answer.
+
+Add aliases for common variants. Matching handles missing or extra spaces and a single letter typo when there is one clear match; it does not guess between signal numbers. Keep current alerts and site-specific safety questions out of static entries.
+
+For a PDF that may be redistributed, retain the original file under `backend/source-downloads/dictionary/`, keep the official URL in the citation, and record `archive_path` (relative to `backend/source-downloads/`) and `archive_sha256` together. On Windows, get the checksum with `Get-FileHash -Algorithm SHA256 <path-to-pdf>` and record it in lowercase. From the repo root, run `$env:PYTHONPATH='backend'; .\.venv\Scripts\python.exe -m pytest backend/tests/test_rag_curated_answers.py -q`. This checks the stored files and answer routes; it does not publish an indexed document.

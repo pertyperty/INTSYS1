@@ -14,6 +14,7 @@
     "STRUCTURE_FIRE": "\\b(?:on fire|nasusunog|fire in|may sunog)\\b|\\bburning\\b",
     "STRUCTURE_FLOOD": "\\b(?:flooding|binabaha)\\b",
     "HYPOTHETICAL": "^(?:what if|if i|if we|if someone|in case|for a drill|in a drill|kunwari|halimbawa|paano kung|kapag)\\b",
+    "PROFANITY": "\\b(?:fuck(?:ing|er)?|shit|bullshit|asshole|bitch|puta(?:ng ina)?|gago|gaga|tangina|punyeta|buwisit|ulol)\\b",
     "CURRENT": "\\b(?:current|currently|latest|today|tonight|tomorrow|right now|live|warnings?(?! signs?\\b)|bulletins?|alerts?|updates?|forecast|ngayon|kasalukuyan|bukas|babala)\\b",
     "LOCAL": "\\b(?:baguio|barangay|brgy|my (?:house|home|area|road|location)|near me|safe (?:here|to go|to drive)|dito|bahay ko|lugar namin|evacuation cent(?:er|re)s?|road closures?|safe routes?)\\b",
     "LOCAL_CONTEXT": "\\b(?:here|our (?:house|home|area|road|location)|this (?:area|road|location))\\b",
@@ -54,6 +55,8 @@
           "publisher": "FEMA",
           "title": "Be Prepared for Any Disaster",
           "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/fema-hazard-info-sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2",
           "section": "Earthquake / During"
         },
         {
@@ -81,6 +84,8 @@
           "publisher": "FEMA",
           "title": "CERT Hazard Annexes Participant Manual",
           "url": "https://www.ready.gov/sites/default/files/2019.CERT_.HazardAnnexes.PM_.FINAL_.508c.pdf",
+          "archive_path": "dictionary/fema-cert-hazard-annexes.pdf",
+          "archive_sha256": "110abd05cf6dd5760379eaa75b58f09efad5066638e5ded6afeacc16d8a98260",
           "section": "Earthquake / After an Earthquake (EQ-5)"
         }
       ]
@@ -114,9 +119,12 @@
         {
           "kind": "curated_guidance",
           "publisher": "FEMA",
-          "title": "Be Prepared for Any Disaster",
-          "url": "https://www.ready.gov/sites/default/files/2024-03/ready-gov_full-suite_hazard-info-sheets.pdf",
-          "section": "Flooding"
+          "title": "Be Prepared for Any Hazard",
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "section": "Flooding",
+          "page": 12,
+          "archive_path": "dictionary/fema-hazard-info-sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
         },
         {
           "kind": "curated_guidance",

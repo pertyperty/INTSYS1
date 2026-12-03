@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "typhoon-indoor-shelter",
+      "prompts": ["Where should I stay indoors during a typhoon?", "How do I shelter indoors during a typhoon?", "Saan dapat manatili sa loob ng bahay kapag may bagyo?", "Paano sumilong sa loob ng bahay kapag may bagyo?"],
+      "answers": {
+        "en": "If you are sheltering indoors during a typhoon, move away from windows and doors. If local authorities tell you to evacuate, follow their instructions instead. This is general guidance, not a declaration that your building is safe.",
+        "fil": "Kung sumisilong ka sa loob habang may bagyo, lumayo sa mga bintana at pinto. Kung ipinag-uutos ng lokal na awtoridad na lumikas, sundin ang kanilang tagubilin. Pangkalahatang gabay ito, hindi kumpirmasyon na ligtas ang gusali mo."
+      },
+      "citations": [{"title": "Hazards", "publisher": "Baguio City CDRRMO", "section": "What to Do During a Typhoon", "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards"}]
+    }
+  ]
+}

@@ -1,4 +1,6 @@
+import hashlib
 import json
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -8,10 +10,11 @@ from sandig import llmrag_api, rag_curated_answers
 from sandig.external import ExternalInformation
 from sandig.llmrag_chat import RagChatEngine
 from sandig.rag_curated_answers import DATA_DIR, load_curated_answers
+from sandig.safety import emergency_text
 
 
 @pytest.mark.parametrize('path', ['/api/v1/chat', '/api/v1/chat/stream'])
-@pytest.mark.parametrize('mode', ['retrieval', 'llm'])
+@pytest.mark.parametrize('mode', ['rag', 'retrieval', 'llm'])
 @pytest.mark.parametrize('web_enabled', [False, True])
 def test_answer_mode_and_search_are_independent(path, mode, web_enabled):
     generated = 'Model response for this test.'
@@ -52,7 +55,7 @@ def test_answer_mode_and_search_are_independent(path, mode, web_enabled):
     assert len(search_calls) == int(web_enabled)
     assert body['web_search_used'] is web_enabled
     assert any(citation['kind'] == 'web_search' for citation in body['citations']) is web_enabled
-    if mode == 'retrieval':
+    if mode != 'llm':
         assert not model_calls
         assert body['model'] is None
         assert body['answer'] == load_curated_answers().entries['preparedness'].answers.en
@@ -62,6 +65,78 @@ def test_answer_mode_and_search_are_independent(path, mode, web_enabled):
         assert model_calls.count('/api/chat') == 1
         assert body['model'] == 'llama3.1:8b'
         assert body['answer'] == generated
+
+
+@pytest.mark.parametrize(('message', 'record_id', 'status'), [
+    ('What should I pack in a gobag?', 'preparedness', 'partially_supported'),
+    ('How do I prepare for a typhon?', 'typhoon', 'partially_supported'),
+    ('What does signal num ber 3 mean?', 'pagasa-wind-signal-3-definition', 'partially_supported'),
+    ('Where should I stay indoors during a typhoon?', 'typhoon-indoor-shelter', 'partially_supported'),
+    ('Shit, what should I pack in a go-bag?', 'preparedness', 'partially_supported'),
+    ('Is my house in Irisan safe from landslides?', None, 'insufficient_evidence'),
+    ('What does signal number 3 mean right now?', None, 'insufficient_evidence'),
+    ('Shit, my house is on fire!', None, 'emergency'),
+])
+def test_default_rag_returns_stored_answers_and_preserves_safety(monkeypatch, message, record_id, status):
+    def forbidden(*_args, **_kwargs):
+        pytest.fail('Stored answer contacted an external service')
+
+    monkeypatch.setattr(llmrag_api.ExternalInformation, 'web_search', forbidden)
+    engine = RagChatEngine(transport=httpx.MockTransport(forbidden))
+    with TestClient(llmrag_api.create_app('token', '', rag_chat=engine)) as client:
+        response = client.post('/api/v1/chat', headers={'Authorization': 'Bearer token'}, json={'message': message})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['evidence_status'] == status
+    assert body['model'] is None and not body['web_search_used']
+    if record_id:
+        assert body['answer'] == load_curated_answers().entries[record_id].answers.en
+    assert all('archive_path' not in citation and 'archive_sha256' not in citation for citation in body['citations'])
+
+
+@pytest.mark.parametrize('mode', ['rag', 'retrieval', 'llm'])
+def test_profanity_only_does_not_call_services(monkeypatch, mode):
+    def forbidden(*_args, **_kwargs):
+        pytest.fail('Profanity redirect contacted an external service')
+
+    monkeypatch.setattr(llmrag_api.ExternalInformation, 'web_search', forbidden)
+    engine = RagChatEngine(transport=httpx.MockTransport(forbidden))
+    with TestClient(llmrag_api.create_app('token', '', rag_chat=engine)) as client:
+        response = client.post('/api/v1/chat/stream', headers={'Authorization': 'Bearer token'}, json={
+            'message': 'gago ka', 'language': 'fil', 'answer_mode': mode, 'allow_web_search': True,
+        })
+    assert response.status_code == 200
+    meta, _, done = [json.loads(line) for line in response.text.splitlines()]
+    assert meta['evidence_status'] == 'not_applicable' and not meta['web_search_used']
+    assert done['answer'] == load_curated_answers().fallbacks['profanity'].answers.fil
+
+
+def test_fuzzy_matching_abstains_on_ties_and_never_changes_signal_numbers():
+    store = load_curated_answers()
+    assert store.match('What does signal number 6 mean?') is None
+    first, second = list(store.entries.values())[:2]
+    ambiguous = replace(store, aliases={'preparedness for flood': first, 'preparedness for floor': second}, patterns=[])
+    assert ambiguous.match('preparedness for floob') is None
+
+
+def test_pdf_citations_have_verified_local_archives():
+    store = load_curated_answers()
+    sources = [source for entry in store.entries.values() for source in entry.citations]
+    for hazard in json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))['emergency']:
+        _, citations = emergency_text('en', hazard)
+        sources.extend(rag_curated_answers.CuratedSource.model_validate(citation) for citation in citations)
+    archives = set()
+    for source in sources:
+        if not source.url.path.lower().endswith('.pdf'):
+            continue
+        assert source.archive_path and source.archive_sha256, source.url
+        content = (DATA_DIR.parent / 'source-downloads' / source.archive_path).read_bytes()
+        assert content.startswith(b'%PDF-')
+        assert hashlib.sha256(content).hexdigest() == source.archive_sha256
+        assert 'archive_path' not in source.public_citation()
+        assert 'archive_sha256' not in source.public_citation()
+        archives.add(source.archive_path)
+    assert archives
 
 
 @pytest.mark.parametrize(('message', 'status', 'record_id', 'language'), [

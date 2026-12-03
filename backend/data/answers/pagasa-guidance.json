@@ -17,6 +17,42 @@
         "fil": "Ang Tropical Cyclone Wind Signal No. 1 ng PAGASA ay nangangahulugang inaasahan ang hangin na 39 hanggang 61 km/h sa lugar na may babala sa loob ng 36 oras. Hindi nito sinasabi kung may aktibong babala ngayon."
       },
       "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #1", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
+    },
+    {
+      "id": "pagasa-wind-signal-2-definition",
+      "prompts": ["What does signal number 2 mean?", "What is Tropical Cyclone Wind Signal No. 2?", "Ano ang ibig sabihin ng signal no 2?", "Ano ang kahulugan ng signal number 2?"],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 2 means cyclone winds of 62–88 km/h are expected in the warned area within 24 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 2 ng PAGASA, inaasahan ang hanging 62–88 km/h sa lugar na sakop ng babala sa loob ng 24 na oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #2", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
+    },
+    {
+      "id": "pagasa-wind-signal-3-definition",
+      "prompts": ["What does signal number 3 mean?", "What is Tropical Cyclone Wind Signal No. 3?", "Ano ang ibig sabihin ng signal no 3?", "Ano ang kahulugan ng signal number 3?"],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 3 means cyclone winds of 89–117 km/h are expected in the warned area within 18 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 3 ng PAGASA, inaasahan ang hanging 89–117 km/h sa lugar na sakop ng babala sa loob ng 18 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #3", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
+    },
+    {
+      "id": "pagasa-wind-signal-4-definition",
+      "prompts": ["What does signal number 4 mean?", "What is Tropical Cyclone Wind Signal No. 4?", "Ano ang ibig sabihin ng signal no 4?", "Ano ang kahulugan ng signal number 4?"],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 4 means cyclone winds of 118–184 km/h are expected in the warned area within 12 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 4 ng PAGASA, inaasahan ang hanging 118–184 km/h sa lugar na sakop ng babala sa loob ng 12 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #4", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
+    },
+    {
+      "id": "pagasa-wind-signal-5-definition",
+      "prompts": ["What does signal number 5 mean?", "What is Tropical Cyclone Wind Signal No. 5?", "Ano ang ibig sabihin ng signal no 5?", "Ano ang kahulugan ng signal number 5?"],
+      "answers": {
+        "en": "PAGASA’s Tropical Cyclone Wind Signal No. 5 means cyclone winds of 185 km/h or more are expected in the warned area within 12 hours. This explains the signal; it does not confirm whether it is active.",
+        "fil": "Sa Tropical Cyclone Wind Signal No. 5 ng PAGASA, inaasahan ang hanging 185 km/h o mas malakas sa lugar na sakop ng babala sa loob ng 12 oras. Kahulugan ito ng signal, hindi kumpirmasyon na aktibo ito."
+      },
+      "citations": [{"title": "Tropical Cyclone Wind Signal", "publisher": "DOST-PAGASA", "section": "Tropical Cyclone Wind Signal #5", "url": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"}]
     }
   ]
 }

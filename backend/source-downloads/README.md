@@ -10,6 +10,7 @@ The repository's `.gitattributes` preserves original source bytes across operati
 - `Barangay_Hazard_Risk_Assessment_Completed.xlsx`: the editable fourth source. The chatbot indexes its `Barangays` sheet directly.
 - `supplementary/`: an unchanged original PHIVOLCS family earthquake guide (printed December 2022), plus project-prepared searchable archives of PAGASA's flood guidance and tropical cyclone wind-signal definitions. Original URLs, retrieval dates, literal text and provenance are retained. The PAGASA archives are explicitly academic reference copies, not agency-issued PDFs or current bulletins.
 - `manifest.json`: source identifiers, versions, provenance and extraction locations.
+- `dictionary/`: unchanged PDFs cited by the stored answers and emergency replies. See `dictionary/README.md` for provenance. These are not added to the document index.
 - `maps/`: original uploaded raster references. Their names are retained to match workbook provenance.
 - `provenance/`: structured hazard records, reproducible sampling parameters and visual/data checks. These support review; they are not indexed as extra independent sources.
 

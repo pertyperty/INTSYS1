@@ -30,6 +30,7 @@ THANKS = _PATTERNS['THANKS']
 FIL_GREETING = _PATTERNS['FIL_GREETING']
 EN_QUESTION = _PATTERNS['EN_QUESTION']
 FIL_CONTEXT = _PATTERNS['FIL_CONTEXT']
+PROFANITY = _PATTERNS['PROFANITY']
 
 
 def detect_language(message: str) -> str:
@@ -94,6 +95,8 @@ def classify(message: str, local_places: re.Pattern[str] | None = None) -> Inten
             return Intent('emergency', 'active_quake')
     if UNRELATED.search(text):
         return Intent('out_of_scope')
+    if PROFANITY.search(text) and re.fullmatch(r'(?:\b(?:you|u|ka|kayo|mo|naman|po|ang|what|the|hell)\b| )*', PROFANITY.sub('', text)):
+        return Intent('profanity')
     if GREETING.fullmatch(text):
         return Intent('greeting')
     if CHECK_IN.fullmatch(text):

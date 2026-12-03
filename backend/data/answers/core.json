@@ -19,7 +19,9 @@
           "kind": "curated_guidance",
           "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
           "publisher": "FEMA Ready Campaign",
-          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf"
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf",
+          "archive_path": "dictionary/ready-supply-kit-checklist.pdf",
+          "archive_sha256": "008baa92f414aaf695d77e2255d91e5fb43504cd809271aefd59b13d7c2493fe"
         }
       ]
     },
@@ -187,6 +189,12 @@
       "answers": {
         "en": "You’re welcome!",
         "fil": "Walang anuman!"
+      }
+    },
+    "profanity": {
+      "answers": {
+        "en": "I’m here to help with disaster preparedness and safety. What would you like to know?",
+        "fil": "Narito ako para tumulong sa paghahanda at kaligtasan sa sakuna. Ano ang gusto mong malaman?"
       }
     },
     "out_of_scope": {
