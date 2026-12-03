@@ -44,7 +44,7 @@ class SourceCatalogController extends Controller
 
         try {
             $upstream = Http::acceptJson()->withToken($token)->withoutRedirecting()
-                ->withOptions(['proxy' => ''])->connectTimeout(2)->timeout(5)
+                ->withOptions(['proxy' => ''])->connectTimeout(2)->timeout(10)
                 ->get('http://127.0.0.1:8001/api/v1/sources', $query);
         } catch (ConnectionException) {
             return $this->unavailable($request);

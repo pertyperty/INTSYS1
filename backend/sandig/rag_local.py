@@ -833,10 +833,16 @@ class LocalRagStore:
 
     def sources(self) -> list[Source]:
         manifest = self.manifest()
+        counts: dict[str, int | None] = {}
         try:
-            state = self._state(manifest)
-            counts = {item['source_id']: item.get('page_count') for item in state.get('documents', [])}
-        except LocalRagError:
+            raw_state = json.loads(self.state_path.read_text(encoding='utf-8'))
+            if isinstance(raw_state, dict) and isinstance(raw_state.get('documents'), list):
+                counts = {
+                    item['source_id']: item.get('page_count')
+                    for item in raw_state['documents']
+                    if isinstance(item, dict) and isinstance(item.get('source_id'), str)
+                }
+        except (OSError, ValueError, TypeError):
             counts = {}
         result = []
         for spec in manifest.documents:
