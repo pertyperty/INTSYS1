@@ -10,9 +10,16 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from sandig.llm_rag_locations import locate_baguio_barangay
 from sandig.rag_local import (
     DocumentSpec, LocalRagError, LocalRagStore, PageText, extract_worksheet,
     relative_private_file, source_query,
+)
+
+_LOCATION_REF = re.compile(
+    r'\b(?:here|around here|my location|current location|my area|this area|where i am|where am i|'
+    r'what barangay am i in|which barangay am i in|my barangay|this barangay|around me|near me|'
+    r'dito|nandito|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|anong barangay)\b'
 )
 
 
@@ -347,7 +354,7 @@ class LocalKnowledgeViews:
                 'citations': citations, 'web_search_used': False, 'checked_at': None, 'model': None,
                 'maps': maps, 'worksheet_results': results}
 
-    def query(self, question: str) -> dict | None:
+    def query(self, question: str, location=None) -> dict | None:
         text = _normal(question)
         hazards = [hazard for hazard in HAZARDS if any(_contains(text, alias) for alias in hazard.aliases)]
         map_word = bool(re.search(r'\b(?:map|maps|mapa)\b', text))
@@ -383,20 +390,36 @@ class LocalKnowledgeViews:
             r'\b(?:very\s+(?:low|high)|low|moderate|medium|high)\s+(?:to|and)\s+(?:very\s+(?:low|high)|low|moderate|medium|high)\b',
             class_question,
         ))
+        or_classes = len(classes) >= 2 and bool(re.search(
+            r'\b(?:very\s+(?:low|high)|low|moderate|medium|high)\s+(?:or|o)\s+(?:very\s+(?:low|high)|low|moderate|medium|high)\b',
+            class_question,
+        ))
         area_or_hazard_cue = bool(re.search(r'\b(?:risk|risks|hazard|hazards|barangay|barangays|brgy|area|areas|places|locations|lugar|panganib|worksheet)\b', text))
-        filter_request = collective and len(hazards) == 1 and (len(classes) == 1 or explicit_range) and equality and not spatial
+        location_ref = bool(_LOCATION_REF.search(text))
+        location_query_cue = bool(re.search(
+            r'\b(?:risk|risks|category|categories|level|levels|rating|ratings|hazard|hazards|profile|assessment|'
+            r'barangay|brgy|where am i|where i am|location|lokasyon|lugar|panganib|anong barangay)\b',
+            text,
+        )) or bool(hazards) or map_request
+        current_location_request = location_ref and location_query_cue and not re.search(
+            r'\b(?:weather|temperature|rain|storm|typhoon|forecast|panahon|ulan|bagyo)\b',
+            text,
+        )
+        filter_request = collective and len(hazards) == 1 and (len(classes) == 1 or explicit_range or or_classes) and equality and not spatial
         multi_hazard_filter_request = (
             collective and len(hazards) == 0 and len(classes) == 1 and area_or_hazard_cue and equality and not spatial
         )
         profile_request = bool(re.search(
-            r'\b(?:risk|risks|hazard|hazards|profile|worksheet|assessment|panganib|'
-            r'info|information|details|about|tell|summary|population|barangay|brgy|impormasyon|tungkol)\b',
+            r'\b(?:risk|risks|category|hazard|hazards|profile|worksheet|assessment|panganib|'
+            r'info|information|details|about|tell|summary|population|barangay|brgy|compare|impormasyon|tungkol)\b',
             text,
         )) or bool(hazards)
         # Displaying a fixed image does not require opening an unrelated XLSX.
-        wants_profile_with_map = bool(re.search(r'\b(?:risk|risks|profile|worksheet|assessment|panganib)\b', text))
+        wants_profile_with_map = bool(re.search(r'\b(?:risk|risks|category|profile|worksheet|assessment|panganib)\b', text))
         worksheet = self._worksheet() if not document_request and (
-            filter_request or multi_hazard_filter_request or (profile_request and (not map_request or wants_profile_with_map))) else None
+            current_location_request or filter_request or multi_hazard_filter_request
+            or (profile_request and (not map_request or wants_profile_with_map))
+        ) else None
         if worksheet:
             spec, records = worksheet
             named = [record for record in records if any(_contains(text, alias) for alias in _aliases(record['name']))]
@@ -405,6 +428,87 @@ class LocalKnowledgeViews:
             named = [record for record in named if not any(
                 other is not record and _contains(_normal(other['name']), _normal(record['name']))
                 and len(other['name']) > len(record['name']) for other in named)]
+            if current_location_request and not named:
+                if location is None:
+                    return self._reply(
+                        'Location sharing is currently off (or browser permission was not granted), so SANDIG cannot detect which Baguio City barangay you are in.\n\n'
+                        '- Open **Location tools** below the chat box and click **Use my device location** (or allow browser location when prompted), then ask again; or\n'
+                        '- Name your Baguio City barangay directly (for example, *"What is the hazard profile of Irisan?"* or *"Risk category in Camp 7"*).',
+                        maps=maps,
+                    )
+                loc_match = locate_baguio_barangay(
+                    float(location.latitude),
+                    float(location.longitude),
+                    float(location.accuracy) if location.accuracy is not None else None,
+                )
+                if not loc_match.inside_baguio or not loc_match.name:
+                    km = loc_match.distance_meters / 1000.0
+                    return self._reply(
+                        f'Your current device location appears to be **outside Baguio City** (~{km:,.1f} km from Baguio City center). '
+                        'SANDIG’s 129-barangay hazard risk dataset only covers **Baguio City**.\n\n'
+                        'You can still ask about any Baguio City barangay by name (for example, *"Tell me about Irisan"* or *"What are the low risk hazard areas in Baguio?"*).',
+                        maps=maps,
+                    )
+                matched_record = next(
+                    (r for r in records if loc_match.psgc and r['fields'].get('psgc') == loc_match.psgc),
+                    None,
+                ) or next(
+                    (r for r in records if _normal(r['name']) == _normal(loc_match.name)
+                     or any(_normal(a) == _normal(loc_match.name) for a in _aliases(r['name']))),
+                    None,
+                )
+                if matched_record is not None:
+                    selected_hazards = hazards or [hazard for hazard in HAZARDS if hazard.primary]
+                    citations = [self._citation(spec, matched_record)]
+                    results = [self._item(spec, matched_record, hazard, 1) for hazard in selected_hazards]
+                    flds = matched_record['fields']
+                    acc_note = (
+                        f' (GPS accuracy ±{int(round(loc_match.accuracy_meters)):,} m)'
+                        if loc_match.accuracy_meters is not None and loc_match.accuracy_meters > 0
+                        else ''
+                    )
+                    method_note = (
+                        'Matched via PSA/NAMRIA Baguio City barangay boundary polygon'
+                        if loc_match.matched_by == 'polygon'
+                        else f'Nearest Baguio City barangay (~{int(round(loc_match.distance_meters)):,} m from boundary center)'
+                    )
+                    risk_table = [
+                        '| Hazard Category | Provisional Rating |',
+                        '| --- | --- |',
+                        *[f'| {h.column} | **{flds.get(h.column, "Not assessed")}** |' for h in selected_hazards],
+                    ]
+                    answer_lines = [
+                        f'### Current Location Hazard Profile: **{matched_record["name"]}**',
+                        f'{method_note}{acc_note}. Provisional barangay ratings from the current Baguio City workbook:',
+                        '\n'.join(risk_table),
+                    ]
+                    if loc_match.nearby_barangays:
+                        answer_lines.append(
+                            f'**Nearby barangays within GPS sensitivity radius:** {", ".join(loc_match.nearby_barangays)}. '
+                            'If you are near a barangay border or GPS accuracy is wide, check adjacent barangays too.'
+                        )
+                    meta_bullets = []
+                    if flds.get('psgc'):
+                        meta_bullets.append(f'- **PSGC Code:** `{flds["psgc"]}` (PSA Baguio City Roster)')
+                    if flds.get('population'):
+                        pop_raw = flds['population']
+                        pop_fmt = f'{int(pop_raw):,}' if pop_raw.isdigit() else pop_raw
+                        meta_bullets.append(f'- **2020 Population:** {pop_fmt} (Earthquake Contingency Plan, Table 4)')
+                    if flds.get('hydromet_exposure'):
+                        meta_bullets.append(f'- **Documented Hydromet Exposure (Table 5):** {flds["hydromet_exposure"]}')
+                    if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith('not assessed'):
+                        meta_bullets.append(f'- **Fault Reference:** {flds["Fault proximity"]}')
+                    if flds.get('facilities'):
+                        meta_bullets.append(f'- **Density & Reference Facilities (LDRRM Plan):** {flds["facilities"]}')
+                    if meta_bullets:
+                        answer_lines.append('### Barangay Profile & Planning Context\n' + '\n'.join(meta_bullets))
+                    tips = _preparedness_focus(flds)
+                    if tips and not hazards:
+                        answer_lines.append('### Key Preparedness Focus\n' + '\n'.join(f'- {tip}' for tip in tips))
+                    answer_lines.append(
+                        '*Note: These are provisional historical barangay-level planning ratings, not a live alert or parcel-level engineering safety clearance.*'
+                    )
+                    return self._reply('\n\n'.join(answer_lines), results=results, citations=citations, maps=maps)
             if multi_hazard_filter_request and not named:
                 requested = classes[0]
                 primary_hazards = [h for h in HAZARDS if h.primary]
@@ -496,6 +600,24 @@ class LocalKnowledgeViews:
                         + (f'\n\n**Matching barangays:** {names_list}.' if names_list else '')
                         + '\n\nThis is an exact filter of provisional worksheet labels, not a citywide safety classification. '
                         'Single-class entries, Not assessed, and Needs validation are excluded.'
+                    )
+                elif or_classes:
+                    wanted_set = set(classes)
+                    selected = [
+                        record for record in records
+                        if _single_class(record['fields'].get(hazard.column, '')) in wanted_set
+                        or ((pair := _range_classes(record['fields'].get(hazard.column, ''))) is not None and bool(wanted_set & set(pair)))
+                    ]
+                    label_str = ' or '.join(c.title() for c in classes)
+                    citations = [self._citation(spec, record) for record in selected]
+                    results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
+                    names_preview = ', '.join(r['name'] for r in selected[:35])
+                    more_suffix = f' *(plus {len(selected) - 35} more in the searchable table below)*' if len(selected) > 35 else ''
+                    answer = (
+                        f'The current worksheet has **{len(selected)} of {len(records)}** recorded barangays matching '
+                        f'“{label_str}” (including mixed ranges spanning those levels) in **{hazard.column}**.'
+                        + (f'\n\n**Matching barangays:** {names_preview}.{more_suffix}' if names_preview else '')
+                        + '\n\nProvisional worksheet labels are planning references, not an official safety clearance.'
                     )
                 else:
                     requested = classes[0]

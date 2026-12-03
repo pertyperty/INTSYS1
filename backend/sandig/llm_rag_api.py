@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from sandig.llm_rag_external import PAGASA, PHIVOLCS, ExternalInformation, requests_usgs
 from sandig.rag_knowledge_views import LocalKnowledgeViews
-from sandig.llm_rag_chat import GenerationError, RagChatEngine
+from sandig.llm_rag_chat import GenerationError, RagChatEngine, _is_markdown_table
 from sandig.rag_local import LocalRagError, LocalRagStore
 from sandig.llm_rag_locations import BarangayCatalog, load_barangays
 from sandig.rag_catalog import CatalogError, HttpsUrl, SOURCE_ID, Source, list_sources
@@ -29,6 +29,7 @@ from sandig.rag_curated_answers import (
     FallbackReply,
     load_curated_answers,
     match_curated_answer,
+    match_curated_cluster,
     normalize_query,
 )
 from sandig.llm_rag_safety import CURRENT, UNRELATED, WEATHER_QUERY, barangay_pattern, classify, detect_language, emergency_text
@@ -280,9 +281,11 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             r'(?:maps?|mapa|images?|pictures?)\b)', r'\1', text,
         )
         clearance = bool(re.search(r'\b(?:safe|unsafe|ligtas|clear|passable|open|bukas)\b', clearance_text)) and (
-            named_place or bool(re.search(r'\b(?:house|home|barangay|brgy|building|road|route|shelter|center|centre|bahay|daan|dito)\b', text))
+            named_place or bool(re.search(r'\b(?:house|home|barangay|brgy|building|road|route|shelter|center|centre|bahay|daan|dito|here)\b', text))
         )
-        current = intent.route == 'weather_now' or bool(CURRENT.search(text))
+        # "current location" / "kasalukuyang lokasyon" refers to where the user is, not a live alert/forecast.
+        current_check_text = re.sub(r'\b(?:current\s+location|kasalukuyang\s+(?:lokasyon|lugar))\b', '', text)
+        current = intent.route == 'weather_now' or bool(CURRENT.search(current_check_text))
         if clearance or current:
             limitation = (
                 'Ang lokal na mga dokumento ay makasaysayan o para sa pagpaplano. Hindi nito makukumpirma ang kasalukuyang babala, bukas na evacuation center, o kaligtasan ng bahay at ruta. Tingnan ang PAGASA, PHIVOLCS, at Baguio City CDRRMO para sa kasalukuyang opisyal na impormasyon.'
@@ -291,16 +294,37 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             )
             return direct_reply(limitation, language, response_type='hazard_assessment')
         try:
-            structured = knowledge_views.query(payload.message)
+            structured = knowledge_views.query(payload.message, location=payload.location)
         except LocalRagError as error:
             return direct_reply('The requested local reference is unavailable. ' + str(error), language)
         if structured is not None:
             # Structured map/worksheet features report source records, not inferred spatial classifications.
             structured['language'] = language
             return {'direct': ChatResponse.model_validate(structured)}
-        route, record = match_curated_answer(payload.message, intent, local_places)
-        if route == 'preparedness' and isinstance(record, CuratedAnswerEntry):
-            return curated_reply(payload, route, record, language)
+        cluster = match_curated_cluster(payload.message, intent, local_places)
+        if cluster:
+            if len(cluster) == 1:
+                return curated_reply(payload, 'preparedness', cluster[0], language)
+            combined_answer = '\n\n---\n\n'.join(getattr(entry.answers, language) for entry in cluster)
+            seen_cites = set()
+            combined_cites = []
+            for entry in cluster:
+                for src in entry.citations:
+                    pub = src.public_citation()
+                    key = (pub.get('title'), pub.get('section'), pub.get('page'), pub.get('url'))
+                    if key not in seen_cites:
+                        seen_cites.add(key)
+                        combined_cites.append(pub)
+            web_used = False
+            if payload.allow_web_search or payload.auto_web_search:
+                web_used, links, _ = providers.web_search(payload.message, language)
+                combined_cites.extend(link for link in links if link.get('kind') == 'web_search')
+            return {'direct': ChatResponse(
+                answer=combined_answer, language=language, response_type='preparedness',
+                evidence_status='partially_supported',
+                citations=[Citation.model_validate(item) for item in combined_cites],
+                web_search_used=web_used, checked_at=None,
+            )}
         scope = intent.hazard or intent.route in {'preparedness', 'city_preparedness'} or named_place or re.search(
             r'\b(?:disaster|hazard|vulnerability|risk|map|maps|document|documents|pdf|report|plan|planning|preparedness|'
             r'earthquake|landslide|flood|fire|typhoon|tropical cyclones?|wind signals?|tcws|pagasa|phivolcs|'
@@ -351,7 +375,15 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             return ChatResponse(answer=answer, language=ctx['language'], response_type='refusal',
                                 evidence_status='insufficient_evidence', citations=ctx['citations'],
                                 web_search_used=ctx['web_search_used'], checked_at=None, model=None)
-        answer = '\n\n'.join(f'“{quote["text"]}” [{quote["citation"]}]' for quote in quotes)
+        formatted_quotes = [
+            (
+                f'*Source table excerpt [{quote["citation"]}]:*\n\n{quote["text"]}'
+                if _is_markdown_table(quote['text'])
+                else f'“{quote["text"]}” [{quote["citation"]}]'
+            )
+            for quote in quotes
+        ]
+        answer = '\n\n'.join(formatted_quotes)
         notices = []
         if any(item.get('historical') for item in ctx['documents']):
             notices.append('Makasaysayan o para sa pagpaplano ang mga sanggunian; hindi ito kasalukuyang babala o clearance ng kaligtasan.'

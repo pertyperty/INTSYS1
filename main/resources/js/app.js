@@ -13,7 +13,7 @@ const LOW_ACCURACY_THRESHOLD_METERS = 500;
 const DESKTOP_QUERY = window.matchMedia('(min-width: 1024px)');
 
 const LOCATION_PROMPT_REGEX =
-    /\b(?:near me|my location|current location|around here|where am i|weather here|my area|nearby|malapit sa akin|lugar ko|dito ngayon|weather dito|panahon dito)\b/i;
+    /\b(?:here|around here|near me|around me|my location|current location|where am i|where i am|weather here|my area|this area|my barangay|this barangay|what barangay am i in|which barangay am i in|nearby|malapit sa akin|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|dito|nandito|weather dito|panahon dito)\b/i;
 
 const isTypingTarget = (element) =>
     element instanceof HTMLElement &&
@@ -623,32 +623,77 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!Array.isArray(citations) || citations.length === 0) {
             return;
         }
+        const localItems = [];
+        const onlineItems = [];
+        citations.forEach((cite, idx) => {
+            const entry = { num: idx + 1, cite };
+            if (cite?.kind === 'indexed_document' || cite?.kind === 'curated_guidance') {
+                localItems.push(entry);
+            } else {
+                onlineItems.push(entry);
+            }
+        });
+
         const details = document.createElement('details');
-        details.className = `rounded-xl border ${isEmergency ? 'border-red-200 bg-white' : 'border-slate-200 bg-white'}`;
-        if (isEmergency || citations.some(cite => cite.kind === 'indexed_document' && cite.page != null)) {
-            details.open = true;
-        }
+        details.className = `group/sources rounded-xl border ${isEmergency ? 'border-red-200 bg-white' : 'border-slate-200 bg-white'}`;
 
         const summary = document.createElement('summary');
         summary.className = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50';
         const listHeading = citations.some(cite => cite.kind === 'web_search') && citations.some(cite => cite.kind !== 'web_search')
             ? 'Cited sources and related web links' : heading;
-        summary.textContent = `${listHeading} (${citations.length})`;
+        const summaryParts = [];
+        if (localItems.length) summaryParts.push(`${localItems.length} Local`);
+        if (onlineItems.length) summaryParts.push(`${onlineItems.length} Online`);
+        const leftSpan = document.createElement('span');
+        leftSpan.className = 'flex min-w-0 items-center gap-2';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'truncate';
+        titleSpan.textContent = `${listHeading} (${citations.length})`;
+        leftSpan.appendChild(titleSpan);
+        if (summaryParts.length) {
+            const pill = document.createElement('span');
+            pill.className = 'hidden shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline';
+            pill.textContent = summaryParts.join(' · ');
+            leftSpan.appendChild(pill);
+        }
+        summary.appendChild(leftSpan);
         details.appendChild(summary);
 
-        const list = document.createElement('ol');
-        list.className = 'max-h-[36rem] space-y-2.5 overflow-y-auto border-t border-slate-100 p-3';
-        citations.forEach((cite, idx) => {
-            const meta = citationMetaFor(cite);
-            const li = document.createElement('li');
-            li.id = `${prefix}-citation-${idx + 1}`;
-            li.tabIndex = -1;
-            li.className = 'flex scroll-mt-3 items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700';
+        const groupsWrap = document.createElement('div');
+        groupsWrap.className = 'space-y-2 border-t border-slate-100 p-3';
 
-            const num = document.createElement('span');
-            num.className = `mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${meta.number}`;
-            num.setAttribute('aria-hidden', 'true');
-            num.textContent = String(idx + 1);
+        const renderGroup = (key, label, badgeClass, items) => {
+            if (!items.length) return;
+            const sub = document.createElement('details');
+            sub.dataset.sourceGroup = key;
+            sub.className = 'rounded-lg border border-slate-200/80 bg-slate-50/40';
+
+            const subSummary = document.createElement('summary');
+            subSummary.className = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100/70';
+            const subLeft = document.createElement('span');
+            subLeft.className = 'flex items-center gap-2';
+            const subTitle = document.createElement('span');
+            subTitle.textContent = label;
+            const subCount = document.createElement('span');
+            subCount.className = `rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${badgeClass}`;
+            subCount.textContent = String(items.length);
+            subLeft.append(subTitle, subCount);
+            subSummary.appendChild(subLeft);
+            sub.appendChild(subSummary);
+
+            const list = document.createElement('ol');
+            list.className = 'max-h-[32rem] space-y-2.5 overflow-y-auto border-t border-slate-200/70 p-2.5';
+            items.forEach(({ num: citeNum, cite }) => {
+                const meta = citationMetaFor(cite);
+                const li = document.createElement('li');
+                li.id = `${prefix}-citation-${citeNum}`;
+                li.tabIndex = -1;
+                li.className = 'flex scroll-mt-3 items-start gap-3 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200/70 focus:outline-none focus:ring-2 focus:ring-teal-700';
+
+                const num = document.createElement('span');
+                num.className = `mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${meta.number}`;
+                num.setAttribute('aria-hidden', 'true');
+                num.textContent = String(citeNum);
 
             const content = document.createElement('div');
             content.className = 'min-w-0 flex-1';
@@ -746,10 +791,17 @@ document.addEventListener('DOMContentLoaded', () => {
             li.appendChild(content);
             list.appendChild(li);
         });
-        details.appendChild(list);
+            sub.appendChild(list);
+            groupsWrap.appendChild(sub);
+        };
+
+        renderGroup('local', 'Local sources', 'bg-teal-50 text-teal-800 ring-teal-200', localItems);
+        renderGroup('online', 'Online sources', 'bg-sky-50 text-sky-800 ring-sky-200', onlineItems);
+        details.appendChild(groupsWrap);
         container.appendChild(details);
     };
 
+    let lastDeviceReading = null;
     let isSubmitting = false;
     const requestControls = [
         ...answerModeInputs,
@@ -816,8 +868,14 @@ document.addEventListener('DOMContentLoaded', () => {
             chatForm.setAttribute('aria-busy', 'true');
             submitStatus.hidden = false;
 
-            let locationPayload = null;
-            if (llmMode && LOCATION_PROMPT_REGEX.test(promptText)) {
+            let locationPayload = lastDeviceReading
+                ? {
+                      latitude: lastDeviceReading.latitude,
+                      longitude: lastDeviceReading.longitude,
+                      accuracy: lastDeviceReading.accuracy ?? null,
+                  }
+                : null;
+            if (!locationPayload && (llmMode || answerModeForTurn === 'rag') && LOCATION_PROMPT_REGEX.test(promptText)) {
                 submitStatus.textContent = 'Requesting your browser location for this prompt...';
                 locationPayload = await requestBrowserLocationOnce().catch(() => null);
             }
@@ -1044,8 +1102,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const target = document.getElementById(link.getAttribute('href')?.slice(1) ?? '');
         if (!target) return;
         event.preventDefault();
-        const details = target.closest('details');
-        if (details) details.open = true;
+        let details = target.closest('details');
+        while (details) {
+            details.open = true;
+            details = details.parentElement?.closest('details') ?? null;
+        }
         target.scrollIntoView({ block: 'nearest' });
         target.focus({ preventScroll: true });
     });
@@ -1118,7 +1179,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let mapInstance = null;
     let deviceMarker = null;
     let deviceAccuracyCircle = null;
-    let lastDeviceReading = null;
+
+    const syncLocationToggleState = () => {
+        if (!locationToggle) return;
+        const labelSpan = locationToggle.querySelector('span');
+        if (lastDeviceReading) {
+            locationToggle.classList.add('border-teal-600', 'bg-teal-50', 'text-teal-900');
+            if (labelSpan) labelSpan.textContent = 'Location: ON';
+        } else {
+            locationToggle.classList.remove('border-teal-600', 'bg-teal-50', 'text-teal-900');
+            if (labelSpan) labelSpan.textContent = 'Location';
+        }
+    };
 
     const clearMapTileStatus = () => {
         if (!mapTileStatus) {
@@ -1223,6 +1295,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const clearDeviceLocation = () => {
         lastDeviceReading = null;
+        syncLocationToggleState();
         renderDeviceOverlay();
         if (clearDeviceBtn) {
             clearDeviceBtn.hidden = true;
@@ -1249,6 +1322,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const { latitude, longitude, accuracy } = position.coords;
                     const roundedAccuracy = Number.isFinite(accuracy) ? Math.round(accuracy) : null;
                     lastDeviceReading = { latitude, longitude, accuracy: roundedAccuracy ?? 0 };
+                    syncLocationToggleState();
                     const outsideExtent =
                         latitude < BAGUIO_BOUNDS[0][0] ||
                         latitude > BAGUIO_BOUNDS[1][0] ||

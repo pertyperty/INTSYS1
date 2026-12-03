@@ -314,3 +314,69 @@ def test_real_enriched_barangay_workbook_has_all_129_processed_profiles():
     assert '1430300050' in irisan['answer']
     assert '36,562' in irisan['answer']
     assert 'Irisan Health Center' in irisan['answer']
+
+
+def test_location_aware_rag_resolves_baguio_polygons_and_handles_outside_or_missing():
+    from types import SimpleNamespace
+    from sandig.llm_rag_chat import _is_markdown_table, quote_search_phrase, source_spans
+
+    manifest_path = Path(__file__).resolve().parents[1] / 'data' / 'source-downloads' / 'manifest.json'
+    real_views = LocalKnowledgeViews(LocalRagStore(manifest_path=manifest_path))
+
+    here_irisan = real_views.query(
+        'what is the risk category here',
+        location=SimpleNamespace(latitude=16.4190, longitude=120.5560, accuracy=35.0),
+    )
+    assert here_irisan is not None
+    assert here_irisan['evidence_status'] == 'partially_supported'
+    assert 'Current Location Hazard Profile: **Irisan**' in here_irisan['answer']
+    assert len(here_irisan['worksheet_results']) == 5
+
+    here_burnham = real_views.query(
+        'what is the risk at my current location?',
+        location=SimpleNamespace(latitude=16.4120, longitude=120.5930, accuracy=40.0),
+    )
+    assert here_burnham is not None
+    assert 'Legarda-Burnham-Kisad' in here_burnham['answer']
+
+    here_camp7_landslide = real_views.query(
+        'what is the landslide risk here?',
+        location=SimpleNamespace(latitude=16.3820, longitude=120.6010, accuracy=25.0),
+    )
+    assert here_camp7_landslide is not None
+    assert 'Camp 7' in here_camp7_landslide['answer']
+    assert len(here_camp7_landslide['worksheet_results']) == 1
+
+    outside = real_views.query(
+        'what is the risk category here',
+        location=SimpleNamespace(latitude=14.5995, longitude=120.9842, accuracy=50.0),
+    )
+    assert outside is not None
+    assert outside['evidence_status'] == 'insufficient_evidence'
+    assert 'outside Baguio City' in outside['answer']
+
+    no_loc = real_views.query('what is the risk category here', location=None)
+    assert no_loc is not None
+    assert no_loc['evidence_status'] == 'insufficient_evidence'
+    assert 'Location tools' in no_loc['answer']
+
+    or_filter = real_views.query('which barangays have high or very high landslide risk?')
+    assert or_filter is not None
+    assert 'Atok Trail' in or_filter['answer']
+    assert 'Bayan Park East' in or_filter['answer']
+
+    # Markdown pipe tables in PDF passages must stay intact as multi-line tables, not flattened pipes
+    md_passage = (
+        'Directory of stations.\n\n'
+        '| Station | Hotline | Mobile |\n'
+        '| --- | --- | --- |\n'
+        '| Baguio City Fire Station | 160 | 0909-255-4801 |\n'
+        '| Aurora Hill Sub-Station | 661-7169 | — |'
+    )
+    spans = source_spans(md_passage)
+    table_spans = [s for s in spans if _is_markdown_table(s)]
+    assert len(table_spans) == 1
+    assert '| --- | --- | --- |' in table_spans[0]
+    assert '\n| Baguio City Fire Station | 160 | 0909-255-4801 |' in table_spans[0]
+    phrase = quote_search_phrase(table_spans[0])
+    assert phrase and '|' not in phrase and '---' not in phrase

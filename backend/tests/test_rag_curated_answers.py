@@ -76,6 +76,7 @@ def test_answer_mode_and_search_are_independent(path, mode, web_enabled):
     ('Is my house in Irisan safe from landslides?', None, 'insufficient_evidence'),
     ('What does signal number 3 mean right now?', None, 'insufficient_evidence'),
     ('Shit, my house is on fire!', None, 'emergency'),
+    ('im on fire rn', None, 'emergency'),
 ])
 def test_default_rag_returns_stored_answers_and_preserves_safety(monkeypatch, message, record_id, status):
     def forbidden(*_args, **_kwargs):
@@ -263,7 +264,7 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
         'dict_phivolcs_earthquake.json',
     ]
     store = load_curated_answers()
-    assert len(store.entries) == 75
+    assert len(store.entries) == 80
     barangay_export = json.loads((SOURCE_DOWNLOADS_DIR / 'provenance' / 'barangay_hazards_129.json').read_text(encoding='utf-8'))
     assert barangay_export['total_barangays'] == 129
     assert barangay_export['total_population_2020'] == 366358
@@ -342,3 +343,23 @@ def test_every_curated_prompt_resolves_to_its_own_entry_without_safety_blocking(
             route, matched = match_curated_answer(prompt, intent)
             assert route == 'preparedness', f'Prompt blocked ({route}): {entry.id} -> {prompt!r}'
             assert matched.id == entry.id, f'Prompt matched {matched.id} instead of {entry.id}: {prompt!r}'
+
+
+def test_cluster_retrieval_returns_single_or_combined_baguio_dictionary_entries():
+    from sandig.rag_curated_answers import match_curated_cluster
+
+    cluster = match_curated_cluster('What are the hospitals and evacuation centers in Baguio?', classify('What are the hospitals and evacuation centers in Baguio?'))
+    ids = [e.id for e in cluster]
+    assert 'baguio-hospitals-list' in ids
+    assert 'baguio-evacuation-centers-inventory' in ids
+
+    eoc_fire = match_curated_cluster('Baguio fire stations and emergency operations center', classify('Baguio fire stations and emergency operations center'))
+    ids2 = [e.id for e in eoc_fire]
+    assert 'baguio-eoc-command-center' in ids2
+    assert 'baguio-fire-rescue-directory' in ids2
+
+    flood_only = match_curated_cluster('which barangays in baguio have flood exposure?', classify('which barangays in baguio have flood exposure?'))
+    assert [e.id for e in flood_only] == ['baguio-flood-exposure-barangays']
+
+    # Must never hijack Document RAG verbatim/generic document questions
+    assert match_curated_cluster('What does the flood plan say?', classify('What does the flood plan say?')) == []

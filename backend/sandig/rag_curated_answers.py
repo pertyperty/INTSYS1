@@ -17,6 +17,42 @@ _PERSONAL_OR_CLEARANCE = re.compile(
     r'passable|road closures?|safe routes?|dito|bahay ko|lugar namin)\b'
 )
 
+_BAGUIO_CONTEXT = re.compile(
+    r'\b(?:baguio|ldrrm|cdrrmo|cdrrmc|contingency|barangays?|brgy|worksheet|workbook|cdra|pepeng|digdig|tuba|tebbo|bghmc)\b'
+)
+
+# High-precision topic triggers for single and multi-topic (cluster) retrieval
+# from the reviewed Baguio City JSON dictionaries.
+_BAGUIO_CLUSTER_RULES: tuple[tuple[str, re.Pattern[str], bool], ...] = (
+    ('baguio-ldrrm-vision-thematic-areas', re.compile(r'\b(?:thematic areas?|ldrrm(?: plan)? vision|key result areas?|kras?)\b'), False),
+    ('baguio-population-top-barangays', re.compile(r'\b(?:most populated|top 10 populated|population of baguio|populasyon ng baguio|pinakamaraming populasyon)\b'), False),
+    ('baguio-density-land-area', re.compile(r'\b(?:densest|most densely|population density|land area|pinakamasikip)\b'), True),
+    ('baguio-rivers-drainage', re.compile(r'\b(?:major rivers?|river basins?|drainage|catchments?|balili|bued|galiano|ambalanga|pangunahing ilog)\b'), True),
+    ('baguio-hospitals-list', re.compile(r'\b(?:hospitals?|hospital beds?|ospital|bghmc)\b'), True),
+    ('baguio-district-health-centers', re.compile(r'\b(?:district health cent(?:er|re)s?|health cent(?:er|re)s?)\b'), True),
+    ('baguio-evacuation-centers-inventory', re.compile(r'\b(?:evacuation cent(?:er|re)s?|evacuation facilit(?:y|ies)|major evacuation)\b'), True),
+    ('baguio-eoc-command-center', re.compile(r'\b(?:emergency operations? cent(?:er|re)|eoc|command cent(?:er|re)|cdrrmo (?:contact|directory|hotline|number))\b'), True),
+    ('baguio-fire-rescue-directory', re.compile(r'\b(?:fire stations?|fire sub ?stations?|fire hotlines?|fire (?:and )?rescue directory|bumbero)\b'), True),
+    ('baguio-climate-landslide-exposure', re.compile(r'\b(?:how many typhoons|typhoons? (?:per|each) year|78%|landslide surface|climate profile)\b'), True),
+    ('baguio-earthquake-plan-goal', re.compile(r'\b(?:earthquake (?:contingency )?plan (?:goal|objectives?|summary)|summarize.*earthquake.*plan)\b'), False),
+    ('baguio-earthquake-faults', re.compile(r'\b(?:fault lines?|earthquake faults?|digdig|tuba|tebbo|pugo fault)\b'), True),
+    ('baguio-earthquake-scenarios', re.compile(r'\b(?:earthquake scenarios?|worst ?case earthquake|1990 earthquake)\b'), True),
+    ('baguio-earthquake-response-clusters', re.compile(r'\b(?:earthquake.*response clusters?|response clusters?.*earthquake|8 earthquake clusters?)\b'), True),
+    ('baguio-hydromet-plan-goal', re.compile(r'\b(?:hydromet(?:eorological)? (?:contingency )?plan (?:goal|objectives?|summary))\b'), False),
+    ('baguio-hydromet-scenarios', re.compile(r'\b(?:typhoon scenarios?|hydromet scenarios?|worst ?case (?:typhoon|super typhoon)|pepeng)\b'), True),
+    ('baguio-hydromet-cdra-exposure', re.compile(r'\b(?:table 5|cdra|exposed population|exposed individuals)\b'), True),
+    ('baguio-hydromet-response-clusters', re.compile(r'\b(?:(?:hydromet|typhoon|flood).*response clusters?|response clusters?.*(?:hydromet|typhoon|flood)|8 hydromet clusters?)\b'), True),
+    ('baguio-flood-exposure-barangays', re.compile(r'\b(?:flood(?:ing)? expos(?:ure|ed)|flood[- ]prone barangays?|barangays?.*(?:flood exposure|binabaha))\b'), True),
+    ('baguio-fault-proximity-barangays', re.compile(r'\b(?:fault proximity|near fault|fault reference|barangays?.*fault)\b'), True),
+    ('baguio-forest-fire-classified-barangays', re.compile(r'\b(?:forest fire.*barangays?|barangays?.*forest fire|classified.*forest fire)\b'), True),
+    ('baguio-sinkhole-high-risk-summary', re.compile(r'\b(?:sinkhole.*(?:overview|summary|ratings?|distribution)|high.*sinkhole)\b'), True),
+    ('baguio-seismic-summary', re.compile(r'\b(?:seismic.*(?:overview|summary|ratings?|distribution)|low seismic)\b'), True),
+    ('baguio-landslide-high-low-summary', re.compile(r'\b(?:landslide.*(?:overview|summary|ratings?|distribution))\b'), True),
+    ('baguio-phys-env-high-vulnerability', re.compile(r'\b(?:physical[- ]environmental vulnerability.*(?:overview|summary|ratings?|high))\b'), True),
+    ('baguio-barangay-worksheet-overview', re.compile(r'\b(?:(?:overview|summary|summarize).*(?:129 barangay|barangay.*worksheet|hazard worksheet)|what hazards are in the.*worksheet)\b'), False),
+    ('baguio-worksheet-label-definitions', re.compile(r'\b(?:not classified|uncolored on map|mixed range|worksheet labels? mean)\b'), False),
+)
+
 
 class BilingualAnswer(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
@@ -203,6 +239,61 @@ def match_curated_answer(
             return 'preparedness', entry
     key = {'unverified': 'unverified', 'weather_now': 'unverified', 'out_of_scope': 'out_of_scope'}.get(route, 'missing')
     return key, store.fallbacks[key]
+
+
+def match_curated_cluster(
+    message: str,
+    intent: Intent,
+    local_places: re.Pattern[str] | None = None,
+    *,
+    max_entries: int = 3,
+) -> list[CuratedAnswerEntry]:
+    """Return 1 to max_entries reviewed JSON dictionary entries for single or multi-topic queries."""
+    store = load_curated_answers()
+    route = intent.route
+    if route in {'greeting', 'thanks', 'check_in'}:
+        return []
+    text = normalize_query(message)
+    if route == 'out_of_scope' and UNRELATED.search(text):
+        return []
+    restricted = route == 'weather_now' or (route == 'unverified' and (
+        _PERSONAL_OR_CLEARANCE.search(text)
+        or LOCAL_CONTEXT.search(text)
+        or (local_places and local_places.search(text))
+        or CURRENT.search(text)
+    ))
+    if restricted:
+        return []
+
+    matched: list[CuratedAnswerEntry] = []
+    seen: set[str] = set()
+    exact = store.match(message)
+    if exact is None and PROFANITY.search(text):
+        exact = store.match(PROFANITY.sub(' ', text))
+    if exact is not None:
+        matched.append(exact)
+        seen.add(exact.id)
+
+    # Also match single-topic paraphrases or multi-topic clusters from the Baguio JSON dictionaries.
+    has_baguio = bool(_BAGUIO_CONTEXT.search(text))
+    # Never hijack explicit document-quote queries like "what does the flood plan say"
+    if not re.search(r'\b(?:what does the .* say|quote|verbatim|exact text|page \d+)\b', text):
+        cluster_hits: list[CuratedAnswerEntry] = []
+        for entry_id, pattern, needs_baguio in _BAGUIO_CLUSTER_RULES:
+            if entry_id in seen or entry_id not in store.entries:
+                continue
+            if needs_baguio and not has_baguio:
+                continue
+            if pattern.search(text):
+                cluster_hits.append(store.entries[entry_id])
+                seen.add(entry_id)
+                if len(matched) + len(cluster_hits) >= max_entries:
+                    break
+        # If an exact prompt already matched a single entry, only append extra cluster entries
+        # when the user explicitly combined multiple topics (e.g. "and", "plus", ",").
+        if not matched or re.search(r'\b(?:and|plus|with|at|both|all)\b|,|&', message, re.I):
+            matched.extend(cluster_hits)
+    return matched[:max_entries]
 
 
 def match_offline_preparedness_guidance(message: str, hazard: str, language: str) -> tuple[str, dict] | None:

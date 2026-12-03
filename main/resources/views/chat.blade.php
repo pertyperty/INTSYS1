@@ -388,14 +388,37 @@
                                     <div class="mt-4 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
                                         <x-icon name="map-pin" class="mt-px h-3.5 w-3.5 text-slate-500" />
                                         <p>
-                                            SANDIG has no approved barangay boundary data, so it cannot tell which barangay you are in from GPS or the map. For local context, name your barangay or a landmark in your question.
+                                            When Location is enabled, SANDIG matches coordinates locally against PSA/NAMRIA Baguio barangay polygons to show provisional barangay-level ratings (never a parcel-level safety clearance). You can also name your barangay directly.
                                             <button type="button" data-open-location class="font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950">Open location tools</button>
                                         </p>
                                     </div>
                                 @endif
 
                                 @if ($citations !== [])
-                                    <details class="group/sources mt-4 rounded-xl border {{ $meta['isEmergency'] ? 'border-red-200 bg-white' : 'border-slate-200' }}" @if ($meta['isEmergency'] || collect($citations)->contains(fn ($c) => $c['kind'] === 'indexed_document' && $c['page'] !== null)) open @endif>
+                                    @php
+                                        $localCitations = [];
+                                        $onlineCitations = [];
+                                        foreach ($citations as $cIndex => $citation) {
+                                            $item = ['index' => $cIndex + 1, 'citation' => $citation];
+                                            if (in_array($citation['kind'] ?? '', ['indexed_document', 'curated_guidance'], true)) {
+                                                $localCitations[] = $item;
+                                            } else {
+                                                $onlineCitations[] = $item;
+                                            }
+                                        }
+                                        $groupSummaryParts = [];
+                                        if ($localCitations !== []) {
+                                            $groupSummaryParts[] = count($localCitations).' Local';
+                                        }
+                                        if ($onlineCitations !== []) {
+                                            $groupSummaryParts[] = count($onlineCitations).' Online';
+                                        }
+                                        $citationGroups = [
+                                            ['key' => 'local', 'label' => 'Local sources', 'badge' => 'bg-teal-50 text-teal-800 ring-teal-200', 'items' => $localCitations],
+                                            ['key' => 'online', 'label' => 'Online sources', 'badge' => 'bg-sky-50 text-sky-800 ring-sky-200', 'items' => $onlineCitations],
+                                        ];
+                                    @endphp
+                                    <details class="group/sources mt-4 rounded-xl border {{ $meta['isEmergency'] ? 'border-red-200 bg-white' : 'border-slate-200 bg-white' }}">
                                         <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
                                             <span class="flex min-w-0 items-center gap-2">
                                                 <span class="flex -space-x-1" aria-hidden="true">
@@ -404,63 +427,85 @@
                                                     @endforeach
                                                 </span>
                                                 <span class="truncate">{{ $message['web_search_used'] && count(array_unique(array_column($citations, 'kind'))) > 1 ? 'Cited sources and related web links' : $meta['citationHeading'] }} ({{ count($citations) }})</span>
+                                                @if ($groupSummaryParts !== [])
+                                                    <span class="hidden shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline">{{ implode(' · ', $groupSummaryParts) }}</span>
+                                                @endif
                                             </span>
                                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open/sources:rotate-180" />
                                         </summary>
-                                        <ol class="max-h-[36rem] space-y-2.5 overflow-y-auto border-t border-slate-100 p-3">
-                                            @foreach ($citations as $cIndex => $citation)
-                                                @php $cMeta = $citationMetaFor($citation); @endphp
-                                                <li id="answer-{{ $index }}-citation-{{ $cIndex + 1 }}" tabindex="-1" class="flex scroll-mt-3 items-start gap-3 rounded-lg bg-slate-50/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700">
-                                                    <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $cMeta['number'] }}" aria-hidden="true">{{ $cIndex + 1 }}</span>
-                                                    <div class="min-w-0 flex-1">
-                                                        <div class="flex flex-wrap items-start justify-between gap-2">
-                                                            <p class="font-semibold text-slate-950">{{ $citation['title'] }}</p>
-                                                            <span class="chip ring-1 ring-inset {{ $cMeta['badge'] }}"><x-icon :name="$cMeta['icon']" class="h-3 w-3" /> {{ $cMeta['label'] }}</span>
-                                                        </div>
-                                                        <p class="mt-0.5 text-xs font-medium text-slate-700">{{ $citation['publisher'] }}</p>
-                                                        @if ($cMeta['note'] !== null)
-                                                            <p class="mt-1 text-xs font-medium text-amber-950">{{ $cMeta['note'] }}</p>
-                                                        @endif
-                                                        @if (($citation['verification_status'] ?? 'approved') !== 'approved')
-                                                            <p class="mt-1 text-xs font-medium text-amber-900">{{ ($citation['source_type'] ?? 'document') === 'worksheet' ? 'Classroom worksheet' : 'Local reference · not independently verified' }}</p>
-                                                        @endif
-                                                        @if (! empty($citation['historical']))
-                                                            <p class="mt-1 text-xs text-slate-600">Historical reference; not a current warning.</p>
-                                                        @endif
-                                                        @if (! empty($citation['confidential']))
-                                                            <p class="mt-1 text-xs text-slate-600">Private source · share only with permission.</p>
-                                                        @endif
-                                                        @if (! empty($citation['source_note']))
-                                                            <p class="mt-1 text-xs text-slate-600">{{ $citation['source_note'] }}</p>
-                                                        @endif
-                                                        @if ($citation['passage'] !== null)
-                                                            <blockquote class="mt-2 whitespace-pre-wrap border-l-2 border-slate-300 pl-3 text-xs leading-relaxed text-slate-700">{{ $citation['passage'] }}</blockquote>
-                                                        @endif
-                                                        <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                                                            @foreach (['source_id' => 'Source ID', 'version' => 'Version', 'section' => 'Section', 'page' => 'Page', 'publication_date' => 'Published', 'observed_at' => 'Observed'] as $field => $label)
-                                                                @if ($citation[$field] !== null)
-                                                                    <div>
-                                                                        <dt class="inline font-semibold">{{ $label }}:</dt>
-                                                                        <dd class="inline {{ $field === 'source_id' ? 'font-mono' : '' }}">{{ $citation[$field] }}</dd>
+                                        <div class="space-y-2 border-t border-slate-100 p-3">
+                                            @foreach ($citationGroups as $group)
+                                                @if ($group['items'] !== [])
+                                                    <details data-source-group="{{ $group['key'] }}" class="group/subsources rounded-lg border border-slate-200/80 bg-slate-50/40">
+                                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
+                                                            <span class="flex items-center gap-2">
+                                                                <span>{{ $group['label'] }}</span>
+                                                                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $group['badge'] }}">{{ count($group['items']) }}</span>
+                                                            </span>
+                                                            <x-icon name="chevron-down" class="h-3.5 w-3.5 text-slate-400 transition group-open/subsources:rotate-180" />
+                                                        </summary>
+                                                        <ol class="max-h-[32rem] space-y-2.5 overflow-y-auto border-t border-slate-200/70 p-2.5">
+                                                            @foreach ($group['items'] as $item)
+                                                                @php
+                                                                    $citationNum = $item['index'];
+                                                                    $citation = $item['citation'];
+                                                                    $cMeta = $citationMetaFor($citation);
+                                                                @endphp
+                                                                <li id="answer-{{ $index }}-citation-{{ $citationNum }}" tabindex="-1" class="flex scroll-mt-3 items-start gap-3 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200/70 focus:outline-none focus:ring-2 focus:ring-teal-700">
+                                                                    <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $cMeta['number'] }}" aria-hidden="true">{{ $citationNum }}</span>
+                                                                    <div class="min-w-0 flex-1">
+                                                                        <div class="flex flex-wrap items-start justify-between gap-2">
+                                                                            <p class="font-semibold text-slate-950">{{ $citation['title'] }}</p>
+                                                                            <span class="chip ring-1 ring-inset {{ $cMeta['badge'] }}"><x-icon :name="$cMeta['icon']" class="h-3 w-3" /> {{ $cMeta['label'] }}</span>
+                                                                        </div>
+                                                                        <p class="mt-0.5 text-xs font-medium text-slate-700">{{ $citation['publisher'] }}</p>
+                                                                        @if ($cMeta['note'] !== null)
+                                                                            <p class="mt-1 text-xs font-medium text-amber-950">{{ $cMeta['note'] }}</p>
+                                                                        @endif
+                                                                        @if (($citation['verification_status'] ?? 'approved') !== 'approved')
+                                                                            <p class="mt-1 text-xs font-medium text-amber-900">{{ ($citation['source_type'] ?? 'document') === 'worksheet' ? 'Classroom worksheet' : 'Local reference · not independently verified' }}</p>
+                                                                        @endif
+                                                                        @if (! empty($citation['historical']))
+                                                                            <p class="mt-1 text-xs text-slate-600">Historical reference; not a current warning.</p>
+                                                                        @endif
+                                                                        @if (! empty($citation['confidential']))
+                                                                            <p class="mt-1 text-xs text-slate-600">Private source · share only with permission.</p>
+                                                                        @endif
+                                                                        @if (! empty($citation['source_note']))
+                                                                            <p class="mt-1 text-xs text-slate-600">{{ $citation['source_note'] }}</p>
+                                                                        @endif
+                                                                        @if ($citation['passage'] !== null)
+                                                                            <blockquote class="mt-2 whitespace-pre-wrap border-l-2 border-slate-300 pl-3 text-xs leading-relaxed text-slate-700">{{ $citation['passage'] }}</blockquote>
+                                                                        @endif
+                                                                        <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                                                                            @foreach (['source_id' => 'Source ID', 'version' => 'Version', 'section' => 'Section', 'page' => 'Page', 'publication_date' => 'Published', 'observed_at' => 'Observed'] as $field => $label)
+                                                                                @if ($citation[$field] !== null)
+                                                                                    <div>
+                                                                                        <dt class="inline font-semibold">{{ $label }}:</dt>
+                                                                                        <dd class="inline {{ $field === 'source_id' ? 'font-mono' : '' }}">{{ $citation[$field] }}</dd>
+                                                                                    </div>
+                                                                                @endif
+                                                                            @endforeach
+                                                                        </dl>
+                                                                        @php $documentUrl = \App\Services\KnowledgeEvidence::documentUrl($citation); @endphp
+                                                                        @if ($documentUrl !== null)
+                                                                            <p class="mt-2 text-xs"><a href="{{ $documentUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">{{ $citation['source_type'] === 'worksheet' ? 'Download XLSX' : 'Open PDF at page '.$citation['page'] }}</a></p>
+                                                                        @endif
+                                                                        @if ($citation['url'] !== null)
+                                                                            <p class="mt-2 text-xs">
+                                                                                <a href="{{ $citation['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">
+                                                                                    View original source <x-icon name="external" class="h-3 w-3" />
+                                                                                </a>
+                                                                            </p>
+                                                                        @endif
                                                                     </div>
-                                                                @endif
+                                                                </li>
                                                             @endforeach
-                                                        </dl>
-                                                        @php $documentUrl = \App\Services\KnowledgeEvidence::documentUrl($citation); @endphp
-                                                        @if ($documentUrl !== null)
-                                                            <p class="mt-2 text-xs"><a href="{{ $documentUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">{{ $citation['source_type'] === 'worksheet' ? 'Download XLSX' : 'Open PDF at page '.$citation['page'] }}</a></p>
-                                                        @endif
-                                                        @if ($citation['url'] !== null)
-                                                            <p class="mt-2 text-xs">
-                                                                <a href="{{ $citation['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">
-                                                                    View original source <x-icon name="external" class="h-3 w-3" />
-                                                                </a>
-                                                            </p>
-                                                        @endif
-                                                    </div>
-                                                </li>
+                                                        </ol>
+                                                    </details>
+                                                @endif
                                             @endforeach
-                                        </ol>
+                                        </div>
                                     </details>
                                 @endif
 
@@ -517,7 +562,7 @@
                         <button type="button" data-close-location class="btn btn-secondary h-8 w-8 p-0" aria-label="Close location tools"><x-icon name="x" class="h-4 w-4" /></button>
                     </div>
                     <p class="mt-2 text-xs leading-relaxed text-slate-700">
-                        Checking your device position here stays only in this browser. In LLM mode, if you ask a location-dependent question (such as weather near you), your browser requests permission once: coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>) for that single weather estimate, and rounded coordinates are included in your local model's prompt for that turn only. GPS fields are excluded from web search and chat storage; coordinates typed in a question or repeated in an answer can still be retained as text. Denying permission never blocks chat. Without approved barangay boundaries, SANDIG does <strong>not</strong> infer your barangay from GPS or the map.
+                        When you enable your device location here, SANDIG uses your coordinates locally on the backend (against offline PSA/NAMRIA Baguio barangay polygons) to answer questions like <em>“What is the risk category here?”</em> in both <strong>RAG</strong> and <strong>LLM</strong> modes. In LLM mode on weather prompts, coordinates rounded to 2 decimal places (~1.1 km) may be sent to <strong>Open-Meteo</strong> (<code>api.open-meteo.com</code>). GPS fields are excluded from web search and chat storage; denying permission never blocks chat. Provisional barangay ratings are not a parcel-level safety clearance.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" id="locate-device-btn" class="btn border border-teal-700 bg-white py-1.5 text-teal-800 hover:bg-teal-50">

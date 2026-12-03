@@ -191,6 +191,54 @@
           "page": 51
         }
       ]
+    },
+    {
+      "id": "baguio-eoc-command-center",
+      "prompts": [
+        "What is the Baguio Emergency Operations Center contact information?",
+        "Where is the Baguio City EOC located?",
+        "Baguio CDRRMO Emergency Operations Center directory",
+        "Ano ang contact details ng Baguio Emergency Operations Center?",
+        "Saan matatagpuan ang Baguio EOC?"
+      ],
+      "answers": {
+        "en": "According to the **Baguio City Earthquake Contingency Plan (November 2025, Table 36)**, the **Baguio Emergency Operations Center (EOC)** is located at the **Smart City Command Center, Baguio Cultural and Convention Center**.\n\n| Channel | Plan-Documented Details |\n| --- | --- |\n| **Landline** | `(074) 442-1900`, `442-1901`, `442-1905`, `665-4677` |\n| **Mobile** | `+63 927 628 0498`, `+63 999 678 4335` |\n| **Email** | `baguiocdrrmoopcen@gmail.com` |\n| **Radio Frequencies** | `147.960 MHz` (primary) · `158.00 MHz` (alternate) |\n| **Repeaters** | Ch. 1 Quirino Hill Fire Station · Ch. 2 Dominican Diplomat · Ch. 3 Convention Center · Ch. 7 Irisan Fire Station |\n| **Official Pages** | Baguio C.D.R.R.M.C.-Disaster Operations Center · Public Information Office – City of Baguio |\n\n*Important: Contact numbers are from the November 2025 contingency plan and may change. In an immediate life-threatening emergency, always call **911**.*",
+        "fil": "Ayon sa **Baguio City Earthquake Contingency Plan (Nobyembre 2025, Table 36)**, ang **Baguio Emergency Operations Center (EOC)** ay nasa **Smart City Command Center, Baguio Cultural and Convention Center**.\n\n| Channel | Detalye mula sa Plano |\n| --- | --- |\n| **Landline** | `(074) 442-1900`, `442-1901`, `442-1905`, `665-4677` |\n| **Mobile** | `+63 927 628 0498`, `+63 999 678 4335` |\n| **Email** | `baguiocdrrmoopcen@gmail.com` |\n| **Radio Frequency** | `147.960 MHz` (pangunahin) · `158.00 MHz` (alternatibo) |\n\n*Mahalaga: Ang mga numerong ito ay hango sa Nobyembre 2025 contingency plan. Sa agarang panganib sa buhay, tumawag agad sa **911**.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 36 - Emergency Operations Center Directory",
+          "page": 106
+        }
+      ]
+    },
+    {
+      "id": "baguio-fire-rescue-directory",
+      "prompts": [
+        "What are the fire stations and fire hotlines in Baguio City?",
+        "List of Baguio City fire stations and rescue numbers",
+        "Baguio City Fire Station directory",
+        "Ano ang mga fire station at numero ng bumbero sa Baguio City?",
+        "Listahan ng fire stations sa Baguio"
+      ],
+      "answers": {
+        "en": "From **Table 38 (Directory for Fire and Rescue Services)** of the **Baguio City Hydrometeorological Contingency Plan (November 2025)**, plan-documented Baguio fire and rescue stations include:\n\n| Office / Station | Landline / Hotline | Mobile / Email |\n| --- | --- | --- |\n| **Baguio City Fire Station (BFP)** | Hotline `160` · `422-2222` · `442-7089` | `0909-255-4801` · `baguiocityfirestation@gmail.com` |\n| **Baguio Fire Sub-Station – Aurora Hill** | `661-7169` | `aurorahillfiresubstation@gmail.com` |\n| **Baguio Fire Sub-Station – Irisan** | `442-4357` | `pucayfs@gmail.com` |\n| **Baguio Fire Sub-Station – Quirino Hill** | `619-9798` | — |\n| **Camp John Hay Fire Department** | `442-5783` · `442-2101` · `661-4370` | `firesafety501@gmail.com` |\n| **Baguio Country Club Volunteer Fire Brigade** | `619-2050` | — |\n| **911 On Call** | `423-0631` · `443-5678` | — |\n\n*Important: Directory numbers are historical planning references (November 2025) and may change. For any active fire or emergency, immediately evacuate and call **911**.*",
+        "fil": "Mula sa **Table 38 (Directory for Fire and Rescue Services)** ng **Baguio City Hydrometeorological Contingency Plan (Nobyembre 2025)**, narito ang mga fire at rescue station sa Baguio:\n\n| Opisina / Estasyon | Landline / Hotline | Mobile / Email |\n| --- | --- | --- |\n| **Baguio City Fire Station (BFP)** | Hotline `160` · `422-2222` · `442-7089` | `0909-255-4801` · `baguiocityfirestation@gmail.com` |\n| **Aurora Hill Fire Sub-Station** | `661-7169` | `aurorahillfiresubstation@gmail.com` |\n| **Irisan Fire Sub-Station** | `442-4357` | `pucayfs@gmail.com` |\n| **Quirino Hill Fire Sub-Station** | `619-9798` | — |\n| **Camp John Hay Fire Department** | `442-5783` · `442-2101` · `661-4370` | `firesafety501@gmail.com` |\n| **Baguio Country Club Volunteer Fire Brigade** | `619-2050` | — |\n| **911 On Call** | `423-0631` · `443-5678` | — |\n\n*Mahalaga: Sangguniang pang-plano ito (Nobyembre 2025). Kung may aktibong sunog, lumikas agad at tumawag sa **911**.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 38 - Directory for Fire and Rescue Services",
+          "page": 106
+        }
+      ]
     }
   ]
 }
