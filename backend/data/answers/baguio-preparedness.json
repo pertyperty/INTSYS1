@@ -1,22 +1,170 @@
 {
   "entries": [
     {
+      "id": "typhoon",
+      "prompts": [
+        "How do I prepare for a typhoon?",
+        "How should I prepare for a typhoon?",
+        "How to prepare for a typhoon",
+        "What should I do before a typhoon?",
+        "Typhoon preparedness tips",
+        "Typhoon safety checklist",
+        "How do I prepare for a typhoon in Baguio City?",
+        "Paano maghanda sa bagyo?",
+        "Ano ang dapat gawin bago ang bagyo?",
+        "Paghahanda sa bagyo",
+        "How do I prepare my household for a typhoon?"
+      ],
+      "answers": {
+        "en": "Before a typhoon, secure loose items outdoors and check that windows and doors are secure. Stock drinking water, food, and essential supplies, and charge your phone. Follow official advisories and any evacuation instructions from local authorities. This checklist does not verify current weather or alerts.",
+        "fil": "Bago ang bagyo, itabi o itali ang mga bagay sa labas na maaaring tangayin ng hangin. Tiyaking maayos ang pagsara ng mga bintana at pinto. Maghanda ng inuming tubig, pagkain at iba pang kailangan, at i-charge ang telepono. Sundin ang mga opisyal na abiso at utos ng lokal na pamahalaan tungkol sa paglikas. Hindi nito kinukumpirma ang kasalukuyang lagay ng panahon o mga babala."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Typhoon Preparation; General Preparedness Tips"
+        }
+      ]
+    },
+    {
+      "id": "typhoon-indoor-shelter",
+      "prompts": [
+        "Where should I stay indoors during a typhoon?",
+        "How do I shelter indoors during a typhoon?",
+        "Saan dapat manatili sa loob ng bahay kapag may bagyo?",
+        "Paano sumilong sa loob ng bahay kapag may bagyo?"
+      ],
+      "answers": {
+        "en": "If you are sheltering indoors during a typhoon, move away from windows and doors. If local authorities tell you to evacuate, follow their instructions instead. This is general guidance, not a declaration that your building is safe.",
+        "fil": "Kung sumisilong ka sa loob habang may bagyo, lumayo sa mga bintana at pinto. Kung ipinag-uutos ng lokal na awtoridad na lumikas, sundin ang kanilang tagubilin. Pangkalahatang gabay ito, hindi kumpirmasyon na ligtas ang gusali mo."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "What to Do During a Typhoon"
+        }
+      ]
+    },
+    {
+      "id": "evacuation-plan",
+      "prompts": [
+        "How should I prepare for evacuation?",
+        "How to prepare for evacuation",
+        "Family evacuation plan",
+        "How do I make a family emergency plan?",
+        "Evacuation checklist",
+        "Paano maghanda sa paglikas?",
+        "Plano sa paglikas ng pamilya",
+        "Plano ng pamilya sa sakuna"
+      ],
+      "answers": {
+        "en": "Plan with your household before an emergency. Agree on evacuation routes and a meeting place, prepare an emergency kit, and follow local government advisories. This plan is not a list of open shelters or a confirmation that a particular route is safe.",
+        "fil": "Magplano kasama ang pamilya bago magkaroon ng sakuna. Pag-usapan ang mga ruta ng paglikas at lugar ng pagkikita, maghanda ng go-bag, at sundin ang mga abiso ng lokal na pamahalaan. Hindi ito listahan ng mga bukas na evacuation center o kumpirmasyon na ligtas ang isang ruta."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "General Preparedness Tips"
+        }
+      ]
+    },
+    {
+      "id": "landslide-signs",
+      "prompts": [
+        "What are the warning signs of a landslide?",
+        "Warning signs of a landslide",
+        "Signs of an impending landslide",
+        "Mga palatandaan ng landslide",
+        "Senyales ng pagguho ng lupa"
+      ],
+      "answers": {
+        "en": "Changes near a steep slope, such as new ground cracks, leaning trees, or unusual water flow, can be warning signs. If you suspect a slope is unstable, seek advice from local authorities and arrange a professional assessment; this checklist cannot tell whether a specific property is safe.",
+        "fil": "Maaaring palatandaan ang mga pagbabago malapit sa matarik na dalisdis, tulad ng mga bagong bitak sa lupa, pagkahilig ng mga puno, o kakaibang agos ng tubig. Kung pinaghihinalaan ninyong hindi matatag ang dalisdis, kumonsulta sa lokal na awtoridad at magpasuri sa propesyonal. Hindi nito matutukoy kung ligtas ang isang partikular na ari-arian."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Landslide Preparation"
+        }
+      ]
+    },
+    {
+      "id": "flood-preparation",
+      "prompts": [
+        "How do I prepare for a flood?",
+        "How should I prepare for a flood?",
+        "Flood preparedness tips",
+        "Paano maghanda sa baha?",
+        "Paghahanda sa baha"
+      ],
+      "answers": {
+        "en": "Before flooding, plan how your household would reach higher ground, prepare your emergency kit, and move important items to a higher place if it is safe to do so. Follow local advisories. This does not assess flood risk for your home or route.",
+        "fil": "Bago bumaha, planuhin kung paano makararating ang pamilya sa mas mataas na lugar, ihanda ang go-bag, at ilipat ang mahahalagang gamit sa mas mataas na lugar kung ligtas itong gawin. Sundin ang mga lokal na abiso. Hindi nito tinatasa ang panganib ng baha sa inyong bahay o ruta."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Flood Preparation; General Preparedness Tips"
+        }
+      ]
+    },
+    {
       "id": "floodwater-crossing",
-      "prompts": ["Can I drive through floodwater?", "Should I walk through floodwater?", "Puwede bang magmaneho sa baha?", "Puwede bang lumusong sa baha?"],
+      "prompts": [
+        "Can I drive through floodwater?",
+        "Should I walk through floodwater?",
+        "Puwede bang magmaneho sa baha?",
+        "Puwede bang lumusong sa baha?"
+      ],
       "answers": {
         "en": "Do not walk or drive through floodwater. Moving water can knock you down or sweep away a vehicle. Follow local instructions and avoid flooded routes.",
         "fil": "Huwag lumusong o magmaneho sa baha. Maaaring matumba ang tao o matangay ang sasakyan sa rumaragasang tubig. Sundin ang tagubilin ng lokal na awtoridad at iwasan ang mga rutang binabaha."
       },
-      "citations": [{"title": "CDRRMO-BAGUIO - Hazards", "publisher": "Baguio City CDRRMO", "section": "What to Do During a Flood", "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards"}]
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "What to Do During a Flood"
+        }
+      ]
     },
     {
       "id": "post-disaster-reentry",
-      "prompts": ["What should I check before returning home after a disaster?", "Post-disaster home safety checks", "Ano ang susuriin bago bumalik sa bahay pagkatapos ng sakuna?"],
+      "prompts": [
+        "What should I check before returning home after a disaster?",
+        "Post-disaster home safety checks",
+        "Ano ang susuriin bago bumalik sa bahay pagkatapos ng sakuna?"
+      ],
       "answers": {
         "en": "Wait for local authorities to clear the affected area. Stay away from damaged buildings and check for signs of structural, gas, or electrical damage before entering. If you see a hazard, stay out and ask the appropriate authorities or utility for help.",
         "fil": "Hintaying payagan ng lokal na awtoridad ang pagbabalik sa apektadong lugar. Lumayo sa mga nasirang gusali at tingnan kung may pinsala sa istruktura, tagas ng gas, o problema sa kuryente bago pumasok. Kung may panganib, huwag pumasok at humingi ng tulong sa kinauukulan."
       },
-      "citations": [{"title": "CDRRMO-BAGUIO - Hazards", "publisher": "Baguio City CDRRMO", "section": "Post-Disaster Safety Tips", "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards"}]
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "CDRRMO-BAGUIO - Hazards",
+          "publisher": "Baguio City CDRRMO",
+          "url": "https://www.cdrrmo.baguio.gov.ph/advisory/hazards",
+          "section": "Post-Disaster Safety Tips"
+        }
+      ]
     }
   ]
 }
