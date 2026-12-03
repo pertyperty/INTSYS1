@@ -4,7 +4,7 @@ Use [validation](../validation.md) for actual results, test counts, environment 
 
 ## Separate the types of evidence
 
-Automated regressions use synthetic data and controlled model/provider responses to test contracts, retrieval mechanics, safety routing, and failures. A live-model check separately tests the actual private pack, Ollama model, and presentation hardware. Neither alone proves all answers accurate or establishes independent bilingual/accessibility review.
+Automated regressions use synthetic data and controlled model/provider responses to test contracts, retrieval mechanics, safety routing, and failures. A live-model check separately tests the bundled sources, Ollama model, and presentation hardware. Neither alone proves all answers accurate or establishes independent bilingual/accessibility review.
 
 Run `scripts/sandig.py doctor` before a live test, using `python3` on macOS/Linux or `py -3.12` on Windows. It is a preflight, not a generation-quality test. Follow [getting started](01-getting-started.md) to launch the app.
 
@@ -56,7 +56,7 @@ composer audit
 npm audit
 ```
 
-Do not publish private passages or credentials in test fixtures, logs, screenshots, or issue reports. The ordinary backend fixtures isolate the operator's private pack. Keep any additional live tests on an authorized local copy.
+Keep ordinary regression fixtures synthetic and isolated from the bundled source files. Keep credentials, local conversations, and unrelated private material out of logs, screenshots, and issue reports. Run any additional live-source tests against the intended local source revision.
 
 ## Record live observations
 

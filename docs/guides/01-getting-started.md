@@ -1,12 +1,12 @@
 # 01 - Getting started with Document RAG
 
-The default application retrieves from your private PDF/XLSX sources and uses a local Ollama model to generate a cited answer. Start here for the current macOS or Windows presentation workflow. The earlier PostgreSQL/ZeroTier setup is preserved separately as a [historical guide](legacy-postgresql-setup.md).
+The default application retrieves from the bundled PDF/XLSX sources and uses a local Ollama model to generate a cited answer. Start here for the current macOS or Windows presentation workflow. The earlier PostgreSQL/ZeroTier setup is preserved separately as a [historical guide](legacy-postgresql-setup.md).
 
 ## Prerequisites
 
 Use Python **3.12**, PHP **8.4.1 or newer** (8.5 tested), Composer **2**, Node **22.12 or newer** (24 tested), and Ollama. The setup script validates runtime versions. If `python3` resolves to an unsupported version on macOS, use the installed `python3.12` executable instead. On Windows, `py -3.12` selects the intended interpreter.
 
-Obtain the source checkout and the authorized private knowledge pack. Extract the pack into the repository root, merging its `backend/` folder with the existing directory. Confirm that `backend/source-downloads/manifest.json` exists. Do not place confidential documents in `main/public/` or commit them to Git.
+Clone or update the repository. Its tracked `backend/source-downloads/` folder contains the PDFs, page-text sidecars, workbook, maps, manifest, and provenance; no separate ZIP extraction is required. Confirm that `backend/source-downloads/manifest.json` exists. Keep the originals in that folder rather than `main/public/`. Preserve a separate copy of any local workbook/source edits before updating an older checkout that ignored these files.
 
 Open the Ollama app, or run `ollama serve` in another terminal. Complete the first installation and model downloads while internet access is available. The document pipeline then runs locally; optional web providers still require connectivity.
 
@@ -59,7 +59,7 @@ Use the [final presentation guide](../final-presentation.md) for the live sequen
 | Runtime not on PATH / unsupported version | Install or select the prerequisite, reopen the terminal, and rerun setup |
 | Shared token missing or mismatched | Rerun setup to synchronize the local files; do not copy a token into browser JavaScript or logs |
 | Invalid existing Laravel key | Preserve the original key if encrypted sessions must remain readable; follow the setup error instead of silently replacing it |
-| Manifest missing | Copy the private pack to the repository root or correct `SANDIG_KNOWLEDGE_MANIFEST` |
+| Manifest missing | Restore/update `backend/source-downloads/` from the repository or correct `SANDIG_KNOWLEDGE_MANIFEST` |
 | Index missing or stale | Run `scripts/sandig.py index`, then `doctor` using the same Python launcher as above |
 | Workbook formula has no cached result | Recalculate and save the workbook in Excel or LibreOffice, then rebuild the index |
 | Ollama/model unavailable | Open Ollama and rerun setup to finish model downloads; confirm the configured tags |
@@ -67,4 +67,4 @@ Use the [final presentation guide](../final-presentation.md) for the live sequen
 | Cached Laravel configuration | In `main/`, run `php artisan config:clear`, then start again |
 | Unavailable or insufficient-evidence answer | Read the readiness message and verify source coverage; do not switch to invented guidance to mask the failure |
 
-Private source content, credentials, and index files remain outside Git. Source changes require a rebuild; use [document ingestion](02-document-ingestion.md). See the [README](../../README.md), [architecture](../architecture.md), and [validation](../validation.md) for the current contract and recorded checks.
+Knowledge inputs are tracked; credentials, generated indexes, model weights, sessions, and installed dependencies remain outside Git. Source changes, including files received through `git pull`, require a rebuild; use [document ingestion](02-document-ingestion.md). See the [README](../../README.md), [architecture](../architecture.md), and [validation](../validation.md) for the current contract and recorded checks.

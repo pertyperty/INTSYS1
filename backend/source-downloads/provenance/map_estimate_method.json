@@ -1,0 +1,497 @@
+{
+  "source_url": "https://www.unescap.org/sites/default/files/Session%202.5_Philippines%20-%20Baguio%20WW%20Mgt%20fin.pdf",
+  "source_page": 4,
+  "source_render_scale": 1.7,
+  "source_control_pixels": [
+    [
+      200.0,
+      28.0
+    ],
+    [
+      1015.0,
+      104.0
+    ],
+    [
+      1057.0,
+      632.0
+    ],
+    [
+      1022.0,
+      815.0
+    ],
+    [
+      412.0,
+      709.0
+    ]
+  ],
+  "source_label_points": {
+    "Irisan": [
+      355,
+      170
+    ],
+    "Pinsao Proper": [
+      478,
+      111
+    ],
+    "Pinsao Pilot Project": [
+      540,
+      138
+    ],
+    "Pinget": [
+      612,
+      99
+    ],
+    "Pacdal": [
+      895,
+      147
+    ],
+    "Mines View Park": [
+      979,
+      148
+    ],
+    "Gibraltar": [
+      954,
+      224
+    ],
+    "Lualhati": [
+      926,
+      279
+    ],
+    "Country Club Village": [
+      897,
+      430
+    ],
+    "Happy Hollow": [
+      1019,
+      477
+    ],
+    "Atok Trail": [
+      1003,
+      605
+    ],
+    "Kias": [
+      1023,
+      702
+    ],
+    "Loakan Proper": [
+      913,
+      710
+    ],
+    "Fort del Pilar": [
+      988,
+      776
+    ],
+    "Camp 7": [
+      784,
+      635
+    ],
+    "Santo Tomas School Area": [
+      615,
+      722
+    ],
+    "Santo Tomas Proper": [
+      565,
+      587
+    ],
+    "Dontogan": [
+      459,
+      605
+    ],
+    "Bakakeng Central": [
+      566,
+      469
+    ],
+    "Bakakeng North": [
+      666,
+      512
+    ],
+    "Asin Road": [
+      416,
+      385
+    ],
+    "San Luis Village": [
+      489,
+      311
+    ],
+    "Fairview Village": [
+      551,
+      212
+    ],
+    "Victoria Village": [
+      499,
+      271
+    ],
+    "Military Cut-off": [
+      731,
+      390
+    ],
+    "South Drive": [
+      827,
+      337
+    ],
+    "Cabinet Hill-Teacher's Camp": [
+      795,
+      307
+    ],
+    "Lucnab": [
+      1012,
+      322
+    ],
+    "Outlook Drive": [
+      1017,
+      282
+    ],
+    "Pucsusan": [
+      1015,
+      240
+    ],
+    "Brookspoint": [
+      828,
+      146
+    ],
+    "Saint Joseph Village": [
+      843,
+      230
+    ],
+    "Hillside": [
+      783,
+      460
+    ],
+    "Liwanag-Loakan": [
+      927,
+      620
+    ],
+    "Apugan-Loakan": [
+      861,
+      600
+    ]
+  },
+  "sample_radius_pixels": 12,
+  "maps": {
+    "physical_environmental_vulnerability": {
+      "target_control_pixels": [
+        [
+          83,
+          101
+        ],
+        [
+          810,
+          160
+        ],
+        [
+          849,
+          600
+        ],
+        [
+          815,
+          760
+        ],
+        [
+          276,
+          652
+        ]
+      ],
+      "affine_matrix": [
+        [
+          0.8894769852939016,
+          0.008105800755565717
+        ],
+        [
+          0.0025087099317317174,
+          0.8259338407628377
+        ],
+        [
+          -93.82832716460697,
+          70.64465494690522
+        ]
+      ],
+      "control_residual_pixels": [
+        5.72,
+        4.83,
+        1.61,
+        8.25,
+        7.74
+      ],
+      "max_control_residual_pixels": 8.25,
+      "palette": {
+        "Moderate": [
+          124,
+          153,
+          70
+        ],
+        "High": [
+          203,
+          31,
+          5
+        ]
+      },
+      "color_distance_threshold": 90
+    },
+    "forest_fire": {
+      "target_control_pixels": [
+        [
+          52,
+          150
+        ],
+        [
+          783,
+          210
+        ],
+        [
+          819,
+          641
+        ],
+        [
+          787,
+          812
+        ],
+        [
+          247,
+          703
+        ]
+      ],
+      "affine_matrix": [
+        [
+          0.8920309280818489,
+          0.0046150119467018155
+        ],
+        [
+          0.002137425267807136,
+          0.8269763821764919
+        ],
+        [
+          -124.5514096968239,
+          121.35496066115057
+        ]
+      ],
+      "control_residual_pixels": [
+        4.95,
+        2.8,
+        7.91,
+        12.08,
+        7.05
+      ],
+      "max_control_residual_pixels": 12.08,
+      "palette": {
+        "Low": [
+          245,
+          242,
+          137
+        ],
+        "Moderate": [
+          129,
+          224,
+          177
+        ],
+        "High": [
+          242,
+          115,
+          111
+        ]
+      },
+      "color_distance_threshold": 52
+    },
+    "landslide": {
+      "target_control_pixels": [
+        [
+          55,
+          99
+        ],
+        [
+          782,
+          159
+        ],
+        [
+          820,
+          593
+        ],
+        [
+          789,
+          763
+        ],
+        [
+          248,
+          653
+        ]
+      ],
+      "affine_matrix": [
+        [
+          0.8895358487579432,
+          0.005653869515115927
+        ],
+        [
+          0.003503425392935411,
+          0.8293739120293182
+        ],
+        [
+          -122.12713855920333,
+          69.687849770785
+        ]
+      ],
+      "control_residual_pixels": [
+        5.04,
+        2.82,
+        6.84,
+        11.62,
+        7.14
+      ],
+      "max_control_residual_pixels": 11.62,
+      "palette": {
+        "Very Low": [
+          5,
+          100,
+          171
+        ],
+        "Low": [
+          238,
+          234,
+          54
+        ],
+        "Moderate": [
+          126,
+          151,
+          65
+        ],
+        "High": [
+          224,
+          7,
+          5
+        ],
+        "Very High": [
+          147,
+          86,
+          36
+        ]
+      },
+      "color_distance_threshold": 70
+    },
+    "sinkhole": {
+      "target_control_pixels": [
+        [
+          58,
+          100
+        ],
+        [
+          789,
+          160
+        ],
+        [
+          826,
+          598
+        ],
+        [
+          794,
+          765
+        ],
+        [
+          252,
+          656
+        ]
+      ],
+      "affine_matrix": [
+        [
+          0.893454474572748,
+          0.0061324929068333435
+        ],
+        [
+          0.002106903955668288,
+          0.8321201215025019
+        ],
+        [
+          -119.39257580344307,
+          70.47642865791514
+        ]
+      ],
+      "control_residual_pixels": [
+        5.18,
+        3.5,
+        4.87,
+        10.18,
+        7.2
+      ],
+      "max_control_residual_pixels": 10.18,
+      "palette": {
+        "Low": [
+          23,
+          112,
+          24
+        ],
+        "Moderate": [
+          170,
+          197,
+          41
+        ],
+        "High": [
+          249,
+          215,
+          68
+        ],
+        "Very High": [
+          236,
+          48,
+          4
+        ]
+      },
+      "color_distance_threshold": 75
+    },
+    "seismic": {
+      "target_control_pixels": [
+        [
+          58,
+          95
+        ],
+        [
+          786,
+          158
+        ],
+        [
+          822,
+          592
+        ],
+        [
+          789,
+          758
+        ],
+        [
+          252,
+          650
+        ]
+      ],
+      "affine_matrix": [
+        [
+          0.8883417247074813,
+          0.008116773836647873
+        ],
+        [
+          0.001431639267265833,
+          0.8271952114915424
+        ],
+        [
+          -117.69400448189437,
+          66.0593184537515
+        ]
+      ],
+      "control_residual_pixels": [
+        4.62,
+        2.99,
+        5.43,
+        9.77,
+        6.47
+      ],
+      "max_control_residual_pixels": 9.77,
+      "palette": {
+        "High": [
+          218,
+          13,
+          10
+        ],
+        "Very High": [
+          153,
+          109,
+          55
+        ]
+      },
+      "color_distance_threshold": 65
+    }
+  }
+}

@@ -125,7 +125,7 @@ def setup(skip_models=False):
         pull_model(model, base_url)
     manifest = configured_path(env, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/source-downloads/manifest.json')
     if not manifest.is_file():
-        raise RuntimeError('Extract the knowledge pack so backend/source-downloads/manifest.json exists, then run python scripts/sandig.py index.')
+        raise RuntimeError('Knowledge manifest missing. Restore backend/source-downloads/ from the repository or correct SANDIG_KNOWLEDGE_MANIFEST, then rerun setup.')
     run([python_path(), '-m', 'sandig.local_rag', 'ingest'])
     print('\nSetup complete. Run: python scripts/sandig.py doctor\nThen: python scripts/sandig.py start')
     return 0

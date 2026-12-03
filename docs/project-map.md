@@ -29,7 +29,7 @@ The default models are `qwen3-embedding:0.6b` for embeddings and `qwen2.5:3b` fo
 | `backend/tests/` | Synthetic regression fixtures and opt-in integration checks |
 | `backend/data/` | Reviewed safety patterns and legacy dictionary entries; not the private document corpus |
 | `main/` | Laravel gateway, Blade/JavaScript interface, session history, settings, and feature tests |
-| `backend/source-downloads/` | Authorized local PDFs, page-text sidecars where supplied, XLSX workbook, and manifest; excluded from Git |
+| `backend/source-downloads/` | Tracked PDFs, page-text sidecars, XLSX workbook, maps, manifest, and provenance supplied with a clone |
 | `private/index/` | Default private embedded Chroma index and state; excluded from Git |
 | `docs/` | Current reference guides and clearly labeled historical records |
 
@@ -39,7 +39,7 @@ The local setup uses **SQLite for Laravel scaffolding and file-backed sessions/c
 
 | File | What to know during a review or presentation |
 | --- | --- |
-| [`scripts/setup.py`](../scripts/setup.py) | Installs dependencies, preserves/synchronizes local credentials, prepares SQLite and file sessions/cache, builds assets, downloads model tags, and indexes the supplied private pack |
+| [`scripts/setup.py`](../scripts/setup.py) | Installs dependencies, preserves/synchronizes local credentials, prepares SQLite and file sessions/cache, builds assets, downloads model tags, and indexes the tracked knowledge inputs |
 | [`scripts/sandig.py`](../scripts/sandig.py) | `doctor` checks local prerequisites/index state; `index` rebuilds private knowledge; `start` launches loopback FastAPI and Laravel and stops their process trees on exit |
 | [`local_rag.py`](../backend/sandig/local_rag.py) | Private manifest validation, PDF/XLSX extraction, page/row chunks, embedding fingerprints, Chroma retrieval, source metadata, and readiness status |
 | [`llmrag_api.py`](../backend/sandig/llmrag_api.py) | API authentication and request validation, default `rag` mode, deterministic routing, mode-specific context, chat/stream responses, source catalog, and knowledge status |

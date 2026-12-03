@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "source_id": "baguio-earthquake-plan",
+      "file": "earthquake-contingency-2025-11.pdf",
+      "pages_file": "earthquake-contingency-2025-11.pages.json",
+      "title": "Contingency Plan for Earthquake - November 2025",
+      "publisher": "City Government of Baguio / CDRRMC",
+      "version": "2025-11",
+      "publication_date": null,
+      "historical": true,
+      "coverage": "Baguio City",
+      "hazards": [
+        "earthquake",
+        "landslide",
+        "preparedness"
+      ],
+      "confidential": true,
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "description": "Historical contingency planning; hypothetical earthquake scenarios and casualty estimates are not actual incident reports. Resource inventories may be dated. The supplied copy is marked confidential.",
+      "sha256": "b811d72d87ec8c9d465bfcbf6d3104f479adfad3f8318972c300e3e8f0bbba25"
+    },
+    {
+      "source_id": "baguio-hydrometeorological-plan",
+      "file": "hydrometeorological-contingency-2025-11.pdf",
+      "pages_file": "hydrometeorological-contingency-2025-11.pages.json",
+      "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+      "publisher": "City Government of Baguio / CDRRMC",
+      "version": "2025-11",
+      "publication_date": null,
+      "historical": true,
+      "coverage": "Baguio City",
+      "hazards": [
+        "flood",
+        "landslide",
+        "typhoon",
+        "preparedness"
+      ],
+      "confidential": true,
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "description": "Historical contingency planning; typhoon/flood scenarios are planning assumptions, not current warnings. Named exposure lists describe parts/populations of barangays, not whole-barangay safety clearances. The supplied copy is marked confidential.",
+      "sha256": "4665626cc50c9418af820e5031a064ea46b52df054b5ae0bf64feb148c1ce8ba"
+    },
+    {
+      "source_id": "baguio-ldrrm-plan",
+      "file": "ldrrm-plan-2023-2025.pdf",
+      "pages_file": "ldrrm-plan-2023-2025.pages.json",
+      "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+      "publisher": "City Government of Baguio / CDRRMC",
+      "version": "2023-2025",
+      "publication_date": null,
+      "historical": true,
+      "coverage": "Baguio City",
+      "hazards": [
+        "earthquake",
+        "landslide",
+        "flood",
+        "fire",
+        "typhoon",
+        "preparedness"
+      ],
+      "confidential": false,
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "description": "Planning period 2023-2025. This historical plan is not evidence of current budgets, live hazards, open shelters, or present resource availability.",
+      "sha256": "751e1677d1059e93c3cdf77e59fa945e723f42e5dc2a5a39526aab34059820dc"
+    },
+    {
+      "source_id": "barangay-worksheet",
+      "file": "Barangay_Hazard_Risk_Assessment_Completed.xlsx",
+      "sheet_name": "Barangays",
+      "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+      "publisher": "User-supplied classroom worksheet",
+      "version": "classroom-review-2026-12-03",
+      "publication_date": null,
+      "historical": true,
+      "confidential": true,
+      "coverage": "Baguio City",
+      "hazards": [
+        "landslide",
+        "flood",
+        "fire",
+        "earthquake",
+        "preparedness"
+      ],
+      "source_type": "worksheet",
+      "verification_status": "unverified",
+      "reviewed": false,
+      "description": "Classroom worksheet for 129 barangays. Preserves 153 values from the updated supplied worksheet, adds 47 documented localized exposure entries and 100 map estimates, and marks 345 primary hazard cells Not assessed. Source, scope and confidence notes accompany each record. Map samples and localized exposures do not classify every part of a barangay; Not assessed does not mean safe. Historical evidence cannot establish current conditions."
+    },
+    {
+      "source_id": "phivolcs-family-earthquake-guide",
+      "file": "supplementary/phivolcs-family-earthquake-safety-2022.pdf",
+      "pages_file": "supplementary/phivolcs-family-earthquake-safety-2022.pages.json",
+      "title": "PHIVOLCS Earthquake Safety Guide for Family",
+      "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+      "version": "2022-12",
+      "url": "https://drive.google.com/file/d/1ud3l32W5LncSTKrjCf5vVjexE3uYoMXq/view",
+      "hazards": [
+        "earthquake",
+        "preparedness"
+      ],
+      "description": "Original unchanged public PHIVOLCS brochure, visibly printed December 2022. Listed by PHIVOLCS General Information Products. Retrieved 2026-12-02. General Philippine family preparedness; not a current alert or property clearance. Printed contact details are historical. Multi-column PDF text can have imperfect reading order.",
+      "publication_date": null,
+      "retrieval_date": "2026-12-02",
+      "historical": true,
+      "confidential": false,
+      "coverage": "Philippines; general educational reference",
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "sha256": "4e34d5dbec02e7a758de1ab5d445d68d31fdc76c9e4157063c200b1248464236"
+    },
+    {
+      "source_id": "pagasa-floods-reference",
+      "file": "supplementary/pagasa-floods-reference.pdf",
+      "pages_file": "supplementary/pagasa-floods-reference.pages.json",
+      "title": "PAGASA Floods - Selected Preparedness Web Reference",
+      "publisher": "DOST-PAGASA (source text); SANDIG student project (archive layout)",
+      "version": "web-archive-2026-12-02",
+      "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+      "hazards": [
+        "flood",
+        "preparedness"
+      ],
+      "description": "Project-prepared searchable archive of selected literal PAGASA educational webpage text, retrieved 2026-12-02; not an agency-issued PDF, current warning or Baguio flood classification. Source publication date not stated. Selection excludes historical warning protocols and ambiguous crossing/shutoff instructions; source words are not rewritten. Editorial headers are excluded from RAG passages.",
+      "publication_date": null,
+      "retrieval_date": "2026-12-02",
+      "historical": true,
+      "confidential": false,
+      "coverage": "Philippines; general educational reference",
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "sha256": "12fb89b634491c85d41611e32c8bcb90b16ff6d33b52df05ec5673101b69b7c0"
+    },
+    {
+      "source_id": "pagasa-tcws-reference",
+      "file": "supplementary/pagasa-tcws-reference.pdf",
+      "pages_file": "supplementary/pagasa-tcws-reference.pages.json",
+      "title": "PAGASA Tropical Cyclone Wind Signal - Web Reference",
+      "publisher": "DOST-PAGASA (source text); SANDIG student project (archive layout)",
+      "version": "system-2022-03-23-archive-2026-12-02",
+      "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal",
+      "hazards": [
+        "typhoon",
+        "preparedness"
+      ],
+      "description": "Project-prepared searchable archive of literal PAGASA TCWS educational webpage text, retrieved 2026-12-02; not an agency-issued PDF or a current bulletin. The webpage states that the system has been in use since 2022-03-23; this is its effective date, not an invented publication date. Signal definitions do not indicate a signal is currently raised in Baguio. Source typos retained; editorial archive labels excluded from RAG passages.",
+      "publication_date": null,
+      "retrieval_date": "2026-12-02",
+      "historical": true,
+      "confidential": false,
+      "coverage": "Philippines; general educational reference",
+      "verification_status": "local",
+      "source_type": "document",
+      "reviewed": false,
+      "sha256": "a83acfe1595d6a7a005e80e12d692931802ccc778fdf4da012ba6c3fbe08d6eb"
+    }
+  ]
+}

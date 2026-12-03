@@ -1,0 +1,150 @@
+{
+  "reviewed_at_utc": "2026-12-02T12:52:05.678922+00:00",
+  "accepted_web_references": [
+    {
+      "publisher": "Department of Science and Technology — Philippine Atmospheric, Geophysical and Astronomical Services Administration (DOST-PAGASA)",
+      "retrieved_at_utc": "2026-12-02T12:48:43.254374+00:00",
+      "publication_date": null,
+      "rights_notice_found": null,
+      "rights_provenance": "Retrieved from an official PAGASA domain. No public-domain, copyright, or all-rights-reserved notice was found in the saved HTML or visible article text. No blanket reuse license is asserted.",
+      "extraction": "Literal visible article text from saved HTML; navigation/scripts/styles excluded; whitespace normalized. Original HTML retained unchanged. Selection headings in section metadata are editorial locators; text contains only source text.",
+      "archive_label": "Archived web-reference excerpt prepared for this project; not an agency-issued PDF and not a live warning.",
+      "current_condition_claims": false,
+      "source_id": "pagasa-floods-web-reference",
+      "title": "Floods — selected preparedness and safety text",
+      "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+      "source_format": "official_webpage",
+      "section_count": 5,
+      "selected_text_characters": 2178,
+      "section_locators": [
+        "Countermeasures and Mitigations of Flood Damage > personal safety (selected source text)",
+        "Flood Safety Rules > BEFORE THE FLOOD (selected source text)",
+        "Flood Safety Rules > WHEN WARNED OF FLOOD (selected source text)",
+        "Flood Safety Rules > DURING THE FLOOD (selected source text)",
+        "Flood Safety Rules > AFTER THE FLOOD (selected source text)"
+      ],
+      "files": {
+        ".html": {
+          "file": "pagasa-floods.html",
+          "bytes": 185575,
+          "sha256": "4f21e21af23244c6e1bed22777e348695692bb81f215d0c75bf6af3cbe7950f1"
+        },
+        ".main.txt": {
+          "file": "pagasa-floods.main.txt",
+          "bytes": 21370,
+          "sha256": "b5561da5cbd03d9c59437014255bc7c511505bac2f82313629bc3067146236ac"
+        },
+        ".sections.json": {
+          "file": "pagasa-floods.sections.json",
+          "bytes": 2846,
+          "sha256": "12ed3330c7b732c824ccf36ce7860f415b68de76c105f1bc3580acc9cfc60c85"
+        },
+        ".headers.txt": {
+          "file": "pagasa-floods.headers.txt",
+          "bytes": 929,
+          "sha256": "efd46e796a92cd97b6e1e263c13e8993af7498de17f0f9ad2ed2879cbb683335"
+        }
+      },
+      "quality_notes": [
+        "The webpage has no visible publication/update date. Treat as an undated educational reference archived on the retrieval date.",
+        "Do not index the complete main text indiscriminately. The selected sections exclude historical warning-operation descriptions, the claimed 24-hour flood-warning timing, engineering flood-control advice, and a knee-depth crossing threshold.",
+        "No current Baguio warning, shelter status, property safety, or local flood classification can be inferred from this educational page."
+      ],
+      "excluded_literal_passages": {
+        "Do not attempt to cross rivers of flowing streams where water is above the knee.": "Depth-threshold wording must not be used to imply that shallower moving floodwater is safe. The selected set instead includes the source statement to avoid wading in floodwaters.",
+        "Turn off electricity at the main switch in the building before evacuating and also lock your house.": "Unqualified shutoff instruction does not state safe, dry access conditions; omitted from this bounded preparedness excerpt rather than silently adding words to the source.",
+        "Flood are aggravated by factors resulting from the carelessness and indifference of people usually before floods occur.": "Generalized blame statement is unnecessary to the household preparedness scope."
+      },
+      "excluded_sections": [
+        "Introduction",
+        "Definition and Nature",
+        "Causes and Types",
+        "Cascading Effects",
+        "Monitoring and Prediction",
+        "Preparation of Flood Forecast",
+        "Most Countermeasures and Mitigations of Flood Damage",
+        "Things One Can Do to Mitigate Floods",
+        "Socio-Economic Impact of Floods"
+      ],
+      "reviewed_at_utc": "2026-12-02T12:52:05.678922+00:00"
+    },
+    {
+      "publisher": "Department of Science and Technology — Philippine Atmospheric, Geophysical and Astronomical Services Administration (DOST-PAGASA)",
+      "retrieved_at_utc": "2026-12-02T12:48:42.486381+00:00",
+      "publication_date": null,
+      "rights_notice_found": null,
+      "rights_provenance": "Retrieved from an official PAGASA domain. No public-domain, copyright, or all-rights-reserved notice was found in the saved HTML or visible article text. No blanket reuse license is asserted.",
+      "extraction": "Literal visible article text from saved HTML; navigation/scripts/styles excluded; whitespace normalized. Original HTML retained unchanged. Selection headings in section metadata are editorial locators; text contains only source text.",
+      "archive_label": "Archived web-reference excerpt prepared for this project; not an agency-issued PDF and not a live warning.",
+      "current_condition_claims": false,
+      "source_id": "pagasa-tcws-web-reference",
+      "title": "Tropical Cyclone Wind Signal",
+      "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal",
+      "source_format": "official_webpage",
+      "section_count": 6,
+      "selected_text_characters": 7879,
+      "section_locators": [
+        "Tropical Cyclone Wind Signal > definition and use",
+        "Tropical Cyclone Wind Signal #1",
+        "Tropical Cyclone Wind Signal #2",
+        "Tropical Cyclone Wind Signal #3",
+        "Tropical Cyclone Wind Signal #4",
+        "Tropical Cyclone Wind Signal #5"
+      ],
+      "files": {
+        ".html": {
+          "file": "pagasa-tcws.html",
+          "bytes": 147455,
+          "sha256": "34731320b8de785f8405f51d12ccd4b5ee26f44b9add9ecafd640dfede3a6277"
+        },
+        ".main.txt": {
+          "file": "pagasa-tcws.main.txt",
+          "bytes": 7914,
+          "sha256": "adbb61d071bb5d17996aa576949bc4a585a5974561ea61896b6f9972ea41482b"
+        },
+        ".sections.json": {
+          "file": "pagasa-tcws.sections.json",
+          "bytes": 8502,
+          "sha256": "9d3afc00802ebc4a9e6d2f4495fcba8a2b93702f1d2bb777999ade9e89a097c4"
+        },
+        ".headers.txt": {
+          "file": "pagasa-tcws.headers.txt",
+          "bytes": 933,
+          "sha256": "01c4469c15da048583e398f2d565d59f52478a471ad812d2b2bd3b68cf7dd6b7"
+        }
+      },
+      "quality_notes": [
+        "The body states that this TCWS system has been in use since 23 March 2022. That is the system effective date, not a 2026 publication date.",
+        "The retrieval date is an archive observation, not a claim that a particular signal is currently raised anywhere.",
+        "Source typos remain literal; units, class boundaries, warning lead times, and the local-topography caveat were verified against the HTML."
+      ],
+      "tcws_system_effective_date": "2022-03-23",
+      "reviewed_at_utc": "2026-12-02T12:52:05.678922+00:00"
+    }
+  ],
+  "excluded_red_book": {
+    "requested_url": "https://stii.dost.gov.ph/images/images/RED_Book.pdf",
+    "alternate_official_url": "https://region1.dost.gov.ph/wp-content/uploads/2025/10/RED_Book-1.pdf",
+    "download_result": "Both ordinary public HTTP downloads returned HTTP 403; no original PDF acquired.",
+    "original_pdf_sha256": null,
+    "corpus_decision": "Exclude; no PDF or reconstructed page text included.",
+    "indexed_metadata_only": {
+      "title": "RED: Reference for Emergency and Disaster",
+      "edition": "2nd edition",
+      "copyright_year": 2024,
+      "publisher": "DOST-STII",
+      "isbn": "978-971-91311-2-0",
+      "rights": "All rights reserved; indexed copyright page requires written permission for reproduction.",
+      "source": "https://stii.dost.gov.ph/images/images/RED_Book.pdf#page=2",
+      "web_source_ref": "turn388758892search24"
+    },
+    "limits": "Edition/rights information comes from the indexed official page-2 excerpt, not a locally inspected original PDF. Do not label as the 2023 edition."
+  },
+  "validation": {
+    "selected_lines_literal": true,
+    "tcws_numeric_classes_checked": true,
+    "flood_knee_threshold_excluded": true,
+    "flood_old_warning_protocols_excluded": true,
+    "manifest_edited": false
+  }
+}

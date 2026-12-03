@@ -28,28 +28,23 @@ Install **Python 3.12**, **PHP 8.4.1 or newer** (8.5 tested), **Composer 2**, **
 
 The first setup downloads dependencies and approximately 2.6 GB of model weights. Complete this before the presentation. The models and indexed documents then run locally; web search is optional.
 
-You receive two packages:
-
-1. **Source package:** this repository, with no credentials or confidential source content.
-2. **Private knowledge package:** a `backend/source-downloads/` folder containing the supplied PDFs, their page text, the completed workbook, source maps, verified supplementary references, and a manifest.
-
-Extract the private package into the repository root, merging its `backend/` folder with the existing one. Confirm that `backend/source-downloads/manifest.json` exists. Do not put the source files inside `main/public/`.
+The repository includes the knowledge sources under `backend/source-downloads/`: supplied PDFs, their page text, the completed workbook, source maps, verified supplementary references, provenance records, and a manifest. Cloning or pulling the repository supplies these inputs; a separate knowledge ZIP is not required. Confirm that `backend/source-downloads/manifest.json` exists. Keep the source files in this folder, not in `main/public/`.
 
 ```text
 SANDIG/
   backend/
-    source-downloads/      # ignored by Git
+    source-downloads/      # tracked knowledge inputs
       manifest.json
       ... PDF and XLSX sources ...
       maps/
   docs/
   main/
   scripts/
-  private/                 # ignored by Git; generated local index
-    index/
+  private/
+    index/                 # ignored by Git; generated local index
 ```
 
-Two supplied PDFs are marked Confidential Copy. The complete private pack, extracted text, model vectors, local databases, and credentials are excluded from Git. This setup is for a local, authorized classroom demonstration.
+The supplied PDFs retain their original markings, including two marked Confidential Copy; source attribution and historical/provisional metadata are preserved. Model weights, generated vectors, local databases, sessions, credentials, and installed dependencies remain outside Git. Each machine still needs setup and a local index before the classroom demonstration.
 
 ## Run it
 
@@ -117,7 +112,7 @@ python3 scripts/sandig.py doctor
 
 The XLSX importer reads the `Barangays` sheet directly and preserves its value qualifiers, sources, confidence, and notes. Structured row/class lookups read the saved workbook on each request; general vector retrieval requires the rebuilt index. Formula cells need cached results: recalculate and save them in Excel or LibreOffice before indexing. The other workbook tabs are not silently indexed as duplicate evidence.
 
-Document or workbook changes make the existing index stale. Rebuild after changes; unchanged passages can reuse their previously published embeddings when the embedding model identity is unchanged. For a replacement PDF, verify the intended file and update its manifest checksum. Regenerate its matching page-text sidecar, or remove `pages_file` so the new PDF is extracted directly; never pair a new PDF with old extracted text. Use the existing `manifest.json` as the local source manifest; no source upload through the browser is required.
+Document or workbook changes, including updates pulled from Git, make the existing index stale. Rebuild after changes; unchanged passages can reuse their previously published embeddings when the embedding model identity is unchanged. For a replacement PDF, verify the intended file and update its manifest checksum. Regenerate its matching page-text sidecar, or remove `pages_file` so the new PDF is extracted directly; never pair a new PDF with old extracted text. Commit intended source updates with their matching manifest/sidecars so teammates receive a consistent set. No source upload through the browser is required.
 
 ## What the evidence means
 
@@ -137,7 +132,7 @@ Supplementary online references retain their real publisher, title, source URL, 
 - [Final presentation guide](docs/final-presentation.md): architecture, demonstration sequence, and Q&A tied to the 70-point rubric.
 - [Architecture](docs/architecture.md): ingestion, retrieval, generation, and failure behavior.
 - [API contract](docs/api-contract.md) and [OpenAPI schema](docs/openapi.v1.yaml).
-- [GitHub handoff](docs/github-handoff.md): after accepting your collaborator invitation, apply the incremental patch to a branch in the shared repository and create a real pull request/merge commit.
+- [GitHub handoff](docs/github-handoff.md): update a branch in the shared repository, review the intended code and knowledge-source changes, and create a pull request.
 - [Validation](docs/validation.md): the checks performed on this revision and their limits.
 
 ## Development checks
@@ -155,6 +150,6 @@ composer audit
 npm audit
 ```
 
-On Windows the virtual environment interpreter is `.venv\Scripts\python.exe`. Tests use synthetic sources and isolate the operator's private pack. The default test suite exercises the new embedded-Chroma pipeline with controlled model responses; live-model validation is reported separately.
+On Windows the virtual environment interpreter is `.venv\Scripts\python.exe`. Tests use synthetic sources and isolate the bundled knowledge files. The default test suite exercises the new embedded-Chroma pipeline with controlled model responses; live-model validation is reported separately.
 
 Chroma is embedded and is not exposed as an HTTP server. The pinned Chroma version has server/authorization advisories with no patched version established in this review. See the validation notes before changing that deployment boundary.

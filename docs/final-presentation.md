@@ -40,7 +40,7 @@ The embedding model digest is recorded with the index. Changing documents or the
 
 ## Before presenting
 
-1. Finish dependencies, model downloads and indexing. Keep original files and their faithful page extraction in `backend/source-downloads/`; do not publish the private pack with the code.
+1. Finish dependencies, model downloads and indexing. The repository includes original files and their faithful page extraction in `backend/source-downloads/`; a fresh clone still needs its own local models and index.
 2. Run `python3 scripts/sandig.py doctor` (Windows: `py -3.12 scripts/sandig.py doctor`) and resolve reported issues. Consult [validation](validation.md) for the actual checks completed on the demonstration machine.
 3. Confirm Document RAG is selected, web search is Off, and the knowledge panel reports readiness. Verify the original-PDF, workbook and supplied-map links open through the local application.
 4. Ask one document question to warm the models, then start a new conversation for the live demonstration. Rehearse with the actual final source pack; do not rely on an old answer from a different index.
@@ -77,7 +77,7 @@ The worksheet remains an editable knowledge source. Its rows participate in the 
 
 The viewer displays static supplied images through fixed local asset IDs. It does not georeference boundaries, calculate exact fault distances, classify an entire barangay from one sample, or certify a property. The upload named as a flood map actually has a physical-environmental vulnerability legend; the interface preserves that distinction. An uncolored fire-map area is unclassified, not zero risk.
 
-Protected PDF/XLSX originals and map images pass through Laravel's local proxy to the authenticated backend. The browser receives application URLs, not the service token or filesystem paths. Keep confidential files and generated passages out of a public repository or public deployment.
+PDF/XLSX originals and map images pass through Laravel's local proxy to the authenticated backend. The browser receives application URLs, not the service token or filesystem paths. These same source inputs are now tracked in the repository; credentials, sessions, model weights, and generated indexes remain local. Source markings and historical/provisional qualifications are preserved.
 
 ## Divide the presentation fairly
 
@@ -111,7 +111,7 @@ Distribute the problem and scope, source preparation, embedding/retrieval, quote
 
 **Why wait before showing the quotation?** The application waits for completed JSON and validates the exact text before exposing a successful result. Local AI is a separate mode with progressive streaming and explicit failure handling.
 
-**Why are the confidential sources absent from GitHub?** The repository contains implementation and synthetic tests. The authorized local knowledge pack, extracted content, maps and vectors stay excluded. Public supplementary sources retain their attribution without changing the confidentiality of the supplied pack.
+**What comes with a Git clone?** Application code, synthetic tests, documentation, and the knowledge inputs: PDFs, page-text sidecars, workbook, maps, manifest, and provenance. Setup downloads the models, creates local credentials, and builds the index on each machine. Tracking the sources does not change their original markings, attribution, or verification status.
 
 ## Files to know during Q&A
 

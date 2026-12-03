@@ -1,6 +1,6 @@
 # 07 - Maintain the local presentation setup
 
-The supported presentation path is the local launcher from [getting started](01-getting-started.md). It binds Laravel and FastAPI to loopback and uses local Ollama, the private knowledge pack, embedded Chroma, SQLite scaffolding, and file-backed sessions/cache. The old PostgreSQL/ZeroTier demonstration and dump commands are retained as a [historical workflow](legacy-postgresql-maintenance.md), not the current setup.
+The supported presentation path is the local launcher from [getting started](01-getting-started.md). It binds Laravel and FastAPI to loopback and uses local Ollama, the tracked knowledge sources, embedded Chroma, SQLite scaffolding, and file-backed sessions/cache. The old PostgreSQL/ZeroTier demonstration and dump commands are retained as a [historical workflow](legacy-postgresql-maintenance.md), not the current setup.
 
 ## Before a demonstration
 
@@ -18,7 +18,7 @@ Stop the app and ingestion before copying an index or application state. Keep pr
 - Root/Laravel environment settings and the application key through an appropriate private channel.
 - SQLite and Laravel session files only if the application's saved state needs preserving; these may contain conversation text and source excerpts.
 
-Keep code-only Git backups separate from confidential material. A restored index must match its manifest, source files, and embedding identity. Verify a backup in a disposable copy with separate state and ports before relying on it; do not overwrite the working demo to test restoration.
+Git preserves the committed code and knowledge-source revision. Keep credentials, sessions, local databases, and generated-index backups separate. A restored index must match its manifest, source files, and embedding identity. Verify a backup in a disposable copy with separate state and ports before relying on it; do not overwrite the working demo to test restoration.
 
 ## Update sources or code
 

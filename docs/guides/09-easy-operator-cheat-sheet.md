@@ -37,7 +37,7 @@ Root environment settings `SANDIG_KNOWLEDGE_MANIFEST` and `SANDIG_LOCAL_INDEX_DI
 
 ## When something fails
 
-Start with the displayed readiness message and `doctor`. Check that Ollama is open, the private pack is in the repository root, and only one launcher owns ports 8000/8001. A missing source, incomplete answer, or uncertain worksheet value should stay visible as a limitation; it is not a reason to invent an answer.
+Start with the displayed readiness message and `doctor`. Check that Ollama is open, the tracked `backend/source-downloads/manifest.json` and source files are present, and only one launcher owns ports 8000/8001. A missing source, incomplete answer, or uncertain worksheet value should stay visible as a limitation; it is not a reason to invent an answer.
 
 The old PostgreSQL wizard is preserved in the [historical operator guide](legacy-postgresql-wizard.md). The [legacy dictionary guide](10-curated-answers.md) concerns explicit API compatibility/authoring and does not populate the new private index.
 

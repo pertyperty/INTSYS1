@@ -1,0 +1,67 @@
+{
+  "publisher": "Department of Science and Technology — Philippine Atmospheric, Geophysical and Astronomical Services Administration (DOST-PAGASA)",
+  "retrieved_at_utc": "2026-12-02T12:48:43.254374+00:00",
+  "publication_date": null,
+  "rights_notice_found": null,
+  "rights_provenance": "Retrieved from an official PAGASA domain. No public-domain, copyright, or all-rights-reserved notice was found in the saved HTML or visible article text. No blanket reuse license is asserted.",
+  "extraction": "Literal visible article text from saved HTML; navigation/scripts/styles excluded; whitespace normalized. Original HTML retained unchanged. Selection headings in section metadata are editorial locators; text contains only source text.",
+  "archive_label": "Archived web-reference excerpt prepared for this project; not an agency-issued PDF and not a live warning.",
+  "current_condition_claims": false,
+  "source_id": "pagasa-floods-web-reference",
+  "title": "Floods — selected preparedness and safety text",
+  "url": "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+  "source_format": "official_webpage",
+  "section_count": 5,
+  "selected_text_characters": 2178,
+  "section_locators": [
+    "Countermeasures and Mitigations of Flood Damage > personal safety (selected source text)",
+    "Flood Safety Rules > BEFORE THE FLOOD (selected source text)",
+    "Flood Safety Rules > WHEN WARNED OF FLOOD (selected source text)",
+    "Flood Safety Rules > DURING THE FLOOD (selected source text)",
+    "Flood Safety Rules > AFTER THE FLOOD (selected source text)"
+  ],
+  "files": {
+    ".html": {
+      "file": "pagasa-floods.html",
+      "bytes": 185575,
+      "sha256": "4f21e21af23244c6e1bed22777e348695692bb81f215d0c75bf6af3cbe7950f1"
+    },
+    ".main.txt": {
+      "file": "pagasa-floods.main.txt",
+      "bytes": 21370,
+      "sha256": "b5561da5cbd03d9c59437014255bc7c511505bac2f82313629bc3067146236ac"
+    },
+    ".sections.json": {
+      "file": "pagasa-floods.sections.json",
+      "bytes": 2846,
+      "sha256": "12ed3330c7b732c824ccf36ce7860f415b68de76c105f1bc3580acc9cfc60c85"
+    },
+    ".headers.txt": {
+      "file": "pagasa-floods.headers.txt",
+      "bytes": 929,
+      "sha256": "efd46e796a92cd97b6e1e263c13e8993af7498de17f0f9ad2ed2879cbb683335"
+    }
+  },
+  "quality_notes": [
+    "The webpage has no visible publication/update date. Treat as an undated educational reference archived on the retrieval date.",
+    "Do not index the complete main text indiscriminately. The selected sections exclude historical warning-operation descriptions, the claimed 24-hour flood-warning timing, engineering flood-control advice, and a knee-depth crossing threshold.",
+    "No current Baguio warning, shelter status, property safety, or local flood classification can be inferred from this educational page."
+  ],
+  "excluded_literal_passages": {
+    "Do not attempt to cross rivers of flowing streams where water is above the knee.": "Depth-threshold wording must not be used to imply that shallower moving floodwater is safe. The selected set instead includes the source statement to avoid wading in floodwaters.",
+    "Turn off electricity at the main switch in the building before evacuating and also lock your house.": "Unqualified shutoff instruction does not state safe, dry access conditions; omitted from this bounded preparedness excerpt rather than silently adding words to the source.",
+    "Flood are aggravated by factors resulting from the carelessness and indifference of people usually before floods occur.": "Generalized blame statement is unnecessary to the household preparedness scope."
+  },
+  "excluded_sections": [
+    "Introduction",
+    "Definition and Nature",
+    "Causes and Types",
+    "Cascading Effects",
+    "Monitoring and Prediction",
+    "Preparation of Flood Forecast",
+    "Most Countermeasures and Mitigations of Flood Damage",
+    "Things One Can Do to Mitigate Floods",
+    "Socio-Economic Impact of Floods"
+  ],
+  "reviewed_at_utc": "2026-12-02T12:52:05.678922+00:00"
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "file": "pagasa-floods-reference.pdf",
+    "title": "Flood preparedness",
+    "source_url": "https://www.pagasa.dost.gov.ph/learning-tools/floods",
+    "retrieved_date": "2026-12-02",
+    "source_publication_date": null,
+    "tcws_system_effective_date": null,
+    "pdf_pages": 1,
+    "source_sections": 5,
+    "page_records": 5,
+    "source_body_words": 335,
+    "pdf_total_words_including_editorial_notes": 407,
+    "pdf_bytes": 46787,
+    "pdf_sha256": "12fb89b634491c85d41611e32c8bcb90b16ff6d33b52df05ec5673101b69b7c0",
+    "sidecar_file": "pagasa-floods-reference.pages.json",
+    "sidecar_sha256": "a7f913ad7500a28ff1e26734593259dad69321aaaba5de081a2e8dbc2a631afa",
+    "source_html_sha256": "4f21e21af23244c6e1bed22777e348695692bb81f215d0c75bf6af3cbe7950f1",
+    "sidecar_contains_only_source_body": true,
+    "all_sidecar_text_on_exact_physical_page": true,
+    "all_sidecar_text_literal_in_selected_source": true,
+    "all_selected_source_text_preserved": true,
+    "searchable_text_parsers_checked": [
+      "pypdf",
+      "PyMuPDF"
+    ],
+    "government_work_context_url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/4371",
+    "rights_scope": "Government-authored educational text selected for nonprofit classroom use. No agency logos or third-party images reproduced; no blanket license for other material is asserted.",
+    "visual_review": "passed: every final physical page rendered with Poppler at 120 dpi and inspected; no clipping, overlap, missing glyphs, or isolated overflow page",
+    "search_phrase_verified": "avoid wading in floodwaters",
+    "search_hits": 2,
+    "embedded_images": 0,
+    "reviewed_render_files": [
+      "tmp/pdfs/floods-final-1.png"
+    ]
+  },
+  {
+    "file": "pagasa-tcws-reference.pdf",
+    "title": "Tropical Cyclone Wind Signal",
+    "source_url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal",
+    "retrieved_date": "2026-12-02",
+    "source_publication_date": null,
+    "tcws_system_effective_date": "2022-03-23",
+    "pdf_pages": 3,
+    "source_sections": 6,
+    "page_records": 6,
+    "source_body_words": 1218,
+    "pdf_total_words_including_editorial_notes": 1341,
+    "pdf_bytes": 51806,
+    "pdf_sha256": "a83acfe1595d6a7a005e80e12d692931802ccc778fdf4da012ba6c3fbe08d6eb",
+    "sidecar_file": "pagasa-tcws-reference.pages.json",
+    "sidecar_sha256": "3bf652b96a43b4de48c8fe495d3b87f088f54f060d173acff85e326e249c4061",
+    "source_html_sha256": "34731320b8de785f8405f51d12ccd4b5ee26f44b9add9ecafd640dfede3a6277",
+    "sidecar_contains_only_source_body": true,
+    "all_sidecar_text_on_exact_physical_page": true,
+    "all_sidecar_text_literal_in_selected_source": true,
+    "all_selected_source_text_preserved": true,
+    "searchable_text_parsers_checked": [
+      "pypdf",
+      "PyMuPDF"
+    ],
+    "government_work_context_url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/4371",
+    "rights_scope": "Government-authored educational text selected for nonprofit classroom use. No agency logos or third-party images reproduced; no blanket license for other material is asserted.",
+    "visual_review": "passed: every final physical page rendered with Poppler at 120 dpi and inspected; no clipping, overlap, missing glyphs, or isolated overflow page",
+    "search_phrase_verified": "39-61 km/h",
+    "search_hits": 1,
+    "embedded_images": 0,
+    "reviewed_render_files": [
+      "tmp/pdfs/tcws-final-1.png",
+      "tmp/pdfs/tcws-final-2.png",
+      "tmp/pdfs/tcws-final-3.png"
+    ]
+  }
+]

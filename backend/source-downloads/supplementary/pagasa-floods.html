@@ -1,0 +1,2158 @@
+<html>
+
+<head>
+	<title>PAGASA</title>
+	<meta name="viewport" content="width=device-width, initial-scale=.8">
+	
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+	<link rel="shortcut icon" href="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/favicon.ico">
+	<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400i,700" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.5.0/css/ol.css"
+    type="text/css">
+    <link rel="stylesheet" href="https://unpkg.com/ol-popup@4.0.0/src/ol-popup.css" />
+	<link href="https://pagasa.dost.gov.ph/combine/359f49d99933187b721d9cc09cef747d-1796206598.css" rel="stylesheet">
+			
+		 <script src="https://pagasa.dost.gov.ph/themes/hiraia/assets/js/pdf.js"></script>
+	<!-- <script>
+	pdfjsLib.GlobalWorkerOptions.workerSrc = "https://pagasa.dost.gov.ph/themes/hiraia/assets/js/pdf.worker.js";
+	</script> -->
+</head>
+
+<body>
+	<nav class="navbar navbar-inverse navbar-fixed-top gov-ph">
+    <div class="container-fluid">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="https://www.gov.ph/">
+                <img src="https://pagasa.dost.gov.ph/themes/hiraia//assets/images/layout/coa.png" width="25" style="margin-top:-5px;" class="pull-left">
+                <span class="pull-right color-white" style="margin-top:-23px;margin-left:10px;"><h3 class="gov-text">GOVPH</h3></span>
+            </a>
+        </div>
+        <style type="text/css">
+            .mobile-links .sidemenu a {
+                color: white !important;
+            }
+            .mobile-links li {
+                padding: .25em;
+            }
+            .mobile-links .sub-level li {
+                padding: .5em;
+            }
+            .mobile-links>li>a {
+                padding-top: 9px;
+                padding-bottom: 5px;
+            }
+            .mobile-links .sub-level {
+                padding-left: 3em;
+            }
+        </style>
+        <div class="collapse navbar-collapse " id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav mobile-links">
+                <li><a href="https://pagasa.dost.gov.ph" class="color-white">Home</a></li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#weather-mobile' class='sidemenu'>Weather <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/weather.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="weather-mobile">
+                             
+                                <li>
+                                     
+                                        <a href="#general-weather-mobile" style="padding-left:2em;" class="submenu sidemenu-level">General Weather <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="general-weather-mobile">
+                                                                                                                                                <li><a href="/weather#daily-weather-forecast" class="anchor-link">Daily Weather Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/weather/weather-outlook-selected-philippine-cities" class="anchor-link">Weather Outlook Selected Philippine Cities</a></li>
+                                                                                                                                                                                                <li><a href="/weather/weather-asian-cities-weather-forecast" class="anchor-link">Asian Cities Weather Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/weather/weather-outlook-selected-tourist-areas" class="anchor-link">Weather Outlook Selected Tourist Areas</a></li>
+                                                                                                                                                                                                <li><a href="/weather/weather-outlook-weekly" class="anchor-link">Weekly Weather Outlook</a></li>
+                                                                                                                                                                                                <li><a href="/weather/weather-advisory" class="anchor-link">Weather Advisory</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#aviation-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Aviation <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="aviation-mobile">
+                                                                                                                                                <li><a href="/aviation#sigmet" class="anchor-link">SIGMET</a></li>
+                                                                                                                                                                                                <li><a href="/aviation/metar" class="anchor-link">METAR</a></li>
+                                                                                                                                                                                                <li><a href="/aviation#terminal-aerodome-forecast" class="anchor-link">Terminal Aerodome Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/aviation#airways-and-terminal-forecast" class="anchor-link">Airways and Terminal Forecast</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#marine-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Marine <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="marine-mobile">
+                                                                                                                                                <li><a href="/marine/high-seas-forecast" class="anchor-link">High Seas and Offshore Waters Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/marine/gale-warning" class="anchor-link">Gale Warning</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/weather/heat-index" style="padding-left:20px;" class="submenu   anchor-link">Heat Index</a>
+                                                                                <!--  <a href="/weather/heat-index" style="padding-left:20px;" class="submenu   anchor-link">Heat Index</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/weather/low-high-temperature" style="padding-left:20px;" class="submenu   anchor-link">Daily Temperature</a>
+                                                                                <!--  <a href="/weather/low-high-temperature" style="padding-left:20px;" class="submenu   anchor-link">Daily Temperature</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#flood-mobile' class='sidemenu'>Flood <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/flood.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="flood-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/flood#flood-information" style="padding-left:20px;" class="submenu   anchor-link">Flood Information</a>
+                                                                                <!--  <a href="/flood#flood-information" style="padding-left:20px;" class="submenu   anchor-link">Flood Information</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/flood#dam-information" style="padding-left:20px;" class="submenu   anchor-link">Dam Information</a>
+                                                                                <!--  <a href="/flood#dam-information" style="padding-left:20px;" class="submenu   anchor-link">Dam Information</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/flood#projects" style="padding-left:20px;" class="submenu   anchor-link">Projects</a>
+                                                                                <!--  <a href="/flood#projects" style="padding-left:20px;" class="submenu   anchor-link">Projects</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="https://bit.ly/hmd-datarequestportal" style="padding-left:20px;" class="submenu   anchor-link">Hydromet Data</a>
+                                                                                <!--  <a href="https://bit.ly/hmd-datarequestportal" style="padding-left:20px;" class="submenu   anchor-link">Hydromet Data</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#tropical-cyclone-mobile' class='sidemenu'>Tropical Cyclone <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/tropical-cyclone.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="tropical-cyclone-mobile">
+                             
+                                <li>
+                                                                                                                        <a href="/tropical-cyclone-advisory-iframe" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Advisory</a>
+                                                                                <!--  <a href="/tropical-cyclone/tropical-cyclone-advisory" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Advisory</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/severe-weather-bulletin" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Bulletin</a>
+                                                                                <!--  <a href="/tropical-cyclone/severe-weather-bulletin" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Bulletin</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/severe-wind-impact-based-forecast" style="padding-left:20px;" class="submenu   anchor-link">Severe Wind Impact Based Forecast</a>
+                                                                                <!--  <a href="/tropical-cyclone/severe-wind-impact-based-forecast" style="padding-left:20px;" class="submenu   anchor-link">Severe Wind Impact Based Forecast</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/tropical-cyclone-warning-for-shipping" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Shipping</a>
+                                                                                <!--  <a href="/tropical-cyclone/tropical-cyclone-warning-for-shipping" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Shipping</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/forecast-storm-surge" style="padding-left:20px;" class="submenu   anchor-link">Forecast Storm Surge</a>
+                                                                                <!--  <a href="/tropical-cyclone/forecast-storm-surge" style="padding-left:20px;" class="submenu   anchor-link">Forecast Storm Surge</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/tropical-cyclone-warning-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Agriculture</a>
+                                                                                <!--  <a href="/tropical-cyclone/tropical-cyclone-warning-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Agriculture</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/tropical-cyclone/tc-threat-potential-forecast" style="padding-left:20px;" class="submenu   anchor-link">TC-Threat Potential Forecast</a>
+                                                                                <!--  <a href="/tropical-cyclone/tc-threat-potential-forecast" style="padding-left:20px;" class="submenu   anchor-link">TC-Threat Potential Forecast</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/climate/tropical-cyclone-associated-rainfall" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Associated Rainfall</a>
+                                                                                <!--  <a href="/climate/tropical-cyclone-associated-rainfall" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Associated Rainfall</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#tropical-cyclone-publications-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Tropical Cyclone Publications <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="tropical-cyclone-publications-mobile">
+                                                                                                                                                <li><a href="/tropical-cyclone/publications/annual-report" class="anchor-link">Annual Report on Philippine Tropical Cyclones</a></li>
+                                                                                                                                                                                                <li><a href="/tropical-cyclone/publications/preliminary-report" class="anchor-link">Tropical Cyclone Preliminary Report</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/information/about-tropical-cyclone" style="padding-left:20px;" class="submenu   anchor-link">About Tropical Cyclone</a>
+                                                                                <!--  <a href="/information/about-tropical-cyclone" style="padding-left:20px;" class="submenu   anchor-link">About Tropical Cyclone</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#climate-mobile' class='sidemenu'>Climate <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/climate.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="climate-mobile">
+                             
+                                <li>
+                                     
+                                        <a href="#climate-monitoring-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Climate Monitoring <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="climate-monitoring-mobile">
+                                                                                                                                                <li><a href="/climate/climate-monitoring#daily-rainfall-and-temperature" class="anchor-link">Daily Rainfall and Temperature</a></li>
+                                                                                                                                                                                                <li><a href="/climate/climate-monthly-monitoring-products" class="anchor-link">Monthly Monitoring Products</a></li>
+                                                                                                                                                                                                <li><a href="http://seacm.pagasa.dost.gov.ph/" class="anchor-link">Southeast Asia Climate Monitoring</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/climate" style="padding-left:20px;" class="submenu   anchor-link">Climate Forum</a>
+                                                                                <!--  <a href="/climate" style="padding-left:20px;" class="submenu   anchor-link">Climate Forum</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#climate-prediction-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Climate Prediction <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="climate-prediction-mobile">
+                                                                                                                                                <li><a href="/climate/climate-prediction/10-day-climate-forecast" class="anchor-link">TenDay: Weather Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/climate/climate-prediction/sub-seasonal2" class="anchor-link">Sub Seasonal</a></li>
+                                                                                                                                                                                                <li><a href="/climate/climate-prediction/seasonal-forecast" class="anchor-link">Seasonal Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/climate/climate-prediction/specialized-forecast" class="anchor-link">Specialized Forecast</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/climate/climate-advisories" style="padding-left:20px;" class="submenu   anchor-link">Climate Advisories</a>
+                                                                                <!--  <a href="/climate/climate-advisories" style="padding-left:20px;" class="submenu   anchor-link">Climate Advisories</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#el-nino-la-nina-mobile" style="padding-left:2em;" class="submenu sidemenu-level">El Niño / La Niña <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="el-nino-la-nina-mobile">
+                                                                                                                                                <li><a href="/climate/el-nino-la-nina/monitoring" class="anchor-link">Monitoring</a></li>
+                                                                                                                                                                                                <li><a href="/climate/el-nino-la-nina/advisories" class="anchor-link">Advisories</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#climate-projection-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Climate Projection <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="climate-projection-mobile">
+                                                                                                                                                <li><a href="/climate/climate-change/dynamic-downscaling" class="anchor-link">Dynamic Downscaling</a></li>
+                                                    <li><a href="/climate/climate-change/dynamic-downscaling/climap" class="anchor-link">CliMap</a></li>
+                                                                                                                                                                                                <li><a href="/climate/climate-change/statistical-downscaling" class="anchor-link">Statistical Downscaling</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/climate/climate-data" style="padding-left:20px;" class="submenu   anchor-link">Climate Data</a>
+                                                                                <!--  <a href="/climate/climate-data" style="padding-left:20px;" class="submenu   anchor-link">Climate Data</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#agri-weather-mobile' class='sidemenu'>Agri-Weather <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/agri-weather.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="agri-weather-mobile">
+                             
+                                <li>
+                                     
+                                        <a href="#climate-information-for-agriculture-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Climate Information for Agriculture <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="climate-information-for-agriculture-mobile">
+                                                                                                                                                <li><a href="/agri-weather#farm-weather-forecast" class="anchor-link">Farm Weather Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/weekend-special-outlook" class="anchor-link">Weekend/Special Farm Weather Forecast</a></li>
+                                                                                                                                                                                                <li><a href="/ten-day-regional-agri-weather" class="anchor-link">Ten-Day Regional Agri-Weather Information</a></li>
+                                                                                                                                                                                                <li><a href="/agri-weather/monthly-agroclimatic-review-and-outlook" class="anchor-link">Monthly Philippine Agro-Climatic Review and Outlook</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/agri-weather/impact-assessment-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Impact Assessment for Agriculture</a>
+                                                                                <!--  <a href="/agri-weather/impact-assessment-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Impact Assessment for Agriculture</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#astronomy-mobile' class='sidemenu'>Astronomy <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/astronomy.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="astronomy-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#telescoping-and-stargazing" style="padding-left:20px;" class="submenu   anchor-link">Telescoping and Stargazing</a>
+                                                                                <!--  <a href="/astronomy#telescoping-and-stargazing" style="padding-left:20px;" class="submenu   anchor-link">Telescoping and Stargazing</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#astronomy-in-the-philippines" style="padding-left:20px;" class="submenu   anchor-link">Astronomy in the Philippines</a>
+                                                                                <!--  <a href="/astronomy#astronomy-in-the-philippines" style="padding-left:20px;" class="submenu   anchor-link">Astronomy in the Philippines</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#planetarium" style="padding-left:20px;" class="submenu   anchor-link">Planetarium</a>
+                                                                                <!--  <a href="/astronomy#planetarium" style="padding-left:20px;" class="submenu   anchor-link">Planetarium</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#astronomical-observatory" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Observatory</a>
+                                                                                <!--  <a href="/astronomy#astronomical-observatory" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Observatory</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#time-service" style="padding-left:20px;" class="submenu   anchor-link">Time Service</a>
+                                                                                <!--  <a href="/astronomy#time-service" style="padding-left:20px;" class="submenu   anchor-link">Time Service</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy#philippine-standard-time" style="padding-left:20px;" class="submenu   anchor-link">Philippine Standard Time</a>
+                                                                                <!--  <a href="/astronomy#philippine-standard-time" style="padding-left:20px;" class="submenu   anchor-link">Philippine Standard Time</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/astronomy/astronomical-diary" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Diary</a>
+                                                                                <!--  <a href="/astronomy/astronomical-diary" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Diary</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#regional-forecast-mobile' class='sidemenu'>Regional Forecast <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/regional-forecast.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="regional-forecast-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/regional-forecast/nlprsd" style="padding-left:20px;" class="submenu   anchor-link">Northern Luzon</a>
+                                                                                <!--  <a href="/regional-forecast/nlprsd" style="padding-left:20px;" class="submenu   anchor-link">Northern Luzon</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/regional-forecast/ncrprsd" style="padding-left:20px;" class="submenu   anchor-link">National Capital Region</a>
+                                                                                <!--  <a href="/regional-forecast/ncrprsd" style="padding-left:20px;" class="submenu   anchor-link">National Capital Region</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/regional-forecast/slprsd" style="padding-left:20px;" class="submenu   anchor-link">Southern Luzon</a>
+                                                                                <!--  <a href="/regional-forecast/slprsd" style="padding-left:20px;" class="submenu   anchor-link">Southern Luzon</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/regional-forecast/visprsd" style="padding-left:20px;" class="submenu   anchor-link">Visayas</a>
+                                                                                <!--  <a href="/regional-forecast/visprsd" style="padding-left:20px;" class="submenu   anchor-link">Visayas</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/regional-forecast/minprsd" style="padding-left:20px;" class="submenu   anchor-link">Mindanao</a>
+                                                                                <!--  <a href="/regional-forecast/minprsd" style="padding-left:20px;" class="submenu   anchor-link">Mindanao</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#products-and-services-mobile' class='sidemenu'>Products and Services <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/products-and-services.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="products-and-services-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/engineering-services" style="padding-left:20px;" class="submenu   anchor-link">Engineering Services</a>
+                                                                                <!--  <a href="/products-and-services/engineering-services" style="padding-left:20px;" class="submenu   anchor-link">Engineering Services</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/calibration-services" style="padding-left:20px;" class="submenu   anchor-link">Calibration Services</a>
+                                                                                <!--  <a href="/products-and-services/calibration-services" style="padding-left:20px;" class="submenu   anchor-link">Calibration Services</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/numerical-modelling-system" style="padding-left:20px;" class="submenu   anchor-link">Numerical Prediction Model</a>
+                                                                                <!--  <a href="/products-and-services/numerical-modelling-system" style="padding-left:20px;" class="submenu   anchor-link">Numerical Prediction Model</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/satellite" style="padding-left:20px;" class="submenu   anchor-link">Satellites</a>
+                                                                                <!--  <a href="/products-and-services/satellite" style="padding-left:20px;" class="submenu   anchor-link">Satellites</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="http://121.58.193.173:8080/" style="padding-left:20px;" class="submenu   anchor-link">Flood Monitoring for Metro Manila</a>
+                                                                                <!--  <a href="http://121.58.193.173:8080/" style="padding-left:20px;" class="submenu   anchor-link">Flood Monitoring for Metro Manila</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/risk-analysis-maps" style="padding-left:20px;" class="submenu   anchor-link">Risk Analysis Map</a>
+                                                                                <!--  <a href="/products-and-services/risk-analysis-maps" style="padding-left:20px;" class="submenu   anchor-link">Risk Analysis Map</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/flood-hazard-maps" style="padding-left:20px;" class="submenu   anchor-link">Flood Hazard Map</a>
+                                                                                <!--  <a href="/products-and-services/flood-hazard-maps" style="padding-left:20px;" class="submenu   anchor-link">Flood Hazard Map</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/severe-wind-maps" style="padding-left:20px;" class="submenu   anchor-link">Regional Severe Wind Hazard Maps</a>
+                                                                                <!--  <a href="/products-and-services/severe-wind-maps" style="padding-left:20px;" class="submenu   anchor-link">Regional Severe Wind Hazard Maps</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/products-and-services/hfdr" style="padding-left:20px;" class="submenu   anchor-link">High Frequency Doppler Radar</a>
+                                                                                <!--  <a href="/products-and-services/hfdr" style="padding-left:20px;" class="submenu   anchor-link">High Frequency Doppler Radar</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                                                <a href='/vacancy' class='sidemenu'>Vacancy <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/vacancy.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                                            </li>
+                                    <li class="visible-xs">
+                                                <a href='/gad-corner' class='sidemenu'>GAD Corner <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/gad-corner.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#learnings-mobile' class='sidemenu'>Learnings <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/learnings.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="learnings-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/learnings/publication" style="padding-left:20px;" class="submenu   anchor-link">Publication</a>
+                                                                                <!--  <a href="/learnings/publication" style="padding-left:20px;" class="submenu   anchor-link">Publication</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/learnings/faqs-and-trivias" style="padding-left:20px;" class="submenu   anchor-link">FAQs and Trivias</a>
+                                                                                <!--  <a href="/learnings/faqs-and-trivias" style="padding-left:20px;" class="submenu   anchor-link">FAQs and Trivias</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/learnings/learning-tools" style="padding-left:20px;" class="submenu   anchor-link">Learning Tools</a>
+                                                                                <!--  <a href="/learnings/learning-tools" style="padding-left:20px;" class="submenu   anchor-link">Learning Tools</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/learnings/research-and-development" style="padding-left:20px;" class="submenu   anchor-link">Research and Development</a>
+                                                                                <!--  <a href="/learnings/research-and-development" style="padding-left:20px;" class="submenu   anchor-link">Research and Development</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                     
+                                        <a href="#information-mobile" style="padding-left:2em;" class="submenu sidemenu-level">Information <span class="caret"></span></a>
+                                        <ul class="collapse list-unstyled sub-level" id="information-mobile">
+                                                                                                                                                <li><a href="/learnings/legend" class="anchor-link">Rainfall and Thunderstorm Warning System</a></li>
+                                                                                                                                                                                                <li><a href="/information/weather-terminologies" class="anchor-link">Weather Terminologies</a></li>
+                                                                                                                                                                                                <li><a href="/information/flood-forecasting-and-warning-system-river-basins" class="anchor-link">Flood Forecasting and Warning System for River Basins</a></li>
+                                                                                                                                                                                                <li><a href="/information/climate-philippines" class="anchor-link">Climate of the Philippines</a></li>
+                                                                                                                                                                                                <li><a href="/information/climate-change-in-the-philippines" class="anchor-link">Climate Change in the Philippines</a></li>
+                                                                                                                                                                                                <li><a href="/astronomy" class="anchor-link">Astronomy in the Philippines</a></li>
+                                                                                                                                                                                                <li><a href="/information/field-station-categories" class="anchor-link">Field Station Categories</a></li>
+                                                                                                                                                                                                <li><a href="/information/basic-cloud-seeding-operations" class="anchor-link">Basic Cloud Seeding Operations</a></li>
+                                                                                                                                                                                                <li><a href="/information/storm-surge" class="anchor-link">Storm Surge Information</a></li>
+                                                                                                                                    </ul>
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/learnings/legend" style="padding-left:20px;" class="submenu   anchor-link">Legend</a>
+                                                                                <!--  <a href="/learnings/legend" style="padding-left:20px;" class="submenu   anchor-link">Legend</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                    <li class="visible-xs">
+                         
+                        <a href='#about-us-mobile' class='sidemenu'>About Us <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/about-us.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                        <ul class="collapse list-unstyled sub-menu" id="about-us-mobile">
+                             
+                                <li>
+                                                                             
+                                            <a href="/contact-us" style="padding-left:20px;" class="submenu   anchor-link">Contact Us</a>
+                                                                                <!--  <a href="/contact-us" style="padding-left:20px;" class="submenu   anchor-link">Contact Us</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/about-us/national-meteorological-and-hydrological-services" style="padding-left:20px;" class="submenu   anchor-link">National Meteorological and Hydrological Services</a>
+                                                                                <!--  <a href="/about-us/national-meteorological-and-hydrological-services" style="padding-left:20px;" class="submenu   anchor-link">National Meteorological and Hydrological Services</a> -->
+                                                                    </li>
+                             
+                                <li>
+                                                                             
+                                            <a href="/about-us/related-linkages" style="padding-left:20px;" class="submenu   anchor-link">Related Linkages</a>
+                                                                                <!--  <a href="/about-us/related-linkages" style="padding-left:20px;" class="submenu   anchor-link">Related Linkages</a> -->
+                                                                    </li>
+                                                    </ul>
+                                            </li>
+                                <li class="dropdown">
+                    <a href="#" class="color-white dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Transparency Seal<span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="https://pagasa.dost.gov.ph/about-us">About Us</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/mandate-and-functions">Mandate and Functions</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/aboutus/key-officials">PAGASA Key Officials</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/annual-reports">Annual Reports</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/accomplishment-reports">Accomplishment Reports</a></li>
+                        <!-- <li><a href="https://pagasa.dost.gov.ph/lddap-ada-reports">LDDAP-ADA Reports</a></li> -->
+                        <li><a href="https://pagasa.dost.gov.ph/annual-procurement-plan">Annual Procurement Plan</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/approved-budgets-and-corresponding-targets">Approved Budget and Corresponding Targets</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/major-programs-and-projects">Major Programs and Projects</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/status-implementation">Status of Implementations of Program/Projects</a></li>
+                        <li><a href="https://pagasa.dost.gov.ph/program-project-beneficiaries">Program/Projects Beneficiaries</a></li>
+                    </ul>
+                </li>
+                <li><a href="https://pagasa.dost.gov.ph/products-and-services" class="color-white">Products and Services</a></li>
+            </ul>
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="https://pagasa.dost.gov.ph/privacy-notice" class="color-white">Privacy Notice</a></li>
+                <li><a href="https://pagasa.dost.gov.ph/accessibility" class="color-white">Accessibility</a></li>
+                <li><a href="https://pagasa.dost.gov.ph/contact-us" class="color-white">Contact Us</a></li>
+                <li><form name="psearch" action="https://www.google.com/search" method="get" onSubmit="siteSearch(this)" style="margin: 0px;padding: 0px;height: 0px;margin-right: 8px;">
+                    <input id="hiddenquery" type="hidden" name="q" />
+                    <input class="form-control" name="qfront" type="text" style="margin-top: 9px;height: 28px;border-radius: 2px;" value="" placeholder="Search PAGASA Website" /><br />
+                </form></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<script type="text/javascript">
+var domainroot="https://bagong.pagasa.dost.gov.ph";
+var searchaction=["https://www.google.com/search"];
+function siteSearch(curobj){
+    document.getElementById("hiddenquery").value="site:"+domainroot+" "+curobj.qfront.value
+}
+</script>	<style type="text/css">
+    /* width */
+    ::-webkit-scrollbar {
+        width: 5px;
+    }
+    /* Track */
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1; 
+    }
+    /* Handle */
+    ::-webkit-scrollbar-thumb {
+        background: #888; 
+    }
+    /* Handle on hover */
+    ::-webkit-scrollbar-thumb:hover {
+        background: #555; 
+    }
+</style>
+<nav id="sidebar" class="hidden-xs"> 
+    <ul class="list-unstyled components">
+                <li>
+            <a href="#" class="sidemenu sidehide" id="show-sidebar">&nbsp; <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/bars.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"></a>
+        </li>
+                        <li>
+             
+            <a href='#weather' class='sidemenu'>Weather <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/weather.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="weather">
+                 
+                <li>
+                     
+                    <a href="#general-weather" style="padding-left:20px;" class="submenu sidemenu-level">General Weather <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="general-weather">
+                                                                                    <li><a href="/weather#daily-weather-forecast" class="anchor-link">Daily Weather Forecast</a></li>
+                                                                                                                <li><a href="/weather/weather-outlook-selected-philippine-cities" class="anchor-link">Weather Outlook Selected Philippine Cities</a></li>
+                                                                                                                <li><a href="/weather/weather-asian-cities-weather-forecast" class="anchor-link">Asian Cities Weather Forecast</a></li>
+                                                                                                                <li><a href="/weather/weather-outlook-selected-tourist-areas" class="anchor-link">Weather Outlook Selected Tourist Areas</a></li>
+                                                                                                                <li><a href="/weather/weather-outlook-weekly" class="anchor-link">Weekly Weather Outlook</a></li>
+                                                                                                                <li><a href="/weather/weather-advisory" class="anchor-link">Weather Advisory</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#aviation" style="padding-left:20px;" class="submenu sidemenu-level">Aviation <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="aviation">
+                                                                                    <li><a href="/aviation#sigmet" class="anchor-link">SIGMET</a></li>
+                                                                                                                <li><a href="/aviation/metar" class="anchor-link">METAR</a></li>
+                                                                                                                <li><a href="/aviation#terminal-aerodome-forecast" class="anchor-link">Terminal Aerodome Forecast</a></li>
+                                                                                                                <li><a href="/aviation#airways-and-terminal-forecast" class="anchor-link">Airways and Terminal Forecast</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#marine" style="padding-left:20px;" class="submenu sidemenu-level">Marine <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="marine">
+                                                                                    <li><a href="/marine/high-seas-forecast" class="anchor-link">High Seas and Offshore Waters Forecast</a></li>
+                                                                                                                <li><a href="/marine/gale-warning" class="anchor-link">Gale Warning</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/weather/heat-index" style="padding-left:20px;" class="submenu   anchor-link">Heat Index</a>
+                          
+                        <!-- <a href="/weather/heat-index" style="padding-left:20px;" class="submenu   anchor-link">Heat Index</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/weather/low-high-temperature" style="padding-left:20px;" class="submenu   anchor-link">Daily Temperature</a>
+                          
+                        <!-- <a href="/weather/low-high-temperature" style="padding-left:20px;" class="submenu   anchor-link">Daily Temperature</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#flood' class='sidemenu'>Flood <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/flood.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="flood">
+                 
+                <li>
+                     
+                                                    <a href="/flood#flood-information" style="padding-left:20px;" class="submenu   anchor-link">Flood Information</a>
+                          
+                        <!-- <a href="/flood#flood-information" style="padding-left:20px;" class="submenu   anchor-link">Flood Information</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/flood#dam-information" style="padding-left:20px;" class="submenu   anchor-link">Dam Information</a>
+                          
+                        <!-- <a href="/flood#dam-information" style="padding-left:20px;" class="submenu   anchor-link">Dam Information</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/flood#projects" style="padding-left:20px;" class="submenu   anchor-link">Projects</a>
+                          
+                        <!-- <a href="/flood#projects" style="padding-left:20px;" class="submenu   anchor-link">Projects</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="https://bit.ly/hmd-datarequestportal" style="padding-left:20px;" class="submenu   anchor-link">Hydromet Data</a>
+                          
+                        <!-- <a href="https://bit.ly/hmd-datarequestportal" style="padding-left:20px;" class="submenu   anchor-link">Hydromet Data</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#tropical-cyclone' class='sidemenu'>Tropical Cyclone <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/tropical-cyclone.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="tropical-cyclone">
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone-advisory-iframe" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Advisory</a>
+                          
+                        <!-- <a href="/tropical-cyclone/tropical-cyclone-advisory" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Advisory</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/severe-weather-bulletin" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Bulletin</a>
+                          
+                        <!-- <a href="/tropical-cyclone/severe-weather-bulletin" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Bulletin</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/severe-wind-impact-based-forecast" style="padding-left:20px;" class="submenu   anchor-link">Severe Wind Impact Based Forecast</a>
+                          
+                        <!-- <a href="/tropical-cyclone/severe-wind-impact-based-forecast" style="padding-left:20px;" class="submenu   anchor-link">Severe Wind Impact Based Forecast</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/tropical-cyclone-warning-for-shipping" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Shipping</a>
+                          
+                        <!-- <a href="/tropical-cyclone/tropical-cyclone-warning-for-shipping" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Shipping</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/forecast-storm-surge" style="padding-left:20px;" class="submenu   anchor-link">Forecast Storm Surge</a>
+                          
+                        <!-- <a href="/tropical-cyclone/forecast-storm-surge" style="padding-left:20px;" class="submenu   anchor-link">Forecast Storm Surge</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/tropical-cyclone-warning-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Agriculture</a>
+                          
+                        <!-- <a href="/tropical-cyclone/tropical-cyclone-warning-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Warning for Agriculture</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/tropical-cyclone/tc-threat-potential-forecast" style="padding-left:20px;" class="submenu   anchor-link">TC-Threat Potential Forecast</a>
+                          
+                        <!-- <a href="/tropical-cyclone/tc-threat-potential-forecast" style="padding-left:20px;" class="submenu   anchor-link">TC-Threat Potential Forecast</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/climate/tropical-cyclone-associated-rainfall" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Associated Rainfall</a>
+                          
+                        <!-- <a href="/climate/tropical-cyclone-associated-rainfall" style="padding-left:20px;" class="submenu   anchor-link">Tropical Cyclone Associated Rainfall</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#tropical-cyclone-publications" style="padding-left:20px;" class="submenu sidemenu-level">Tropical Cyclone Publications <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="tropical-cyclone-publications">
+                                                                                    <li><a href="/tropical-cyclone/publications/annual-report" class="anchor-link">Annual Report on Philippine Tropical Cyclones</a></li>
+                                                                                                                <li><a href="/tropical-cyclone/publications/preliminary-report" class="anchor-link">Tropical Cyclone Preliminary Report</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/information/about-tropical-cyclone" style="padding-left:20px;" class="submenu   anchor-link">About Tropical Cyclone</a>
+                          
+                        <!-- <a href="/information/about-tropical-cyclone" style="padding-left:20px;" class="submenu   anchor-link">About Tropical Cyclone</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#climate' class='sidemenu'>Climate <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/climate.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="climate">
+                 
+                <li>
+                     
+                    <a href="#climate-monitoring" style="padding-left:20px;" class="submenu sidemenu-level">Climate Monitoring <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="climate-monitoring">
+                                                                                    <li><a href="/climate/climate-monitoring#daily-rainfall-and-temperature" class="anchor-link">Daily Rainfall and Temperature</a></li>
+                                                                                                                <li><a href="/climate/climate-monthly-monitoring-products" class="anchor-link">Monthly Monitoring Products</a></li>
+                                                                                                                <li><a href="http://seacm.pagasa.dost.gov.ph/" class="anchor-link">Southeast Asia Climate Monitoring</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/climate" style="padding-left:20px;" class="submenu   anchor-link">Climate Forum</a>
+                          
+                        <!-- <a href="/climate" style="padding-left:20px;" class="submenu   anchor-link">Climate Forum</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#climate-prediction" style="padding-left:20px;" class="submenu sidemenu-level">Climate Prediction <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="climate-prediction">
+                                                                                    <li><a href="/climate/climate-prediction/10-day-climate-forecast" class="anchor-link">TenDay: Weather Forecast</a></li>
+                                                                                                                <li><a href="/climate/climate-prediction/sub-seasonal2" class="anchor-link">Sub Seasonal</a></li>
+                                                                                                                <li><a href="/climate/climate-prediction/seasonal-forecast" class="anchor-link">Seasonal Forecast</a></li>
+                                                                                                                <li><a href="/climate/climate-prediction/specialized-forecast" class="anchor-link">Specialized Forecast</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/climate/climate-advisories" style="padding-left:20px;" class="submenu   anchor-link">Climate Advisories</a>
+                          
+                        <!-- <a href="/climate/climate-advisories" style="padding-left:20px;" class="submenu   anchor-link">Climate Advisories</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#el-nino-la-nina" style="padding-left:20px;" class="submenu sidemenu-level">El Niño / La Niña <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="el-nino-la-nina">
+                                                                                    <li><a href="/climate/el-nino-la-nina/monitoring" class="anchor-link">Monitoring</a></li>
+                                                                                                                <li><a href="/climate/el-nino-la-nina/advisories" class="anchor-link">Advisories</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#climate-projection" style="padding-left:20px;" class="submenu sidemenu-level">Climate Projection <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="climate-projection">
+                                                                                    <li><a href="/climate/climate-change/dynamic-downscaling" class="anchor-link">Dynamic Downscaling</a></li>
+                                <li><a href="/climate/climate-change/dynamic-downscaling/climap" class="anchor-link">CliMap</a></li>
+                                <li><a href="/climate/climate-change/dynamic-downscaling/climap-v2" class="drop-list">CliMap v2.0</a></li>
+                                                                                                                <li><a href="/climate/climate-change/statistical-downscaling" class="anchor-link">Statistical Downscaling</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/climate/climate-data" style="padding-left:20px;" class="submenu   anchor-link">Climate Data</a>
+                          
+                        <!-- <a href="/climate/climate-data" style="padding-left:20px;" class="submenu   anchor-link">Climate Data</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#agri-weather' class='sidemenu'>Agri-Weather <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/agri-weather.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="agri-weather">
+                 
+                <li>
+                     
+                    <a href="#climate-information-for-agriculture" style="padding-left:20px;" class="submenu sidemenu-level">Climate Information for Agriculture <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="climate-information-for-agriculture">
+                                                                                    <li><a href="/agri-weather#farm-weather-forecast" class="anchor-link">Farm Weather Forecast</a></li>
+                                                                                                                <li><a href="/weekend-special-outlook" class="anchor-link">Weekend/Special Farm Weather Forecast</a></li>
+                                                                                                                <li><a href="/ten-day-regional-agri-weather" class="anchor-link">Ten-Day Regional Agri-Weather Information</a></li>
+                                                                                                                <li><a href="/agri-weather/monthly-agroclimatic-review-and-outlook" class="anchor-link">Monthly Philippine Agro-Climatic Review and Outlook</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/agri-weather/impact-assessment-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Impact Assessment for Agriculture</a>
+                          
+                        <!-- <a href="/agri-weather/impact-assessment-for-agriculture" style="padding-left:20px;" class="submenu   anchor-link">Impact Assessment for Agriculture</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#astronomy' class='sidemenu'>Astronomy <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/astronomy.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="astronomy">
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#telescoping-and-stargazing" style="padding-left:20px;" class="submenu   anchor-link">Telescoping and Stargazing</a>
+                          
+                        <!-- <a href="/astronomy#telescoping-and-stargazing" style="padding-left:20px;" class="submenu   anchor-link">Telescoping and Stargazing</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#astronomy-in-the-philippines" style="padding-left:20px;" class="submenu   anchor-link">Astronomy in the Philippines</a>
+                          
+                        <!-- <a href="/astronomy#astronomy-in-the-philippines" style="padding-left:20px;" class="submenu   anchor-link">Astronomy in the Philippines</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#planetarium" style="padding-left:20px;" class="submenu   anchor-link">Planetarium</a>
+                          
+                        <!-- <a href="/astronomy#planetarium" style="padding-left:20px;" class="submenu   anchor-link">Planetarium</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#astronomical-observatory" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Observatory</a>
+                          
+                        <!-- <a href="/astronomy#astronomical-observatory" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Observatory</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#time-service" style="padding-left:20px;" class="submenu   anchor-link">Time Service</a>
+                          
+                        <!-- <a href="/astronomy#time-service" style="padding-left:20px;" class="submenu   anchor-link">Time Service</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy#philippine-standard-time" style="padding-left:20px;" class="submenu   anchor-link">Philippine Standard Time</a>
+                          
+                        <!-- <a href="/astronomy#philippine-standard-time" style="padding-left:20px;" class="submenu   anchor-link">Philippine Standard Time</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/astronomy/astronomical-diary" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Diary</a>
+                          
+                        <!-- <a href="/astronomy/astronomical-diary" style="padding-left:20px;" class="submenu   anchor-link">Astronomical Diary</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#regional-forecast' class='sidemenu'>Regional Forecast <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/regional-forecast.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="regional-forecast">
+                 
+                <li>
+                     
+                                                    <a href="/regional-forecast/nlprsd" style="padding-left:20px;" class="submenu   anchor-link">Northern Luzon</a>
+                          
+                        <!-- <a href="/regional-forecast/nlprsd" style="padding-left:20px;" class="submenu   anchor-link">Northern Luzon</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/regional-forecast/ncrprsd" style="padding-left:20px;" class="submenu   anchor-link">National Capital Region</a>
+                          
+                        <!-- <a href="/regional-forecast/ncrprsd" style="padding-left:20px;" class="submenu   anchor-link">National Capital Region</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/regional-forecast/slprsd" style="padding-left:20px;" class="submenu   anchor-link">Southern Luzon</a>
+                          
+                        <!-- <a href="/regional-forecast/slprsd" style="padding-left:20px;" class="submenu   anchor-link">Southern Luzon</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/regional-forecast/visprsd" style="padding-left:20px;" class="submenu   anchor-link">Visayas</a>
+                          
+                        <!-- <a href="/regional-forecast/visprsd" style="padding-left:20px;" class="submenu   anchor-link">Visayas</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/regional-forecast/minprsd" style="padding-left:20px;" class="submenu   anchor-link">Mindanao</a>
+                          
+                        <!-- <a href="/regional-forecast/minprsd" style="padding-left:20px;" class="submenu   anchor-link">Mindanao</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#products-and-services' class='sidemenu'>Products and Services <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/products-and-services.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="products-and-services">
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/engineering-services" style="padding-left:20px;" class="submenu   anchor-link">Engineering Services</a>
+                          
+                        <!-- <a href="/products-and-services/engineering-services" style="padding-left:20px;" class="submenu   anchor-link">Engineering Services</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/calibration-services" style="padding-left:20px;" class="submenu   anchor-link">Calibration Services</a>
+                          
+                        <!-- <a href="/products-and-services/calibration-services" style="padding-left:20px;" class="submenu   anchor-link">Calibration Services</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/numerical-modelling-system" style="padding-left:20px;" class="submenu   anchor-link">Numerical Prediction Model</a>
+                          
+                        <!-- <a href="/products-and-services/numerical-modelling-system" style="padding-left:20px;" class="submenu   anchor-link">Numerical Prediction Model</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/satellite" style="padding-left:20px;" class="submenu   anchor-link">Satellites</a>
+                          
+                        <!-- <a href="/products-and-services/satellite" style="padding-left:20px;" class="submenu   anchor-link">Satellites</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="http://121.58.193.173:8080/" style="padding-left:20px;" class="submenu   anchor-link">Flood Monitoring for Metro Manila</a>
+                          
+                        <!-- <a href="http://121.58.193.173:8080/" style="padding-left:20px;" class="submenu   anchor-link">Flood Monitoring for Metro Manila</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/risk-analysis-maps" style="padding-left:20px;" class="submenu   anchor-link">Risk Analysis Map</a>
+                          
+                        <!-- <a href="/products-and-services/risk-analysis-maps" style="padding-left:20px;" class="submenu   anchor-link">Risk Analysis Map</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/flood-hazard-maps" style="padding-left:20px;" class="submenu   anchor-link">Flood Hazard Map</a>
+                          
+                        <!-- <a href="/products-and-services/flood-hazard-maps" style="padding-left:20px;" class="submenu   anchor-link">Flood Hazard Map</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/severe-wind-maps" style="padding-left:20px;" class="submenu   anchor-link">Regional Severe Wind Hazard Maps</a>
+                          
+                        <!-- <a href="/products-and-services/severe-wind-maps" style="padding-left:20px;" class="submenu   anchor-link">Regional Severe Wind Hazard Maps</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/products-and-services/hfdr" style="padding-left:20px;" class="submenu   anchor-link">High Frequency Doppler Radar</a>
+                          
+                        <!-- <a href="/products-and-services/hfdr" style="padding-left:20px;" class="submenu   anchor-link">High Frequency Doppler Radar</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+                        <a href='/vacancy' class='sidemenu'>Vacancy <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/vacancy.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                    </li>
+                <li>
+                        <a href='/gad-corner' class='sidemenu'>GAD Corner <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/gad-corner.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+                    </li>
+                <li>
+             
+            <a href='#learnings' class='sidemenu'>Learnings <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/learnings.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="learnings">
+                 
+                <li>
+                     
+                                                    <a href="/learnings/publication" style="padding-left:20px;" class="submenu   anchor-link">Publication</a>
+                          
+                        <!-- <a href="/learnings/publication" style="padding-left:20px;" class="submenu   anchor-link">Publication</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/learnings/faqs-and-trivias" style="padding-left:20px;" class="submenu   anchor-link">FAQs and Trivias</a>
+                          
+                        <!-- <a href="/learnings/faqs-and-trivias" style="padding-left:20px;" class="submenu   anchor-link">FAQs and Trivias</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/learnings/learning-tools" style="padding-left:20px;" class="submenu   anchor-link">Learning Tools</a>
+                          
+                        <!-- <a href="/learnings/learning-tools" style="padding-left:20px;" class="submenu   anchor-link">Learning Tools</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/learnings/research-and-development" style="padding-left:20px;" class="submenu   anchor-link">Research and Development</a>
+                          
+                        <!-- <a href="/learnings/research-and-development" style="padding-left:20px;" class="submenu   anchor-link">Research and Development</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                    <a href="#information" style="padding-left:20px;" class="submenu sidemenu-level">Information <span class="caret"></span></a>
+                    <ul class="collapse list-unstyled sub-level" id="information">
+                                                                                    <li><a href="/learnings/legend" class="anchor-link">Rainfall and Thunderstorm Warning System</a></li>
+                                                                                                                <li><a href="/information/weather-terminologies" class="anchor-link">Weather Terminologies</a></li>
+                                                                                                                <li><a href="/information/flood-forecasting-and-warning-system-river-basins" class="anchor-link">Flood Forecasting and Warning System for River Basins</a></li>
+                                                                                                                <li><a href="/information/climate-philippines" class="anchor-link">Climate of the Philippines</a></li>
+                                                                                                                <li><a href="/information/climate-change-in-the-philippines" class="anchor-link">Climate Change in the Philippines</a></li>
+                                                                                                                <li><a href="/astronomy" class="anchor-link">Astronomy in the Philippines</a></li>
+                                                                                                                <li><a href="/information/field-station-categories" class="anchor-link">Field Station Categories</a></li>
+                                                                                                                <li><a href="/information/basic-cloud-seeding-operations" class="anchor-link">Basic Cloud Seeding Operations</a></li>
+                                                                                                                <li><a href="/information/storm-surge" class="anchor-link">Storm Surge Information</a></li>
+                                                                        </ul>
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/learnings/legend" style="padding-left:20px;" class="submenu   anchor-link">Legend</a>
+                          
+                        <!-- <a href="/learnings/legend" style="padding-left:20px;" class="submenu   anchor-link">Legend</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+                <li>
+             
+            <a href='#about-us' class='sidemenu'>About Us <span class="caret"></span> <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/icons/sidebar/about-us.png" alt="" class="menu-icon pull-right" style="margin-top:-6px;"/></a>
+            <ul class="collapse list-unstyled sub-menu" id="about-us">
+                 
+                <li>
+                     
+                                                    <a href="/contact-us" style="padding-left:20px;" class="submenu   anchor-link">Contact Us</a>
+                          
+                        <!-- <a href="/contact-us" style="padding-left:20px;" class="submenu   anchor-link">Contact Us</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/about-us/national-meteorological-and-hydrological-services" style="padding-left:20px;" class="submenu   anchor-link">National Meteorological and Hydrological Services</a>
+                          
+                        <!-- <a href="/about-us/national-meteorological-and-hydrological-services" style="padding-left:20px;" class="submenu   anchor-link">National Meteorological and Hydrological Services</a> -->
+                                    </li>
+                 
+                <li>
+                     
+                                                    <a href="/about-us/related-linkages" style="padding-left:20px;" class="submenu   anchor-link">Related Linkages</a>
+                          
+                        <!-- <a href="/about-us/related-linkages" style="padding-left:20px;" class="submenu   anchor-link">Related Linkages</a> -->
+                                    </li>
+                            </ul>
+                    </li>
+            </ul>
+</nav>	<style>
+    .tc-badge {
+        float: right;
+        margin-top: -25px;
+        margin-right: 5px;
+        background: green;
+    }
+</style>
+<div class="header">
+    <div class="pagasa-logo redirect-link">
+        <img src="https://pubfiles.pagasa.dost.gov.ph/pagasaweb/images/pagasa-logo.png">
+    </div>
+    <div class="pagasa-text redirect-link">
+        <div class="republic">Department of Science and Technology</div>
+        <div class="pagasa">Philippine Atmospheric, Geophysical and<br>Astronomical Services Administration</div>
+    </div>
+    <a href="https://bagong.pagasa.dost.gov.ph/astronomy#philippine-standard-time" class="hidden-xs">
+        <div class='pagasa-phst'>
+            <div class="title">Philippine Standard Time</div>
+            <div class="time" id='time'>08:48:42 PM</div>
+            <div class="date">2 December 2026</div>
+        </div>
+    </a>
+    <div class="hidden-xs pagasa-menu">
+        <ul class="pagasa-ul-menu">
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/weather"
+                    class=" dropbtn text-uppercase">Weather <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                        <li class="dropdown-3rd">
+                            <a href="/weather" class="drop-list">General Weather<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/weather#daily-weather-forecast" class="drop-list anchor-link">Daily Weather Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weather/weather-outlook-selected-philippine-cities" class="drop-list anchor-link">Weather Outlook Selected Philippine Cities</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weather/weather-asian-cities-weather-forecast" class="drop-list anchor-link">Asian Cities Weather Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weather/weather-outlook-selected-tourist-areas" class="drop-list anchor-link">Weather Outlook Selected Tourist Areas</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weather/weather-outlook-weekly" class="drop-list anchor-link">Weekly Weather Outlook</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weather/weather-advisory" class="drop-list anchor-link">Weather Advisory</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                <li class="dropdown-3rd">
+                            <a href="/aviation" class="drop-list">Aviation<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/aviation#sigmet" class="drop-list anchor-link">SIGMET</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/aviation/metar" class="drop-list anchor-link">METAR</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/aviation#terminal-aerodome-forecast" class="drop-list anchor-link">Terminal Aerodome Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/aviation#airways-and-terminal-forecast" class="drop-list anchor-link">Airways and Terminal Forecast</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                <li class="dropdown-3rd">
+                            <a href="#" class="drop-list">Marine<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/marine/high-seas-forecast" class="drop-list anchor-link">High Seas and Offshore Waters Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/marine/gale-warning" class="drop-list anchor-link">Gale Warning</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/weather/heat-index" class="drop-list anchor-link">Heat Index</a> </li>
+                                                                                                                                                                <li><a href="/weather/low-high-temperature" class="drop-list anchor-link">Daily Temperature</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/flood"
+                    class=" dropbtn text-uppercase">Flood <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                                                            <li><a href="/flood#flood-information" class="drop-list anchor-link">Flood Information</a> </li>
+                                                                                                                                                                <li><a href="/flood#dam-information" class="drop-list anchor-link">Dam Information</a> </li>
+                                                                                                                                                                <li><a href="/flood#projects" class="drop-list anchor-link">Projects</a> </li>
+                                                                                                                                                                <li><a href="https://bit.ly/hmd-datarequestportal" class="drop-list anchor-link">Hydromet Data</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/#"
+                    class=" dropbtn text-uppercase">Tropical Cyclone <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                                                            <li>
+                                    <!-- <a href="/tropical-cyclone/tropical-cyclone-advisory" class="drop-list anchor-link">Tropical Cyclone Advisory</a> -->
+                                    <a href="/tropical-cyclone-advisory-iframe" class="drop-list anchor-link">Tropical Cyclone Advisory</a>
+                                                                    </li>
+                                                                                                                                                                <li>
+                                    <a href="/tropical-cyclone/severe-weather-bulletin" class="drop-list anchor-link">Tropical Cyclone Bulletin</a>
+                                    <!-- <a href="/tropical-cyclone-bulletin-iframe" class="drop-list anchor-link">Tropical Cyclone Bulletin</a> -->
+                                                                   </li>
+                                                                                                                                                                <li>
+                                    <!-- <a href="/tropical-cyclone/severe-wind-impact-based-forecast" class="drop-list anchor-link">Severe Wind Impact Based Forecast</a> -->
+                                    <a href="/tropical-cyclone/severe-wind-impact-based-forecast" class="drop-list anchor-link">Severe Wind Impact Based Forecast</a>
+                                                                    </li>
+                                                                                                                                                                <li>
+                                    <a href="/tropical-cyclone/tropical-cyclone-warning-for-shipping" class="drop-list anchor-link">Tropical Cyclone Warning for Shipping</a>
+                                    <!-- <a href="/tropical-cyclone-shipping-iframe" class="drop-list anchor-link">Tropical Cyclone Warning for Shipping</a> -->
+                                                                    </li>
+
+                                                                                                                                                                <li><a href="/tropical-cyclone/forecast-storm-surge" class="drop-list anchor-link">Forecast Storm Surge</a> </li>
+                                                                                                                                                                <li>
+                                    <a href="/tropical-cyclone/tropical-cyclone-warning-for-agriculture" class="drop-list anchor-link">Tropical Cyclone Warning for Agriculture</a>
+                                    <!-- <a href="/tropical-cyclone-shipping-iframe" class="drop-list anchor-link">Tropical Cyclone Warning for Agriculture</a> -->
+                                                                    </li>
+
+                                                                                                                                                                <li><a href="/tropical-cyclone/tc-threat-potential-forecast" class="drop-list anchor-link">TC-Threat Potential Forecast</a> </li>
+                                                                                                                                                                <li><a href="/climate/tropical-cyclone-associated-rainfall" class="drop-list anchor-link">Tropical Cyclone Associated Rainfall</a> </li>
+                                                                                                                            <li class="dropdown-3rd">
+                            <a href="/tropical-cyclone-publications" class="drop-list">Tropical Cyclone Publications<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/tropical-cyclone/publications/annual-report" class="drop-list anchor-link">Annual Report on Philippine Tropical Cyclones</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/tropical-cyclone/publications/preliminary-report" class="drop-list anchor-link">Tropical Cyclone Preliminary Report</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/information/about-tropical-cyclone" class="drop-list anchor-link">About Tropical Cyclone</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/climate"
+                    class=" dropbtn text-uppercase">Climate <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                        <li class="dropdown-3rd">
+                            <a href="/climate/climate-monitoring" class="drop-list">Climate Monitoring<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/climate/climate-monitoring#daily-rainfall-and-temperature" class="drop-list anchor-link">Daily Rainfall and Temperature</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/climate-monthly-monitoring-products" class="drop-list anchor-link">Monthly Monitoring Products</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="http://seacm.pagasa.dost.gov.ph/" class="drop-list anchor-link">Southeast Asia Climate Monitoring</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/climate" class="drop-list anchor-link">Climate Forum</a> </li>
+                                                                                                                            <li class="dropdown-3rd">
+                            <a href="#" class="drop-list">Climate Prediction<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/climate/climate-prediction/10-day-climate-forecast" class="drop-list anchor-link">TenDay: Weather Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/climate-prediction/sub-seasonal2" class="drop-list anchor-link">Sub Seasonal</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/climate-prediction/seasonal-forecast" class="drop-list anchor-link">Seasonal Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/climate-prediction/specialized-forecast" class="drop-list anchor-link">Specialized Forecast</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/climate/climate-advisories" class="drop-list anchor-link">Climate Advisories</a> </li>
+                                                                                                                            <li class="dropdown-3rd">
+                            <a href="#" class="drop-list">El Niño / La Niña<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/climate/el-nino-la-nina/monitoring" class="drop-list anchor-link">Monitoring</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/el-nino-la-nina/advisories" class="drop-list anchor-link">Advisories</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                <li class="dropdown-3rd">
+                            <a href="#" class="drop-list">Climate Projection<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li class="dropdown-4th">
+                                            <a href="/climate/climate-change/dynamic-downscaling" class="drop-list">Dynamic Downscaling<i
+                                                class="fa fa-caret-right"></i></a>
+                                            <ul class="dropdown-content-4th">
+                                                <li>
+                                                    <a href="/climate/climate-change/dynamic-downscaling/climap" class="drop-list">CliMap</a>
+                                                </li>
+                                                <li>
+                                                    <a href="/climate/climate-change/dynamic-downscaling/climap-v2" class="drop-list">CliMap v2.0</a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/climate/climate-change/statistical-downscaling" class="drop-list anchor-link">Statistical Downscaling</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/climate/climate-data" class="drop-list anchor-link">Climate Data</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/agri-weather"
+                    class=" dropbtn text-uppercase">Agri-Weather <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                        <li class="dropdown-3rd">
+                            <a href="#" class="drop-list">Climate Information for Agriculture<i
+                                    class="fa fa-caret-right"></i></a>
+                            <ul class="dropdown-content-3rd">
+                                                                                                            <li>
+                                            <a href="/agri-weather#farm-weather-forecast" class="drop-list anchor-link">Farm Weather Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/weekend-special-outlook" class="drop-list anchor-link">Weekend/Special Farm Weather Forecast</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/ten-day-regional-agri-weather" class="drop-list anchor-link">Ten-Day Regional Agri-Weather Information</a>
+                                        </li>
+                                                                                                                                                <li>
+                                            <a href="/agri-weather/monthly-agroclimatic-review-and-outlook" class="drop-list anchor-link">Monthly Philippine Agro-Climatic Review and Outlook</a>
+                                        </li>
+                                                                                                </ul>
+                        </li>
+                                                                                                                                    <li><a href="/agri-weather/impact-assessment-for-agriculture" class="drop-list anchor-link">Impact Assessment for Agriculture</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/astronomy"
+                    class=" dropbtn text-uppercase">Astronomy <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                                                            <li><a href="/astronomy#telescoping-and-stargazing" class="drop-list anchor-link">Telescoping and Stargazing</a> </li>
+                                                                                                                                                                <li><a href="/astronomy#astronomy-in-the-philippines" class="drop-list anchor-link">Astronomy in the Philippines</a> </li>
+                                                                                                                                                                <li><a href="/astronomy#planetarium" class="drop-list anchor-link">Planetarium</a> </li>
+                                                                                                                                                                <li><a href="/astronomy#astronomical-observatory" class="drop-list anchor-link">Astronomical Observatory</a> </li>
+                                                                                                                                                                <li><a href="/astronomy#time-service" class="drop-list anchor-link">Time Service</a> </li>
+                                                                                                                                                                <li><a href="/astronomy#philippine-standard-time" class="drop-list anchor-link">Philippine Standard Time</a> </li>
+                                                                                                                                                                <li><a href="/astronomy/astronomical-diary" class="drop-list anchor-link">Astronomical Diary</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                        <li class="dropdown">
+                <a href="https://pagasa.dost.gov.ph/#"
+                    class=" dropbtn text-uppercase">Regional Forecast <i
+                        class="fa fa-caret-down"></i></a>
+                <div class="dropdown-content">
+                    <ul class="pagasa-ul-menu-2nd">
+                                                                                                            <li><a href="/regional-forecast/nlprsd" class="drop-list anchor-link">Northern Luzon</a> </li>
+                                                                                                                                                                <li><a href="/regional-forecast/ncrprsd" class="drop-list anchor-link">National Capital Region</a> </li>
+                                                                                                                                                                <li><a href="/regional-forecast/slprsd" class="drop-list anchor-link">Southern Luzon</a> </li>
+                                                                                                                                                                <li><a href="/regional-forecast/visprsd" class="drop-list anchor-link">Visayas</a> </li>
+                                                                                                                                                                <li><a href="/regional-forecast/minprsd" class="drop-list anchor-link">Mindanao</a> </li>
+                                                                                                </ul>
+                </div>
+            </li>
+                    </ul>
+    </div>
+</div>	<div class="container-fluid container-space">
+		<style type="text/css">
+
+    .learning-tools-flood-page {
+        font-family: Quicksand, Open Sans;
+        font-size: 15px;
+    }
+
+    .learning-tools-flood-page b {
+        color: rgb(0, 155, 255) !important;
+    }
+
+    .learning-tools-flood-page .definition-and-nature .definition-and-nature-content .quote {
+        padding: 10px;
+        border-width: 1px;
+        border-color: rgb(0, 0, 0);
+        border-style: solid;
+    }
+    .learning-tools-flood-page .definition-and-nature .definition-and-nature-content .definition .container {
+        position: relative;  
+        text-align: center; 
+        max-width: 1000px; 
+        margin: 0 auto;
+    }
+
+    .learning-tools-flood-page .definition-and-nature .definition-and-nature-content .definition .container .flood-desc{
+        position: absolute; 
+        width: 100%; 
+        padding: 10px; 
+        top: 50%; 
+        left: 50%; 
+        transform: translate(-50%, -50%);
+    } 
+
+    .learning-tools-flood-page .causes-and-types .causes-and-types-content .flood-types {
+        width: 100%;
+        height: auto;
+        background-image: url(/themes/hiraia/assets/images/learning_tools/flood/types.png);
+        background-attachment: scroll;
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+    }
+
+</style>
+<div class="row learning-tools-flood-page ">
+
+    <div class="col-md-12 fixed-sidebar  col-lg-10 col-lg-offset-1">
+        <div class="col-md-12 article-header" id="climate-change">
+            Floods
+        </div>
+        <div class="col-md-12 article-content">
+            <div class="col-md-12">
+                <div class="panel-group" id="accordion">
+                    <div class="panel panel-default panel-pagasa">
+                        <div class="panel-heading panel-pagasa-heading   panel-pagasa-list panel-pagasa-active">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#intro">Introduction</a>
+                            </h4>
+                        </div>
+
+                        <div id="intro" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                                <br>
+
+                                <center><img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flood-intro.png" class="img-responsive"  alt=''></center>
+
+                                <br>
+
+                                <p><b>Water</b>, one of the most common substances known to man has become, through the years, a precious commodity. Water is required in practically all facets of human activities. And the need for water is enormous. It is roughly proportional to the population!</p>
+
+                                <p>However, the Philippines is blessed with a large number of rivers, lakes and streams. Thus, the lack of water has never been a real problem. Where an apparent scarcity exists, the difficulty is traceable to the uneven distribution of rainfall necessary to replenish water in rivers, lakes and other bodies of water.</p>
+
+                                <p>Paradoxically, it is sometimes excessive abundance of water that spells trouble. Because of the monsoons, the Philippines has a fairly well-defined wet season. In addition, there are other precipitation-producing weather phenomena: tropical cyclones, thunderstorms, the ITCZ, frontal passages, etc. </p>
+
+                                <p>Singly by themselves, these can generate large amounts of precipitation. In combination with each other or, in particular, with the monsoon, these phenomena are capable of bringing intense and excessive precipitation. Under certain conditions, a surfeit of rainfall results in a potentially disastrous phenomenon <b>- flood. </b></p>
+                                <br>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa definition-and-nature">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#definition-and-nature">Definition and Nature</a>
+                            </h4>
+                        </div>
+
+                        <div id="definition-and-nature" class="panel-collapse collapse definition-and-nature-content">
+                            <div class="panel-body">
+                                <br>
+                                <p style="text-align: center;">A layman's conception is often an over-simplification. The <q>Manual of Operational Procedures on Flood Forecasting and Warning</q>  states:</p>
+                                <br>
+                                <div class="quote col-md-8 col-md-offset-2">
+                                    <p style="margin: 10px">"From a strict hydrological sense, flood is defined as a <b>rise, usually brief, in the water level in a stream to a peak from which the water level recedes at a slower rate</b> (UNESCO-WMO 1974). The episodic behavior of a river that may be considered flood is then termed "flood event" (Linsley, 1942) which is described as a flow of water in a stream constituting a distinct progressive rise, culminating in a crest, together with the recession that follows the crest (Linsley, 1942)."</p>
+                                </div>
+
+                                <div class="col-md-12 definition">
+                                    <div class="col-md-12">
+                                        <br>
+                                        <p> From the foregoing <b>technical definition</b>, flood simply denotes a <b>progressive abnormal increase in the elevation of the surface level of streamfiow until it reaches a maximum height from which the level slowly drops</b> to what is its normal level. The sequence described all takes place within a certain period of time.</p>
+
+                                        <p>The definition merely describes a characteristic behavior. It does <b>not</b> include the element of "flooding" or inundation as implied by the popular notion of flood. The technical definition is rather <i>inadequate</i>. Thus, considering the intents and purposes of flood forecasting and warning, the definition seems rather restrictive in its connotation for the public. </p>
+
+                                        <p style="text-align: center;">Hence, for operational purposes, the Flood Forecasting Branch, the hydrological service of PAGASA has adopted a more extensive definition. </p>
+                                    </div>
+
+
+                                    <div class="col-md-12 container" >
+                                        <div class="col-md-10 col-md-offset-4 ">
+                                            <br>
+                                            <center><img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flood-definition.png" style="opacity: 0.4; " class="img-responsive " alt=""></center>
+                                            <br>
+                                            <b class="flood-desc">Flood is "an abnormal progressive rise in the water level of a stream that may result in the over­flowing by the water of the normal confines of the stream with the subsequent inundation of areas which are not normally submerged".</b>
+                                        </div>   
+                                    </div>
+
+                                    <div class="col-md-12" style="margin-top: 15px !important">
+                                        <p>The popular or layman's idea of flood is, in the strictest sense, the <b>process of inundation</b> or the coverage by water of areas not normally submerged. Inundation is due to water overflowing from streams and other bodies of water as well as by the accumulation of rainwater by drainage.</p> 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa causes-and-types">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#causes-and-types">Causes and Types</a>
+                            </h4>
+                        </div>
+
+                        <div id="causes-and-types" class="panel-collapse collapse causes-and-types-content">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <h3 style="text-align: center;"> <b>FLOOD: CAUSES</b></h3>
+                                    <br>
+                                    <div class="col-md-5 col-md-offset-1">
+                                        <table class="table ">
+                                            <thead>
+                                                <tr>
+                                                    <td style="text-align: center; vertical-align: middle;" colspan="2" ><strong>NATURAL</strong></td>
+                                                </tr>  
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/met.png" class="img-responsive " alt="" height="auto">
+                                                    </td> 
+                                                    <td>
+                                                        <p><b>Meteorological Events</b></p>
+                                                        <p> - an intense and prolonged rainfall spells</p>
+                                                        <p> - unusually high coastal and estuarine waters due to storm surges, seiches, etc.</p>
+                                                    </td>  
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/seismic.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Seismic Activities</b></p>
+                                                        <p> - tsunamis (seismic sea waves)</p>
+                                                        <p> - sinking of land due to earthquakes reduces the elevation of land areas</p>
+                                                        <p> - uplifting of lake and river beds from seismic causes sometime results in the overflowing of these bodies of water</p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/astro.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Atronomically-Influenced Phenomena</b></p>
+                                                        <p> - high tides coinciding with the occurrence of heavy rainfall</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>                                    
+                                    </div>
+                                    <div class="col-md-5 ">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <td style="text-align: center; vertical-align: middle;" colspan="2" ><strong>ARTIFICIAL</strong></td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/blasting.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Blasting</b></p>
+                                                        <p> - causes landslides in the slopes of hills and mountains which may result in the unintentional damming of rivers and streams</p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/construction.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Construction of temporary dams</b></p>
+                                                        <p> - produces an impediment to the flow of a river or stream which then results in an overflow</p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/failure.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Failure of hydraulic and other control structures</b></p>
+                                                        <p> - accidents like the breaking of a dike result in the entry of an enormous quantity of water in a protected area</p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/mismanagement.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Mismanagement of hydraulic structures</b></p>
+                                                        <p> - may necessitate an untimely and sudden release of large amounts of excess water</p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle;">
+                                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/denudation.png" class="img-responsive " alt="">
+                                                    </td>
+                                                    <td>
+                                                        <p><b>Denudation of forest and watershed areas</b></p>
+                                                        <p> - alter the ecological system in a river basin will have an impact on the hydrology of the catchment</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="row flood-types">
+                                    <div class="col-md-12">
+                                        <br><br>
+                                        <h3 style="text-align: center;"> <b>FLOOD: TYPES</b></h3>
+                                        <br><br><br>
+
+                                        <div class="col-md-6 flood-types-minor-content">
+                                            <br><br>
+                                            <p ><strong>MINOR FLOODING</strong></p>
+                                            <p> - Inundation may or may not be due to overbanking</p>
+                                            <p> - When there is no bank overflow, flooding is simply due to the accumulation of excessive surface run-off in low lying flat areas</p>
+                                            <p> - Floodwaters are usually confined to the flood plain of the river along the channel, on random low-lying areas and depressions in the terrain</p>
+                                            <p> - Floodwater is usually shallow and there may not be a perceptible flow</p>
+                                        </div> 
+
+                                        <div class="col-md-6 flood-types-major-content">
+                                            <br><br>
+                                            <p ><strong>MAJOR FLOODING</strong></p>
+                                            <p> - Flooding is caused by the over­flowing of rivers and lakes; by serious breaks in dikes, levees, dams and other protective structures; by uncontrollable releases of impounded water in reservoirs and by the accumulation of excessive runoff</p>
+                                            <p> - Floodwaters cover a wide contiguous area and spread rapidly to adjoining areas of relatively lower elevation</p>
+                                            <p> - Flooding is relatively deep in most parts of the stricken areas</p>
+                                            <p> - There is a highly perceptible current as the flood spreads to other areas</p>
+                                        </div> 
+                                    </div>
+                                </div>
+
+                                <div class="row col-md-12">
+                                    <br><br>
+                                    <h3 style="text-align: center;"><b>FLASH FLOOD</b></h3>
+                                    <center><p>While floods take some time, usually from 12 to 24 hours or even longer, to develop after the occurrence of intense rainfall, there is a particular type which develops after no more than six hours and, frequently, after an even less time. These are what are known as <b>"flash floods"</b>.</p></center>
+                                    <br>
+                                    <center><img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flash-flood.png" class="img-responsive" alt="Flash Flood"></center>
+                                    <br>
+                                    <p>Flash floods develop in hilly and mountainous terrains where the slope of the river is rather steep. The rapid development of the flood is due to the extremely short concentration time of the drainage catchment. This means that precipitation falling on a point in the catchment farthest from the river takes only a short time to reach the river channel and become part of streamflow. Thus, the amount of streamflow rapidly increases and, consequently, the rise in water level. When the flow capacity of the stream is exceeded, the channel overflows and the result is a flash flood.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#cascading-effects">Cascading Effects</a>
+                            </h4>
+                        </div>
+
+                        <div id="cascading-effects" class="panel-collapse collapse ">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <br><br>
+                                        <p style="text-align: right;">Floods are among the most destructive calamities man has to cope with. Even the most minor flooding poses some inconveniences. A really big flood can result in millions even billions of pesos of damages to roads and bridges, buildings and other economic infrastructure, in the loss of agricultural crops and livestocks, loss of productivity in industry, commerce and trade. To this is added the incalculable loss of human lives directly attributable to floods as well as the hardship and attendant socioeconomic problems of forced human displacement and the emotional impact on those affected by floods.</p>
+                                    </div>
+                                    <div class="col-md-offset-4 col-md-offset-1">
+                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/crops_damage.png" class="img-responsive" alt="Crops Damaged">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flood_fx.png" class="img-responsive" alt="Flooding">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <br><br><br>
+                                        <p>Aside from the direct damages brought by a flood there are also those cascading effects which follow in the wake of the calamity. Among the immediate problems caused by flood are the lack of basic utilities and essential necessities, particularly, food and potable water. Flood also disrupts the sanitary regime in a community. This almost always results in the contamination of the water supply. Thus, in a flood-stricken area an epidemic of gastro-intestinal diseases frequently breaks out. Respiratory ailments due to exposure are also quite common.  </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#monitoring-and-prediction">Monitoring and Prediction</a>
+                            </h4>
+                        </div>
+
+                        <div id="monitoring-and-prediction" class="panel-collapse collapse ">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <br>
+                                        <p>For obviously practical reasons, man has always preferred a riverine environment. Almost always naturally fertile and, therefore, able to provide him with an abundance of his needs, flood plains have always attracted man as a place to settle down. The river or a lake, in addition to being a source of his livelihood, also serves as a convenient means of communications, an avenue for trade and commerce.</p>
+
+                                        <p>However, a river is not always placid, serenely flowing along. It has its moods. And it changes its moods, quite regularly. When it does, man comes face to face with the phenomenon of the flood.</p>
+
+                                        <p>But man is also a resourceful creature. Knowing that he cannot prevent the recurrence of floods and because he has to live with it, man has learned to cope. He tried to understand the nature, behavior and the causes of floods.</p>
+
+                                        <p>In some primitive ways, he had learned to relate the vagaries of the weather to the behavior of the river. In doing so, he established a <b>"forecasting procedure"</b> which has persisted up to our times and which remains practically unchanged.</p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <br>
+                                        <p>Modern flood forecasting is now based on the standard procedure of monitoring and analysing the hydrological and meteorological conditions in a river basin. While the tools and methods of monitoring may have been modernized with the use of sensitive, telemeterized gauging instruments to effect better observation and faster transmission of data, it is still basically an attempt to paint a bread picture of what is currently happening, hydrologically and meteorologically, in a river basin.</p>
+
+                                        <p>The simple method of associating the weather to the behaviour of the river has given way to the more modern sophisticated analytical methods aided by the computerized flood forecasting models. With further evaluation of the results of the various analysis, hydrologists are able to come up with a prediction of the future state of the river.</p>
+
+                                        <p>If anything new is added to modern flood forecasting, it is the more extensive reliance of hydrologists on the scientific principles of hydrology rather than on mere intuition.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#preparation-of-flood-forecast">Preparation of Flood Forecast</a>
+                            </h4>
+                        </div>
+
+                        <div id="preparation-of-flood-forecast" class="panel-collapse collapse ">
+                            <div class="panel-body">
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="col-md-6">
+                                            <p>The preparation, issuance and dissemination of an adequate and timely warning is the ultimate purpose of flood forecasting. Timeliness is an essential requirement for a flood warning. A sufficient lead time enables the ultimate user to take the necessary precautionary countermeasures.</p>
+
+                                            <p>The hydrological and meteorological conditions in a river basin and the consequent state of its river system is never constant. The behavior of the river itself is the resultant of the interaction of all hydrological processes and conditions in the river basin.</p>
+
+                                            <br>
+
+                                            <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flood2.png'    class="img-responsive"/>
+
+                                            <br>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/flood1.png'    class="img-responsive"/>
+
+                                            <br>
+
+                                            <p>A flooding situation is not a daily occurrence. However, flood forecasting operations must, of necessity, be a continuous activity. It is carried out from day to day even when the possibility of a flood is highly improbable. This mode of operation enables flood forecasters to pinpoint the beginning of a potential flood-generating situation.</p>
+
+                                            <p>Like storm bulletins which are issued only during the presence of tropical cyclones, flood forecast and warning bulletins are prepared only when a potential flooding situation is definitely present. They are issued regularly at specified hours of the day for the duration of the flooding period until the flood recedes or when all hazards and dangers associated with the phenomenon are no longer present.</p>
+                                            <br>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="col-md-12">
+
+                                            <p><b>The prevailing hydrometeorological situation in a given river basin defines the operational environment under which flood forecasting and warning operations are carried out. Conviniently categorized into: </b></p>
+
+                                            <br>
+                                        </div>
+
+                                        <div class="col-md-12 col-md-offset-2">
+                                            <div class="col-md-3">
+                                                <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/normal.png'    class="img-responsive"/>
+
+                                                <br>
+
+                                                <strong>Normal Situation</strong>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/alert.png'    class="img-responsive"/>
+
+                                                <br>
+
+                                                <strong>Alert Phase</strong>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/warning.png'    class="img-responsive"/>
+
+                                                <br>
+
+                                                <strong>Warning Phase</strong>
+                                            </div>  
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <br>
+                                            <p>These operational situations are dependent for their implementation on the behavior and state of the river with respecr to a set of criteria known as flood assessment levels.</p>
+
+                                            <p>In practice, flood bulletins are issued as soon as the development of a flooding exists. The initital bulletin serves merely to alert the people in the threatened basin to the possibility of a flood. It is never intended to categorically state that there will be flooding but only of the possibility. The initial bulletin is issued as soon as the operational situation passes fro the alert to the warning phase. The transition from one operational status to another is based on the pre-determined criteria.</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <br>
+                                        <center><p><b>A flood forecasting operation consists of the following:</b></p></center>
+                                        <br>
+                                    </div>
+                                </div>
+
+                                <div class="row col-md-12 col-md-offset-1 ">
+                                    <div class="col-md-3 ">
+                                        <br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/monitoring.png'    class="img-responsive"/>
+
+                                        <br>
+
+                                        <p><b>Monitoring.</b>&nbsp; This requires the collection, at regular interval, of the real-time data on rainfall, water level and other information that affect the hydrological condition of the river basin and the state of the river system. This provides a broad picture of the current situation in a river basin.</p>
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <br><br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/arrow.png'    class="img-responsive"/>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/analysis.png'    class="img-responsive"/>
+
+                                        <br>
+                                        <p><b>Analysis.</b> &nbsp; The data are analysed and related to other available information such as storm data from radar and satellite observation. The general objective here is to deduce the probable development in the hydrological situation in the river basin in the near future. This part of the operation involves a variety of hydrological analyses as well as the use of flood forecasting models to provide an objective estimate of the fore­cast situation.</p>
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <br><br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/arrow.png'    class="img-responsive"/>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/preparation.png'    class="img-responsive"/>
+
+                                        <br>
+                                        <p><b>Preparation of the forecast and warning.</b> &nbsp; Upon receipt of the coded messages, they are decoded and each set of observations is plotted in symbols or numbers on weather charts over the respective areas or regions.  Observations made over land and sea are plotted on the surface or mean sea level charts which are prepared four times a day.  Radiosonde, theodolite, aircraft and satellite wind observations are plotted on upper level charts which are prepared twice daily.</p>
+                                    </div>
+                                </div>
+
+                                <div class="row col-md-12 col-md-offset-1 ">
+
+                                    <div class="col-md-1">
+                                        <br><br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/arrow.png'    class="img-responsive"/>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <br>
+                                        <img src=' https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/dissemination.png'    class="img-responsive"/>
+
+                                        <br>
+                                        <p><b>Dissemination of the flood forecast and warning.</b> &nbsp; Flood forecasts are completed in time for release at regular preset time of issuance. Dissemination is made through dissemi­nating agencies such as the <b>OCD, DSWD, NDCC</b>, and thru the mass media, particularly <b>radio</b> and <b>television</b>.</p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <p>There are three categories of flood information intended for the general public. All are issued under the general title of "Flood Bulletin". A distinct series of bulletins is issued for each threatened river basin where the forecasting and warning service is already extended and operational. As already stated, bulletins are issued only when conditions, i.e., there is a potential flooding situation, so warrant their issuance.</p>
+
+                                        <p>When required, flood bulletins are prepared twice daily. They are completed and readied for issuance and dissemination at 5 a.rn. and 5 p.rn., respectively, when it is deemed early enough to provide vital information for concerned users to take necessary countermeasures before they leave for work in the morning or before they retire at night.</p>
+
+                                        <p>A series of bulletins for a given affected river basin is ideally initiated by a Flood Outlook. As the category implies, the bulletin merely states the present hydrological situation and alerts the people in a basin to the possibility of a deteriorating condition, e.g., a gradual and continuous rise in the water level.</p>
+
+                                        <p>Subsequent bulletins could be of any one of the three categories. Normally, for a given affected basin, one bulletin is followed by another of the same in the next higher category depending on the development in the hydrological condition and the forecast situation. Hence, an Outlook is followed by another Outlook or by a Flood Advisory; or by a Flood Warning.</p>
+
+                                        <p>When the situation had clearly reached its worst such that, at most the condition or, at best, improvement can be expected, subsequent bulletins are of the same or by a next lower category than the proceeding.</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#countermeasures-and-mitigations">Countermeasures and Mitigations of Flood Damage</a>
+                            </h4>
+                        </div>
+
+                        <div id="countermeasures-and-mitigations" class="panel-collapse collapse ">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <p>A <b>"Flood Advisory"</b> is a warning that <b>states the imminence of a flood situation</b>. Thus, it also contains suggested necessary actions that may have to be taken by the residents and the community in the threatened basin. An advisory is issued when the <b>hydrological situation deteriorates further</b>. It is also issued when condition is definitely <b>improving but caution is still necessary</b>.</p>
+
+                                        <p>A <b>"Flood Warning"</b> is issued when a flooding situation is a <b>definite reality at least 24 hours before actual flooding occurs</b>. This category is maintained in succeeding bulletins as long as the affected areas are inundated and the attendant dangers are present. Aside from the forecast, a warning states the necessary precautionary measures and actions residents as well as the affected community must take.</p>
+
+                                        <p><b>Flood bulletins</b> are specifically directed to the public. They are intended to apprise the people in the threatened area of the present situation and of the expected development. It suggests the appropriate actions the community may have to take to prevent or mitigate the disastrous effects of a flood.</p>
+                                    </div>
+                                </div>
+
+                                <div class="row countermeasures-and-mitigations">
+                                    <div class="col-md-5  before-and-during-a-flood">
+                                        <p> As in any kind of disaster, the best countermeasures for flood damage prevention and mitigation are those which are community efforts. </p>
+
+                                        <p><b>Floods cannot be prevented. To a large extent, however, they can be controlled effectively. By this is meant keeping the river from overflowing. There are a number of ways of accomplishing this before and during a flood:</b></p>
+
+                                        <p>A. Increasing the flow capacity of a river by cleaning the channel of debris, by dredging, by straightening of channels, etc.;</p>
+
+                                        <p>B. Construction of dikes and levees; and</p>
+
+                                        <p>C. Sandbagging during floods.</p>
+                                    </div>
+
+                                    <div class="col-md-5 precautionary-measures">
+                                        <p><b>Individually and collectively, people in a flood-stricken area must take precautionary measures to ensure personnel safety and health:</b></p>
+
+                                        <p>A. People, particularly children, should avoid wading in floodwaters.</p>
+                                        <p>B. Where houses are expected to be flooded, people should move to higher places.</p>
+                                        <p>C. Electrically operated appliances should be transferred to upper storeys of buildings.</p>
+                                        <p>D. When electrical fines and outlets will be submerged in floodwater, power should be switched off.<p>
+                                        <p>E. Flood damage mitigation and protection is a concern not only during the disaster. It should be practiced before, during and after the occurrence of a flood.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#flood-safety-rules">Flood Safety Rules</a>
+                            </h4>
+                        </div>
+
+                        <div id="flood-safety-rules" class="panel-collapse collapse ">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-5 col-md-offset-1">
+                                        <h3 style="text-align: center;"> <b>BEFORE THE FLOOD</b></h3>
+
+                                        <ul>
+                                            <li>Find out how often your location is likely to be flooded.</li>
+                                            <li>Know the flood warning system in your community and be sure your family knows it.</li>
+                                            <li>Keep informed of daily weather condition.</li>
+                                            <li>Designate an evacuation area for the family and livestock.</li>
+                                            <li>Assign family members instructions and responsibilities according to an evacuation plan.</li>
+                                            <li>Keep a stock of food which requires little cooking and refrigeration; electric power may be interrupted.</li>
+                                            <li>Keep a transistorized radio and flashlight with spare batteries, emergency cooking equipment, candies, matches and first aid kit handy in case of emergency.</li>
+                                            <li>Store supplies and other household effects above expected flood water level.</li>
+                                            <li>Securely anchor weak dwellings and items.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <h3 style="text-align: center;"><b>WHEN WARNED OF FLOOD</b></h3>
+
+                                        <ul>
+                                            <li>Watch for rapidly rising flood waters.</li>
+                                            <li>Listen to your radio for emergency instructions.</li>
+                                            <li>If you find it necessary to evacuate, move to a safe area before access is cut off by flood waters.</li>
+                                            <li>Store drinking water in containers, water service may be interrupted.</li>
+                                            <li>Move household belongings to upper levels.</li>
+                                            <li>Get livestock to higher ground.</li>
+                                            <li>Turn off electricity at the main switch in the building before evacuating and also lock your house.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-5 col-md-offset-1">
+                                        <h3 style="text-align: center;"><b>DURING THE FLOOD</b></h3>
+
+                                        <ul>
+                                            <li>Avoid areas subject to sudden flooding.</li>
+                                            <li>Do not attempt to cross rivers of flowing streams where water is above the knee.</li>
+                                            <li>Beware of water-covered roads and bridges.</li>
+                                            <li>Avoid unnecessary exposure to the elements.</li>
+                                            <li>Do not go swimming or boating in swollen rivers.</li>
+                                            <li>Eat only well-cooked food. Protect leftovers against contamination.</li>
+                                            <li>Drink clean or preferably boiled water ONLY.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <h3 style="text-align: center;"><b>AFTER THE FLOOD</b></h3>
+
+                                        <ul>
+                                            <li>Re-enter the dwellings with caution using flashlights, not lanterns or torchers. Flammables may be inside.</li>
+                                            <li>Be alert for fire hazards like broken wires.</li>
+                                            <li>Do not eat food and drink water until they have been checked for flood water contamination.</li>
+                                            <li>Report broken utility lines (electricity, water, gas and telephone) to appropriate agencies authorities.</li>
+                                            <li>Do not turn on the main switch or use appliances and other equipment until they have been checked by a competent electrician.</li>
+                                            <li>Consult health authorities for immunization requirements.</li>
+                                            <li>Do not go in disaster areas. Your presence might hamper rescue and other emergency operations.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12 col-md-offset-1">
+                                        <p>Flood are aggravated by factors resulting from the carelessness and indifference of people usually before floods occur.</p>
+
+                                        <h3 ><b>THINGS ONE CAN DO TO MITIGATE FLOODS</b></h3>
+
+                                        <ul>
+                                            <li>Regulate cutting of trees.</li>
+                                            <li>Report illegal loggers and kaingeros.</li>
+                                            <li>Report illegal construction of fishponds and other establishments in waterways.</li>
+                                            <li>Do not throw garbage in esteros and rivers.</li>
+                                            <li>Help clean the neighborhood.</li>
+                                            <li>Support community activities intended to lessen the occurrence of floods.</li>
+                                            <li>Avoid throwing anything like plastic wrappers anywhere which may clog or block the drainage system.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-default panel-pagasa ">
+                        <div class="panel-heading panel-pagasa-heading  panel-pagasa-list">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#socioeconomic-impact">Socio-Economic Impact of Floods</a>
+                            </h4>
+                        </div>
+
+                        <div id="socioeconomic-impact" class="panel-collapse collapse ">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <p>It is easy to say, and admittedly, floods have a tremendous socio-economic impact. Its main effect is to retard development. A flood-stricken area must first be restored to normal before any development activity can be carried out. Restoration can take time. The social and emotional trauma inflicted on the people usually have a short-term inhibiting effect on the community's drive. Hence, a little time can elapse before any concerted move for normalization can take place.</p>
+
+                                        <center><img src="https://pagasa.dost.gov.ph/themes/hiraia/assets/images/learning_tools/flood/market and stranded people.png" class="img-responsive"></center>
+
+                                        <p>Flood damage is incalculable. Assessment of damage attributable to floods alone is difficult. Floods usually occur in association with other natural destructive phenomena such as tropical cyclones. Except in rare cases such as the Angat River disaster of the late 70's where loss of lives and property is identifiably due to the flood alone, it is difficult to segregate damages caused by a flood and those which resulted from the associated phenomenon. Therefore, precise quantifiable damage is always difficult to estimate. In addition to the directly determinable losses may be added the indirect potential losses. These results from unproductivity in many areas - in business, in trade, in commerce, etc. All these losses can wipe out whatever gains that may have been achieved in economic development.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>		<style type="text/css">
+    .image-modal-container .image-container>img {
+        /* width: auto; */
+        position: absolute;
+        top: -9999px;
+        bottom: -9999px;
+        left: -9999px;
+        right: -9999px;
+        max-height: 100%;
+        max-width: 100%;
+        margin: auto;
+	    height: auto;
+	    width: auto;
+    }
+    .image-modal-container .image-container {
+	    overflow: hidden;
+	    /* height: 250px; */
+	    position: relative;
+	    height: 94%;
+	    width: 94%;
+	    margin: 3vh 3vw;
+    }
+    .image-modal-container .image-close {
+		position: absolute;
+		top: 0px;
+		right: 5px;
+		font-size: 34px;
+    }
+	.image-modal-container .image-preview {
+		cursor: pointer;
+	}
+        .close{
+            margin-top:20px;
+            opacity:1;
+            text-shadow:none;
+        }
+        .fa-close{
+            background:#ffffff;
+            border-radius:7px;
+        }
+        .fa-close:hover{
+             background:#ffffff;
+            border-radius:7px;
+        }
+</style>
+<div class="modal fade image-modal-container" id="image-modal" tabindex="-1" role="dialog" aria-labelledby="image-modal-label">
+	<div class="image-container" data-dismiss="modal">
+        <button type="button" class="close p-image-close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="fa-close fa fa-times fa-2x" aria-hidden="true"></i></span></button>
+        <img src="" class="image-container" alt="">
+	</div>
+</div>		<div class="row footer-frame  hidden-xs">
+    <iframe src="https://gwhs.i.gov.ph/gwt-footer/footer-source.html" ></iframe>
+</div>		<div id="back-to-top" onclick="topFunction()"></div>
+	</div>
+	<!-- ???? -->
+	<script type="text/javascript">
+		var id_ = "learnings-learning-tools-floods",
+		env_ = "production",
+		muniV = 'v1',
+			homeV = 'v1',
+			houseV = 'v1',
+			municipalityKey = 'municipality-' + muniV,
+			homeSearchKey = 'homeSearch-' + homeV,
+			housePopulation = 'housePopulation-' + houseV;
+		var map_var = false;
+		var auto_skip = false;
+		var synop_id = 425;
+	</script>
+	<script>var server_timestamp = 1796215722;</script>
+	<script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.5.0/build/ol.js"></script>
+	<script src="https://unpkg.com/ol-popup@4.0.0/dist/ol-popup.js"></script>
+	<script type="text/javascript"
+	  src="https://openlayersbook.github.io/openlayers_book_samples/assets/proj4js/proj4.js"></script>
+	<script src="https://pagasa.dost.gov.ph/combine/20759e66ace78114cc0edada61c4a3b3-1796206598.js">
+	</script>
+	
+	<script src="https://pagasa.dost.gov.ph/themes/hiraia/assets/js/learning_tools.js"></script>
+	<script type="text/javascript">
+		window.onresize = function() {
+		    var screen_width = $(window).width();
+            if(typeof(map) != 'undefined') {
+                if (screen_width < 764){
+                    map.setTarget('map-canvas-mobile');
+                }else {
+                    map.setTarget('map-canvas');
+                }
+            }
+		};
+	</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R8HF8RT5CE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-R8HF8RT5CE');
+    </script>
+	<!-- <script async src="https://www.googletagmanager.com/gtag/js?id=UA-110677925-1"></script>
+	<script type="text/javascript">
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			dataLayer.push(arguments);
+		}
+		gtag('js', new Date());
+		gtag('config', 'UA-110677925-1');
+	</script>
+	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-153677671-1"></script>
+	<script type="text/javascript">
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			dataLayer.push(arguments);
+		}
+		gtag('js', new Date());
+		gtag('config', 'UA-153677671-1');
+	</script> -->
+</body>
+
+</html>
