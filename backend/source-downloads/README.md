@@ -1,20 +1,23 @@
 # SANDIG knowledge sources
 
-This tracked repository folder supplies the actual documents, Excel workbook, maps, and provenance to the local application. Cloning or pulling the repository includes these inputs; a separate ZIP is not required. The manifest is `backend/source-downloads/manifest.json`. Follow the repository README and run setup, doctor, and start to prepare the local models and index.
+This tracked repository folder supplies the documents, Excel workbook, maps, dictionary citation PDFs, and provenance records to the local application. Cloning or pulling the repository includes these inputs; a separate ZIP is not required. The canonical index manifest is `backend/source-downloads/manifest.json`. Follow the repository README and run setup, doctor, and start to prepare the local models and index.
 
 The repository's `.gitattributes` preserves original source bytes across operating systems so recorded hashes remain stable. The two archived PAGASA HTML pages retain their captured whitespace; do not reformat them as application code.
 
-## Contents
+## Directory layout & roles
 
-- Three supplied PDFs, with physical PDF-page text sidecars.
-- `Barangay_Hazard_Risk_Assessment_Completed.xlsx`: the editable fourth source. The chatbot indexes its `Barangays` sheet directly.
-- `supplementary/`: an unchanged original PHIVOLCS family earthquake guide (printed December 2022), plus project-prepared searchable archives of PAGASA's flood guidance and tropical cyclone wind-signal definitions. Original URLs, retrieval dates, literal text and provenance are retained. The PAGASA archives are explicitly academic reference copies, not agency-issued PDFs or current bulletins.
-- `manifest.json`: source identifiers, versions, provenance and extraction locations.
-- `dictionary/`: unchanged PDFs cited by the stored answers and emergency replies. See `dictionary/README.md` for provenance. These are not added to the document index.
-- `maps/`: original uploaded raster references. Their names are retained to match workbook provenance.
-- `provenance/`: structured hazard records, reproducible sampling parameters and visual/data checks. These support review; they are not indexed as extra independent sources.
+| Location | Indexed by `manifest.json`? | Role & Contents |
+| --- | --- | --- |
+| Root (`*.pdf`, `*.pages.json`, `Barangay_Hazard_Risk_Assessment_Completed.xlsx`) | **Yes** (4 primary Baguio sources) | Three supplied Baguio City CDRRMC plans (`earthquake-contingency-2025-11.pdf`, `hydrometeorological-contingency-2025-11.pdf`, `ldrrm-plan-2023-2025.pdf`) with physical PDF-page text sidecars, plus the editable `Barangay_Hazard_Risk_Assessment_Completed.xlsx` workbook (only its `Barangays` sheet is indexed). Every root source file must be registered in `manifest.json`. |
+| `supplementary/` | **Yes** (3 national reference sources) | Unchanged public PHIVOLCS family earthquake brochure (`phivolcs-family-earthquake-safety-2022.pdf`, printed December 2022) and project-prepared searchable archives of DOST-PAGASA's flood guidance (`pagasa-floods-reference.pdf`) and tropical cyclone wind-signal definitions (`pagasa-tcws-reference.pdf`), alongside their `.pages.json`, captured `.html`/`.main.txt`, `.sections.json`, and `.provenance.json` files. The PAGASA archives are academic reference copies, not agency-issued PDFs or current bulletins. |
+| `dictionary/` | **No** (audit archive only) | Unchanged FEMA/Ready.gov PDFs cited by `backend/data/answers/core.json` and `backend/data/safety.json` (`archive_path` + `archive_sha256`, verified in `backend/tests/test_rag_curated_answers.py`). See `dictionary/README.md` for provenance. |
+| `maps/` | **No** (visual reference) | Original uploaded raster map references (`*.webp`). Their names are retained to match workbook provenance. |
+| `provenance/` | **No** (audit & QA records) | Structured hazard records, reproducible sampling parameters, and visual/data validation files supporting review without duplicating indexed evidence. |
+| `manifest.json` | **Index authority** | Source identifiers, versions, provenance, SHA-256 checksums, and extraction locations for all seven indexed text/tabular sources. |
 
-Two PDFs retain their Confidential Copy markings, and their manifest metadata remains unchanged. This source folder is tracked; model weights, the generated index, credentials, and local application state are not. Setup downloads the models and builds an index under `private/index/`. There are seven registered text/tabular sources. Setup reports the actual chunk count after building the index.
+Two supplied PDFs retain their Confidential Copy markings, and their manifest metadata remains unchanged. This source folder is tracked; model weights, the generated index (`private/index/`), credentials, and local application state are not. Setup downloads the models and builds the local index, reporting the actual chunk count after indexing.
+
+> **Relationship to stored answers (`backend/data/answers/`):** Reviewed bilingual FAQ dictionaries live in `backend/data/answers/` (`core.json`, `baguio-preparedness.json`, `pagasa-guidance.json`) and are separate from `manifest.json`. See `backend/data/answers/README.md` for how stored answers map to `dictionary/` and `supplementary/`.
 
 ## Source interpretation
 

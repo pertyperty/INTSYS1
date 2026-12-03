@@ -234,3 +234,60 @@ def test_dictionary_discovers_nested_files_and_rejects_cross_file_duplicates(tmp
     (nested / 'repeat.json').write_bytes(extra.read_bytes())
     with pytest.raises(ValueError, match='repeat.json: Duplicate curated answer ID'):
         rag_curated_answers.load_dictionary(tmp_path)
+
+
+def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
+    answers_dir = DATA_DIR / 'answers'
+    source_root = DATA_DIR.parent / 'source-downloads'
+
+    # Unified dictionary files with consistent Baguio CDRRMO citation titles
+    assert sorted(path.name for path in answers_dir.glob('*.json')) == [
+        'baguio-preparedness.json',
+        'core.json',
+        'pagasa-guidance.json',
+    ]
+    store = load_curated_answers()
+    assert len(store.entries) == 16
+    baguio_data = json.loads((answers_dir / 'baguio-preparedness.json').read_text(encoding='utf-8'))
+    assert len(baguio_data['entries']) == 7
+    assert all(
+        citation['title'] == 'CDRRMO-BAGUIO - Hazards' and citation['publisher'] == 'Baguio City CDRRMO'
+        for entry in baguio_data['entries']
+        for citation in entry['citations']
+    )
+
+    # Every PDF in dictionary/ is actively referenced by data/answers or data/safety.json
+    referenced_archives = set()
+    for entry in store.entries.values():
+        for source in entry.citations:
+            if source.archive_path:
+                referenced_archives.add(source.archive_path)
+    safety = json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))
+    for hazard_data in safety['emergency'].values():
+        for citation in hazard_data['citations']:
+            if citation.get('archive_path'):
+                referenced_archives.add(citation['archive_path'])
+    actual_dictionary_pdfs = {f'dictionary/{path.name}' for path in (source_root / 'dictionary').glob('*.pdf')}
+    assert actual_dictionary_pdfs == referenced_archives
+
+    # Every source file at the root of source-downloads/ is registered in manifest.json
+    manifest = json.loads((source_root / 'manifest.json').read_text(encoding='utf-8'))
+    registered_root_files = set()
+    for doc in manifest['documents']:
+        for field in ('file', 'pages_file'):
+            rel = doc.get(field)
+            if not rel:
+                continue
+            full_path = source_root / rel
+            assert full_path.is_file(), f'Missing manifest file: {rel}'
+            if '/' not in rel:
+                registered_root_files.add(rel)
+        if doc.get('sha256'):
+            digest = hashlib.sha256((source_root / doc['file']).read_bytes()).hexdigest()
+            assert digest == doc['sha256'], f"Checksum mismatch for {doc['file']}"
+
+    actual_root_sources = {
+        path.name for path in source_root.iterdir()
+        if path.is_file() and path.name not in {'manifest.json', 'README.md'}
+    }
+    assert actual_root_sources == registered_root_files

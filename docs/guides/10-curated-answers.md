@@ -18,7 +18,7 @@ Explicit API `answer_mode: retrieval` remains available for compatibility. The o
 
 **Prerequisites:** Complete [Windows setup](01-getting-started.md), open the repository in VS Code, and identify a reliable source with an exact section or page. Review source reuse terms. Public availability is not permission to republish entire documents or an endorsement of SANDIG.
 
-1. Use [core.json](../../backend/data/answers/core.json) as a template. Add an entry to an existing file or create a topic file with an `entries` array under `backend/data/answers/`. Every `.json` in that directory and its subdirectories loads on startup. Give each entry a unique lowercase hyphenated `id`. Keep safety policy in `backend/data/safety.json`, outside this answer directory.
+1. Use [`backend/data/answers/README.md`](../../backend/data/answers/README.md) and [`core.json`](../../backend/data/answers/core.json) as templates. Stored answers are organized into `core.json` (general baseline + fallbacks), `baguio-preparedness.json` (Baguio CDRRMO entries), and `pagasa-guidance.json` (DOST-PAGASA flood & TCWS definitions). Every `.json` in `backend/data/answers/` and its subdirectories loads on startup. Give each entry a unique lowercase hyphenated `id`. Keep safety policy in `backend/data/safety.json`, outside this answer directory.
 2. In `prompts`, put full prompts or short phrases you want to match. Include both English and Filipino. Case, punctuation, and spacing are normalized, so do not add duplicates like `Go-bag checklist` and `go bag checklist?`. Start with explicit prompts; the two existing optional full-match regular expressions are for controlled legacy phrasing, not broad keyword matching.
 3. Fill in both `answers.en` and `answers.fil`. Write a short paraphrase specific to the reviewed prompts. In `citations`, keep `kind` as `curated_guidance` and supply the exact title, publisher, HTTPS URL, and section or publication date if verified. If a date is unknown, omit it. Do not enter unverified contact numbers, current warnings, shelter availability, property-level safety judgments, or hazard classifications.
 4. For greetings and no-match wording, edit `fallbacks` in `core.json`. For emergency cases, language signals, and routing patterns, see [safety.json](../../backend/data/safety.json). Test those changes independently. Do not use generated emergency instructions. Approved-document ingestion remains separate; uploading a PDF does **not** create a dictionary entry.
@@ -56,15 +56,7 @@ For all four checks, ask `What should I pack in a go-bag?`. Save the answer mode
 | Local AI | Off | With Ollama running, a generated reply without Brave/Wikipedia. Separately configured live feeds may still run. |
 | Local AI | On | Generated reply with supplementary search context when available. Search results are not verification. |
 
-For a local reference copy of the reviewed historical PAGASA PDF, run from the repository root:
-
-```powershell
-New-Item -ItemType Directory -Force backend/source-downloads | Out-Null
-Invoke-WebRequest -UseBasicParsing 'https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/agriculture/tropical_cyclone/pdf/tc_agriculture_68cf7c16c6d5d.pdf' -OutFile backend/source-downloads/pagasa-tcws-reference.pdf
-Get-FileHash backend/source-downloads/pagasa-tcws-reference.pdf -Algorithm SHA256
-```
-
-The reviewed copy had SHA-256 `4F058DB9033C3656537023B7425473AF98112BB329AD034D0929A937B762FBCC`. If it changes, review the copy again. This ignored local file is a historical bulletin, not a current alert. The dictionary cites the evergreen PAGASA wind-signal reference instead.
+The tracked searchable archive of PAGASA's Tropical Cyclone Wind Signal web reference now lives at `backend/source-downloads/supplementary/pagasa-tcws-reference.pdf` (registered in `backend/source-downloads/manifest.json`). Do not download separate historical bulletins into the root `backend/source-downloads/` folder, which is reserved for manifest-registered primary Baguio sources. The dictionary cites the evergreen PAGASA wind-signal reference instead.
 
 ### 3. Use Llama to draft prompt variants only
 
