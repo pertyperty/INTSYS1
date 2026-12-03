@@ -13,7 +13,10 @@ const LOW_ACCURACY_THRESHOLD_METERS = 500;
 const DESKTOP_QUERY = window.matchMedia('(min-width: 1024px)');
 
 const LOCATION_PROMPT_REGEX =
-    /\b(?:here|around here|near me|around me|my location|current location|where am i|where i am|weather here|my area|this area|my barangay|this barangay|what barangay am i in|which barangay am i in|nearby|malapit sa akin|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|dito|nandito|weather dito|panahon dito)\b/i;
+    /\b(?:here|around here|near me|around me|my location|current location|where am i|where i am|weather here|my area|this area|my barangay|this barangay|what barangay am i in|which barangay am i in|nearby|nearest\s+(?:evacuation|shelter|center|centre|area|site)|closest\s+(?:evacuation|shelter|center|centre|area|site)|pinakamalapit\s+na\s+(?:evacuation|likasan)|malapit sa akin|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|dito|nandito|weather dito|panahon dito)\b/i;
+
+const NAMED_PLACE_EXCLUSION_REGEX =
+    /\b(?:nearest|closest|pinakamalapit)\s+(?:evacuation|shelter|likasan|center|centre|area|site)(?:\s+(?:area|center|centre|site))?\s+(?:in|at|sa)\s+(?!my\b|here\b|this\b|dito\b)[a-z0-9]/i;
 
 const isTypingTarget = (element) =>
     element instanceof HTMLElement &&
@@ -875,7 +878,12 @@ document.addEventListener('DOMContentLoaded', () => {
                       accuracy: lastDeviceReading.accuracy ?? null,
                   }
                 : null;
-            if (!locationPayload && (llmMode || answerModeForTurn === 'rag') && LOCATION_PROMPT_REGEX.test(promptText)) {
+            if (
+                !locationPayload &&
+                (llmMode || answerModeForTurn === 'rag') &&
+                LOCATION_PROMPT_REGEX.test(promptText) &&
+                !NAMED_PLACE_EXCLUSION_REGEX.test(promptText)
+            ) {
                 submitStatus.textContent = 'Requesting your browser location for this prompt...';
                 locationPayload = await requestBrowserLocationOnce().catch(() => null);
             }

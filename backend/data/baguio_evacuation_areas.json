@@ -1,0 +1,684 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "Baguio Local Disaster Risk Reduction and Management Plan 2023-2025",
+    "publisher": "City Government of Baguio / CDRRMC & CSWDO",
+    "section": "Section 4 & Table 1.14 - Evacuation Centers (as of December 2022)",
+    "page": 31,
+    "note": "Includes 2 major dedicated evacuation centers and 65 CSWDO temporary evacuation facilities. All 129 barangay covered courts are also designated local evacuation sites. Coordinates are anchored to official PSA/NAMRIA barangay polygons for approximate distance ranking; always confirm active/open centers with Baguio CDRRMO / CSWDO."
+  },
+  "total_major": 2,
+  "total_temporary": 65,
+  "centers": [
+    {
+      "id": 1,
+      "name": "Lower Rock Quarry Evacuation Center",
+      "tier": "major",
+      "barangay": "Rock Quarry, Lower",
+      "psgc": "1430300092",
+      "latitude": 16.40948,
+      "longitude": 120.58837,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 2,
+      "name": "Aurora Hill Evacuation Center",
+      "tier": "major",
+      "barangay": "Aurora Hill Proper",
+      "psgc": "1430300067",
+      "latitude": 16.42417,
+      "longitude": 120.60327,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 3,
+      "name": "Adiwang Elementary School",
+      "tier": "temporary",
+      "barangay": "Dontogan",
+      "psgc": "1430300137",
+      "latitude": 16.38151,
+      "longitude": 120.5699,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 4,
+      "name": "Athletic Bowl",
+      "tier": "temporary",
+      "barangay": "Legarda-Burnham-Kisad",
+      "psgc": "1430300119",
+      "latitude": 16.40745,
+      "longitude": 120.59408,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 5,
+      "name": "Baguio Central Elementary School",
+      "tier": "temporary",
+      "barangay": "Harrison-Claudio Carantes",
+      "psgc": "1430300140",
+      "latitude": 16.41244,
+      "longitude": 120.59609,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 6,
+      "name": "Baguio City National High School (Baguio City High)",
+      "tier": "temporary",
+      "barangay": "Session Road Area",
+      "psgc": "1430300106",
+      "latitude": 16.40966,
+      "longitude": 120.59887,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 7,
+      "name": "Baguio Convention Center",
+      "tier": "temporary",
+      "barangay": "Engineers' Hill",
+      "psgc": "1430300035",
+      "latitude": 16.40789,
+      "longitude": 120.60205,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 8,
+      "name": "Baguio Country Club Village Primary School",
+      "tier": "temporary",
+      "barangay": "Country Club Village",
+      "psgc": "1430300025",
+      "latitude": 16.40035,
+      "longitude": 120.61456,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 9,
+      "name": "Bakakeng Elementary School",
+      "tier": "temporary",
+      "barangay": "Bakakeng Central",
+      "psgc": "1430300004",
+      "latitude": 16.39722,
+      "longitude": 120.58062,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 10,
+      "name": "Bakakeng Multi-purpose Hall",
+      "tier": "temporary",
+      "barangay": "Bakakeng Central",
+      "psgc": "1430300004",
+      "latitude": 16.39722,
+      "longitude": 120.58062,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 11,
+      "name": "Bonifacio Elementary School",
+      "tier": "temporary",
+      "barangay": "A. Bonifacio-Caguioa-Rimando",
+      "psgc": "1430300125",
+      "latitude": 16.41852,
+      "longitude": 120.59806,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 12,
+      "name": "Brookspoint Primary School",
+      "tier": "temporary",
+      "barangay": "Brookspoint",
+      "psgc": "1430300011",
+      "latitude": 16.42561,
+      "longitude": 120.60938,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 13,
+      "name": "Camp 7 Elementary School",
+      "tier": "temporary",
+      "barangay": "Camp 7",
+      "psgc": "1430300017",
+      "latitude": 16.38237,
+      "longitude": 120.60239,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 14,
+      "name": "Camp John Hay Elementary School",
+      "tier": "temporary",
+      "barangay": "Scout Barrio",
+      "psgc": "1430300105",
+      "latitude": 16.39445,
+      "longitude": 120.60918,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 15,
+      "name": "Center Mall",
+      "tier": "temporary",
+      "barangay": "Market Subdivision, Upper",
+      "psgc": "1430300160",
+      "latitude": 16.4166,
+      "longitude": 120.59446,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 16,
+      "name": "CEO Motorpool",
+      "tier": "temporary",
+      "barangay": "City Camp Central",
+      "psgc": "1430300022",
+      "latitude": 16.41095,
+      "longitude": 120.58714,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 17,
+      "name": "City Camp Youth Center",
+      "tier": "temporary",
+      "barangay": "City Camp Proper",
+      "psgc": "1430300023",
+      "latitude": 16.4109,
+      "longitude": 120.58984,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 18,
+      "name": "Crystal Cave Primary School",
+      "tier": "temporary",
+      "barangay": "Bakakeng Central",
+      "psgc": "1430300004",
+      "latitude": 16.39722,
+      "longitude": 120.58062,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 19,
+      "name": "Dominican-Mirador Elementary School",
+      "tier": "temporary",
+      "barangay": "Dominican Hill-Mirador",
+      "psgc": "1430300135",
+      "latitude": 16.40748,
+      "longitude": 120.58362,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 20,
+      "name": "Don Mariano Marcos Elementary School",
+      "tier": "temporary",
+      "barangay": "Holy Ghost Extension",
+      "psgc": "1430300046",
+      "latitude": 16.41734,
+      "longitude": 120.60386,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 21,
+      "name": "Doña Aurora Elementary School",
+      "tier": "temporary",
+      "barangay": "Aurora Hill Proper",
+      "psgc": "1430300067",
+      "latitude": 16.42417,
+      "longitude": 120.60327,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 22,
+      "name": "Doña Aurora H. Bueno Elementary School",
+      "tier": "temporary",
+      "barangay": "Pacdal",
+      "psgc": "1430300082",
+      "latitude": 16.4249,
+      "longitude": 120.6162,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 23,
+      "name": "Doña Nicasia Elementary School",
+      "tier": "temporary",
+      "barangay": "Irisan",
+      "psgc": "1430300050",
+      "latitude": 16.42021,
+      "longitude": 120.56203,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 24,
+      "name": "Easter College",
+      "tier": "temporary",
+      "barangay": "Guisad Central",
+      "psgc": "1430300042",
+      "latitude": 16.42377,
+      "longitude": 120.5854,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 25,
+      "name": "Fairview Primary School",
+      "tier": "temporary",
+      "barangay": "Fairview Village",
+      "psgc": "1430300036",
+      "latitude": 16.41774,
+      "longitude": 120.58148,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 26,
+      "name": "Fort del Pilar Elementary School",
+      "tier": "temporary",
+      "barangay": "Fort del Pilar",
+      "psgc": "1430300037",
+      "latitude": 16.36456,
+      "longitude": 120.62082,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 27,
+      "name": "Gen. Emilio Aguinaldo Elementary School",
+      "tier": "temporary",
+      "barangay": "General Emilio F. Aguinaldo",
+      "psgc": "1430300062",
+      "latitude": 16.40834,
+      "longitude": 120.58994,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 28,
+      "name": "Gibraltar Elementary School",
+      "tier": "temporary",
+      "barangay": "Gibraltar",
+      "psgc": "1430300040",
+      "latitude": 16.41807,
+      "longitude": 120.62261,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 29,
+      "name": "Guisad Valley National High School",
+      "tier": "temporary",
+      "barangay": "Guisad Central",
+      "psgc": "1430300042",
+      "latitude": 16.42377,
+      "longitude": 120.5854,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 30,
+      "name": "Happy Hollow Elementary School",
+      "tier": "temporary",
+      "barangay": "Happy Hollow",
+      "psgc": "1430300006",
+      "latitude": 16.39488,
+      "longitude": 120.62809,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 31,
+      "name": "Holy Ghost Extension Elementary School",
+      "tier": "temporary",
+      "barangay": "Holy Ghost Extension",
+      "psgc": "1430300046",
+      "latitude": 16.41734,
+      "longitude": 120.60386,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 32,
+      "name": "Irisan National High School",
+      "tier": "temporary",
+      "barangay": "Irisan",
+      "psgc": "1430300050",
+      "latitude": 16.42021,
+      "longitude": 120.56203,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 33,
+      "name": "Joaquin Smith National High School",
+      "tier": "temporary",
+      "barangay": "Asin Road",
+      "psgc": "1430300002",
+      "latitude": 16.40557,
+      "longitude": 120.56687,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 34,
+      "name": "Kias Primary School",
+      "tier": "temporary",
+      "barangay": "Kias",
+      "psgc": "1430300052",
+      "latitude": 16.36863,
+      "longitude": 120.6306,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 35,
+      "name": "Laurel Elementary School",
+      "tier": "temporary",
+      "barangay": "Asin Road",
+      "psgc": "1430300002",
+      "latitude": 16.40557,
+      "longitude": 120.56687,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 36,
+      "name": "Lindawan Elementary School",
+      "tier": "temporary",
+      "barangay": "Lucnab",
+      "psgc": "1430300064",
+      "latitude": 16.40463,
+      "longitude": 120.62876,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 37,
+      "name": "Loakan Elementary School",
+      "tier": "temporary",
+      "barangay": "Loakan Proper",
+      "psgc": "1430300054",
+      "latitude": 16.3779,
+      "longitude": 120.6182,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 38,
+      "name": "Lucban Elementary School",
+      "tier": "temporary",
+      "barangay": "Magsaysay, Lower",
+      "psgc": "1430300065",
+      "latitude": 16.42047,
+      "longitude": 120.59428,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 39,
+      "name": "Mabini Elementary School",
+      "tier": "temporary",
+      "barangay": "Salud Mitra",
+      "psgc": "1430300094",
+      "latitude": 16.41054,
+      "longitude": 120.60156,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 40,
+      "name": "Magsaysay Elementary School",
+      "tier": "temporary",
+      "barangay": "New Lucban",
+      "psgc": "1430300076",
+      "latitude": 16.42162,
+      "longitude": 120.59673,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 41,
+      "name": "Mansion House",
+      "tier": "temporary",
+      "barangay": "Lualhati",
+      "psgc": "1430300063",
+      "latitude": 16.41436,
+      "longitude": 120.61941,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 42,
+      "name": "Pacday Quino Elementary School",
+      "tier": "temporary",
+      "barangay": "Asin Road",
+      "psgc": "1430300002",
+      "latitude": 16.40557,
+      "longitude": 120.56687,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 43,
+      "name": "PFVR Gymnasium",
+      "tier": "temporary",
+      "barangay": "Military Cut-off",
+      "psgc": "1430300071",
+      "latitude": 16.40385,
+      "longitude": 120.60115,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 44,
+      "name": "Pines City National High School",
+      "tier": "temporary",
+      "barangay": "Palma-Urbano",
+      "psgc": "1430300134",
+      "latitude": 16.41283,
+      "longitude": 120.58951,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 45,
+      "name": "Pinget Elementary School",
+      "tier": "temporary",
+      "barangay": "Pinget",
+      "psgc": "1430300086",
+      "latitude": 16.42936,
+      "longitude": 120.58554,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 46,
+      "name": "Pinget High School",
+      "tier": "temporary",
+      "barangay": "Pinget",
+      "psgc": "1430300086",
+      "latitude": 16.42936,
+      "longitude": 120.58554,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 47,
+      "name": "Pinsao Elementary School",
+      "tier": "temporary",
+      "barangay": "Pinsao Proper",
+      "psgc": "1430300088",
+      "latitude": 16.4267,
+      "longitude": 120.57767,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 48,
+      "name": "Pinsao High School",
+      "tier": "temporary",
+      "barangay": "Pinsao Proper",
+      "psgc": "1430300088",
+      "latitude": 16.4267,
+      "longitude": 120.57767,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 49,
+      "name": "Poliwes SPED Center",
+      "tier": "temporary",
+      "barangay": "Poliwes",
+      "psgc": "1430300089",
+      "latitude": 16.39586,
+      "longitude": 120.60109,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 50,
+      "name": "Quezon Elementary School",
+      "tier": "temporary",
+      "barangay": "Military Cut-off",
+      "psgc": "1430300071",
+      "latitude": 16.40385,
+      "longitude": 120.60115,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 51,
+      "name": "Quezon Hill Elementary School",
+      "tier": "temporary",
+      "barangay": "Quezon Hill Proper",
+      "psgc": "1430300153",
+      "latitude": 16.41431,
+      "longitude": 120.58184,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 52,
+      "name": "Quezon Hill High School Annex",
+      "tier": "temporary",
+      "barangay": "Quezon Hill Proper",
+      "psgc": "1430300153",
+      "latitude": 16.41431,
+      "longitude": 120.58184,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 53,
+      "name": "Quirino Elementary School – Irisan",
+      "tier": "temporary",
+      "barangay": "Irisan",
+      "psgc": "1430300050",
+      "latitude": 16.42021,
+      "longitude": 120.56203,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 54,
+      "name": "Quirino Elementary School – Middle Quirino Hill",
+      "tier": "temporary",
+      "barangay": "Quirino Hill, Middle",
+      "psgc": "1430300069",
+      "latitude": 16.43053,
+      "longitude": 120.5915,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 55,
+      "name": "Rizal Elementary School",
+      "tier": "temporary",
+      "barangay": "Pacdal",
+      "psgc": "1430300082",
+      "latitude": 16.4249,
+      "longitude": 120.6162,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 56,
+      "name": "Roxas Elementary School",
+      "tier": "temporary",
+      "barangay": "Manuel A. Roxas",
+      "psgc": "1430300148",
+      "latitude": 16.41574,
+      "longitude": 120.60712,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 57,
+      "name": "Saint Louis Aurora High School",
+      "tier": "temporary",
+      "barangay": "Aurora Hill Proper",
+      "psgc": "1430300067",
+      "latitude": 16.42417,
+      "longitude": 120.60327,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 58,
+      "name": "San Carlos Heights Elementary School",
+      "tier": "temporary",
+      "barangay": "Irisan",
+      "psgc": "1430300050",
+      "latitude": 16.42021,
+      "longitude": 120.56203,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 59,
+      "name": "San Vicente Elementary School",
+      "tier": "temporary",
+      "barangay": "San Vicente",
+      "psgc": "1430300099",
+      "latitude": 16.39624,
+      "longitude": 120.5971,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 60,
+      "name": "SDC Youth Auditorium",
+      "tier": "temporary",
+      "barangay": "Session Road Area",
+      "psgc": "1430300106",
+      "latitude": 16.40966,
+      "longitude": 120.59887,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 61,
+      "name": "Silungan Center, Upper Session Road",
+      "tier": "temporary",
+      "barangay": "Session Road Area",
+      "psgc": "1430300106",
+      "latitude": 16.40966,
+      "longitude": 120.59887,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 62,
+      "name": "St. Louis Pacdal High School",
+      "tier": "temporary",
+      "barangay": "Pacdal",
+      "psgc": "1430300082",
+      "latitude": 16.4249,
+      "longitude": 120.6162,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 63,
+      "name": "St. Vincent Gym",
+      "tier": "temporary",
+      "barangay": "Campo Filipino",
+      "psgc": "1430300019",
+      "latitude": 16.4158,
+      "longitude": 120.58751,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 64,
+      "name": "Sto. Tomas Elementary School",
+      "tier": "temporary",
+      "barangay": "Santo Tomas School Area",
+      "psgc": "1430300102",
+      "latitude": 16.37271,
+      "longitude": 120.58887,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 65,
+      "name": "Tabora Elementary School",
+      "tier": "temporary",
+      "barangay": "Alfonso Tabora",
+      "psgc": "1430300136",
+      "latitude": 16.42268,
+      "longitude": 120.59776,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 66,
+      "name": "Teachers' Camp",
+      "tier": "temporary",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "psgc": "1430300013",
+      "latitude": 16.41092,
+      "longitude": 120.60683,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    },
+    {
+      "id": 67,
+      "name": "University of the Cordilleras High School",
+      "tier": "temporary",
+      "barangay": "Session Road Area",
+      "psgc": "1430300106",
+      "latitude": 16.40966,
+      "longitude": 120.59887,
+      "source": "Baguio LDRRM Plan 2023-2025, Table 1.14 (p. 31, CSWDO as of Dec 2022)"
+    }
+  ]
+}

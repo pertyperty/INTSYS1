@@ -390,3 +390,58 @@ def test_location_aware_rag_resolves_baguio_polygons_and_handles_outside_or_miss
     assert '\n| Baguio City Fire Station | 160 | 0909-255-4801 |' in table_spans[0]
     phrase = quote_search_phrase(table_spans[0])
     assert phrase and '|' not in phrase and '---' not in phrase
+
+
+def test_evacuation_areas_nearest_by_location_by_barangay_and_citywide():
+    from types import SimpleNamespace
+
+    manifest_path = Path(__file__).resolve().parents[1] / 'data' / 'source-downloads' / 'manifest.json'
+    real_views = LocalKnowledgeViews(LocalRagStore(manifest_path=manifest_path))
+
+    # 1. Nearest evacuation area with Location ON (Burnham Park -> Legarda-Burnham-Kisad)
+    near_burnham = real_views.query(
+        'where is the nearest evacuation area?',
+        location=SimpleNamespace(latitude=16.4120, longitude=120.5930, accuracy=30.0),
+    )
+    assert near_burnham is not None
+    assert near_burnham['evidence_status'] == 'partially_supported'
+    assert 'Legarda-Burnham-Kisad' in near_burnham['answer']
+    assert 'Athletic Bowl' in near_burnham['answer']
+    assert 'Lower Rock Quarry Evacuation Center' in near_burnham['answer']
+    assert near_burnham['citations'][0]['source_id'] == 'baguio-ldrrm-plan'
+    assert near_burnham['citations'][0]['page'] == 31
+
+    # 2. Nearest evacuation area with Location OFF
+    near_off = real_views.query('where is the nearest evacuation area?', location=None)
+    assert near_off is not None
+    assert 'Location sharing is currently off' in near_off['answer']
+    assert 'Lower Rock Quarry Evacuation Center' in near_off['answer']
+
+    # 3. Nearest evacuation area in a named Baguio barangay
+    in_camp7 = real_views.query('where is the nearest evacuation area in Camp 7?')
+    assert in_camp7 is not None
+    assert 'Camp 7 Elementary School' in in_camp7['answer']
+    assert 'In barangay' in in_camp7['answer']
+
+    in_ambiong = real_views.query('where is the nearest evacuation area in Ambiong?')
+    assert in_ambiong is not None
+    assert 'Brookspoint Primary School' in in_ambiong['answer']
+    assert 'Aurora Hill Evacuation Center' in in_ambiong['answer']
+
+    # 4. Citywide evacuation areas directory ("Can you provide evacuation areas?")
+    directory = real_views.query('Can you provide evacuation areas?')
+    assert directory is not None
+    assert 'Lower Rock Quarry Evacuation Center' in directory['answer']
+    assert 'Aurora Hill Evacuation Center' in directory['answer']
+    assert '65 CSWDO Temporary Evacuation Centers' in directory['answer']
+    assert 'Adiwang Elementary School' in directory['answer']
+    assert 'University of the Cordilleras High School' in directory['answer']
+
+    # 5. Outside Baguio City coordinates
+    outside = real_views.query(
+        'where is the nearest evacuation area?',
+        location=SimpleNamespace(latitude=14.5995, longitude=120.9842, accuracy=50.0),
+    )
+    assert outside is not None
+    assert outside['evidence_status'] == 'insufficient_evidence'
+    assert 'outside Baguio City' in outside['answer']

@@ -12,6 +12,7 @@ from sandig.rag_catalog import HttpsUrl
 
 BAGUIO_CENTER = (16.4023, 120.5960)
 GEOJSON_PATH = Path(__file__).resolve().parents[1] / 'data' / 'geo_baguio_barangays.geojson'
+EVACUATION_AREAS_PATH = Path(__file__).resolve().parents[1] / 'data' / 'baguio_evacuation_areas.json'
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,59 @@ def locate_baguio_barangay(
         nearby_barangays=(),
         accuracy_meters=accuracy,
     )
+
+
+@lru_cache(maxsize=1)
+def load_evacuation_areas() -> tuple[dict, ...]:
+    if not EVACUATION_AREAS_PATH.is_file():
+        return ()
+    data = json.loads(EVACUATION_AREAS_PATH.read_text(encoding='utf-8'))
+    return tuple(data.get('centers', []))
+
+
+def find_barangay_geometry(psgc: str | None = None, name: str | None = None) -> dict | None:
+    geometries = load_baguio_geometries()
+    if psgc:
+        for item in geometries:
+            if item['psgc'] == psgc:
+                return item
+    if name:
+        target = ' '.join(name.casefold().split())
+        for item in geometries:
+            if ' '.join(item['name'].casefold().split()) == target:
+                return item
+    return None
+
+
+def nearest_evacuation_areas(
+    latitude: float,
+    longitude: float,
+    *,
+    limit: int = 6,
+    preferred_psgc: str | None = None,
+) -> tuple[list[dict], dict | None]:
+    """Return (top_nearest_centers, nearest_major_center) from official Baguio LDRRM Table 1.14 sites."""
+    centers = load_evacuation_areas()
+    if not centers:
+        return [], None
+    scored = []
+    majors = []
+    for center in centers:
+        same_barangay = bool(preferred_psgc and center.get('psgc') == preferred_psgc)
+        dist = 0.0 if same_barangay else _haversine_meters(
+            latitude, longitude, float(center['latitude']), float(center['longitude'])
+        )
+        entry = {
+            **center,
+            'distance_meters': round(dist, 1),
+            'same_barangay': same_barangay,
+        }
+        scored.append(entry)
+        if center.get('tier') == 'major':
+            majors.append(entry)
+    scored.sort(key=lambda c: (not c['same_barangay'], c['distance_meters'], 0 if c['tier'] == 'major' else 1, c['name']))
+    majors.sort(key=lambda c: (c['distance_meters'], c['name']))
+    return scored[:limit], (majors[0] if majors else None)
 
 
 class Barangay(BaseModel):
