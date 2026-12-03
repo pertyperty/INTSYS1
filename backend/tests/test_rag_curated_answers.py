@@ -316,7 +316,7 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
 
     actual_root_sources = {
         path.name for path in SOURCE_DOWNLOADS_DIR.iterdir()
-        if path.is_file() and path.name not in {'manifest.json', 'README.md'}
+        if path.is_file() and path.name not in {'manifest.json', 'README.md'} and not path.name.startswith('~$')
     }
     assert actual_root_sources == registered_root_files
 

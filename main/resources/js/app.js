@@ -16,7 +16,7 @@ const LOCATION_PROMPT_REGEX =
     /\b(?:here|around here|near me|around me|my location|current location|where am i|where i am|weather here|my area|this area|my barangay|this barangay|what barangay am i in|which barangay am i in|nearby|nearest\s+(?:evacuation|shelter|center|centre|area|site)|closest\s+(?:evacuation|shelter|center|centre|area|site)|pinakamalapit\s+na\s+(?:evacuation|likasan)|malapit sa akin|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|dito|nandito|weather dito|panahon dito)\b/i;
 
 const NAMED_PLACE_EXCLUSION_REGEX =
-    /\b(?:nearest|closest|pinakamalapit)\s+(?:evacuation|shelter|likasan|center|centre|area|site)(?:\s+(?:area|center|centre|site))?\s+(?:in|at|sa)\s+(?!my\b|here\b|this\b|dito\b)[a-z0-9]/i;
+    /\b(?:nearest|closest|pinakamalapit)\s+(?:evacuation|shelter|likasan|center|centre|area|site)(?:\s+(?:area|center|centre|site))?\s+(?:in|at|sa)\s+(?!my\b|here\b|this\b|dito\b)[a-z0-9]|\b(?:i am|i'm|im|we are|we're)\s+(?:located\s+)?(?:in|at)\s+(?!here\b|my\b|this\b)[a-z0-9]|\b(?:my|our)\s+(?:location|barangay|address)\s+is\b|\b(?:i|we)\s+(?:live|stay|reside)\s+(?:in|at)\b|\b(?:nasa|taga)\s+[a-z0-9]/i;
 
 const isTypingTarget = (element) =>
     element instanceof HTMLElement &&
@@ -1132,21 +1132,23 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ---------------------------------------------- Location panel (context) */
     const locationPanel = document.getElementById('location-panel');
     const locationToggle = document.getElementById('location-toggle');
+    const locationToggleLabel = document.getElementById('location-toggle-label');
+    const locationPanelToggle = document.getElementById('location-panel-toggle');
     const setLocationPanel = (open) => {
         if (!locationPanel) {
             return;
         }
         locationPanel.hidden = !open;
-        locationToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        locationPanelToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) {
             locationPanel.querySelector('button:not([hidden])')?.focus();
         }
     };
-    locationToggle?.addEventListener('click', () => setLocationPanel(locationPanel?.hidden ?? false));
+    locationPanelToggle?.addEventListener('click', () => setLocationPanel(locationPanel?.hidden ?? false));
     document.querySelectorAll('[data-close-location]').forEach((button) => {
         button.addEventListener('click', () => {
             setLocationPanel(false);
-            locationToggle?.focus();
+            locationPanelToggle?.focus();
         });
     });
     document.querySelectorAll('[data-open-location]').forEach((button) => {
@@ -1162,7 +1164,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (locationPanel && !locationPanel.hidden) {
                 setLocationPanel(false);
-                locationToggle?.focus();
+                locationPanelToggle?.focus();
             }
             return;
         }
@@ -1187,16 +1189,26 @@ document.addEventListener('DOMContentLoaded', () => {
     let mapInstance = null;
     let deviceMarker = null;
     let deviceAccuracyCircle = null;
+    let isLocatingDevice = false;
 
     const syncLocationToggleState = () => {
         if (!locationToggle) return;
-        const labelSpan = locationToggle.querySelector('span');
+        const labelEl = locationToggleLabel ?? locationToggle.querySelector('span');
+        if (isLocatingDevice) {
+            locationToggle.disabled = true;
+            locationToggle.setAttribute('aria-pressed', 'false');
+            if (labelEl) labelEl.textContent = 'Locating...';
+            return;
+        }
+        locationToggle.disabled = false;
         if (lastDeviceReading) {
+            locationToggle.setAttribute('aria-pressed', 'true');
             locationToggle.classList.add('border-teal-600', 'bg-teal-50', 'text-teal-900');
-            if (labelSpan) labelSpan.textContent = 'Location: ON';
+            if (labelEl) labelEl.textContent = 'Location: On';
         } else {
+            locationToggle.setAttribute('aria-pressed', 'false');
             locationToggle.classList.remove('border-teal-600', 'bg-teal-50', 'text-teal-900');
-            if (labelSpan) labelSpan.textContent = 'Location';
+            if (labelEl) labelEl.textContent = 'Location: Off';
         }
     };
 
@@ -1303,68 +1315,112 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const clearDeviceLocation = () => {
         lastDeviceReading = null;
+        isLocatingDevice = false;
         syncLocationToggleState();
         renderDeviceOverlay();
         if (clearDeviceBtn) {
             clearDeviceBtn.hidden = true;
         }
         if (locationStatus) {
-            locationStatus.textContent = 'Local device reading cleared.';
+            locationStatus.textContent = 'Location turned off.';
+        }
+        if (submitStatus && !isSubmitting) {
+            submitStatus.textContent = 'Location turned off.';
+            submitStatus.hidden = false;
+            window.setTimeout(() => {
+                if (!isSubmitting && submitStatus.textContent === 'Location turned off.') {
+                    submitStatus.hidden = true;
+                    submitStatus.textContent = '';
+                }
+            }, 2500);
         }
     };
 
-    clearDeviceBtn?.addEventListener('click', clearDeviceLocation);
-
-    if (locateBtn && locationStatus) {
-        locateBtn.addEventListener('click', () => {
-            if (!('geolocation' in navigator)) {
-                locationStatus.textContent =
-                    'Device location is unavailable in this browser. You can still mention your barangay or a landmark in your question.';
-                return;
+    const enableDeviceLocation = () => {
+        if (isLocatingDevice) {
+            return;
+        }
+        if (!('geolocation' in navigator)) {
+            const msg = 'Device location is unavailable in this browser. You can still name your barangay in your question.';
+            if (locationStatus) locationStatus.textContent = msg;
+            if (submitStatus && !isSubmitting) {
+                submitStatus.textContent = msg;
+                submitStatus.hidden = false;
             }
-            locateBtn.disabled = true;
-            locationStatus.textContent = 'Checking device location locally...';
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    locateBtn.disabled = false;
-                    const { latitude, longitude, accuracy } = position.coords;
-                    const roundedAccuracy = Number.isFinite(accuracy) ? Math.round(accuracy) : null;
-                    lastDeviceReading = { latitude, longitude, accuracy: roundedAccuracy ?? 0 };
-                    syncLocationToggleState();
-                    const outsideExtent =
-                        latitude < BAGUIO_BOUNDS[0][0] ||
-                        latitude > BAGUIO_BOUNDS[1][0] ||
-                        longitude < BAGUIO_BOUNDS[0][1] ||
-                        longitude > BAGUIO_BOUNDS[1][1];
-                    const parts = [];
-                    if (roundedAccuracy === null) {
-                        parts.push('Device location checked locally (accuracy unavailable).');
-                    } else if (roundedAccuracy > LOW_ACCURACY_THRESHOLD_METERS) {
-                        parts.push(`Low location accuracy (±${roundedAccuracy.toLocaleString()} m).`);
-                    } else {
-                        parts.push(`Device location checked locally (accuracy: ±${roundedAccuracy.toLocaleString()} m).`);
-                    }
-                    if (outsideExtent) {
-                        parts.push('Reading is outside the fixed map view.');
-                    }
-                    locationStatus.textContent = parts.join(' ');
-                    if (clearDeviceBtn) {
-                        clearDeviceBtn.hidden = false;
-                    }
-                    renderDeviceOverlay();
-                },
-                (error) => {
-                    locateBtn.disabled = false;
-                    if (error.code === error.PERMISSION_DENIED) {
-                        locationStatus.textContent = 'Location permission was denied. No coordinates were read.';
-                    } else if (error.code === error.TIMEOUT) {
-                        locationStatus.textContent = 'Device location request timed out.';
-                    } else {
-                        locationStatus.textContent = 'Device location is currently unavailable.';
-                    }
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
-        });
-    }
+            return;
+        }
+        isLocatingDevice = true;
+        if (locateBtn) locateBtn.disabled = true;
+        syncLocationToggleState();
+        if (locationStatus) locationStatus.textContent = 'Checking device location locally...';
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                isLocatingDevice = false;
+                if (locateBtn) locateBtn.disabled = false;
+                const { latitude, longitude, accuracy } = position.coords;
+                const roundedAccuracy = Number.isFinite(accuracy) ? Math.round(accuracy) : null;
+                lastDeviceReading = { latitude, longitude, accuracy: roundedAccuracy ?? 0 };
+                syncLocationToggleState();
+                const outsideExtent =
+                    latitude < BAGUIO_BOUNDS[0][0] ||
+                    latitude > BAGUIO_BOUNDS[1][0] ||
+                    longitude < BAGUIO_BOUNDS[0][1] ||
+                    longitude > BAGUIO_BOUNDS[1][1];
+                const parts = [];
+                if (roundedAccuracy === null) {
+                    parts.push('Location enabled (accuracy unavailable).');
+                } else if (roundedAccuracy > LOW_ACCURACY_THRESHOLD_METERS) {
+                    parts.push(`Location enabled (low accuracy ±${roundedAccuracy.toLocaleString()} m).`);
+                } else {
+                    parts.push(`Location enabled (accuracy: ±${roundedAccuracy.toLocaleString()} m).`);
+                }
+                if (outsideExtent) {
+                    parts.push('Reading is outside Baguio City.');
+                }
+                const summaryMsg = parts.join(' ');
+                if (locationStatus) locationStatus.textContent = summaryMsg;
+                if (submitStatus && !isSubmitting) {
+                    submitStatus.textContent = summaryMsg;
+                    submitStatus.hidden = false;
+                    window.setTimeout(() => {
+                        if (!isSubmitting && submitStatus.textContent === summaryMsg) {
+                            submitStatus.hidden = true;
+                            submitStatus.textContent = '';
+                        }
+                    }, 3500);
+                }
+                if (clearDeviceBtn) {
+                    clearDeviceBtn.hidden = false;
+                }
+                renderDeviceOverlay();
+            },
+            (error) => {
+                isLocatingDevice = false;
+                if (locateBtn) locateBtn.disabled = false;
+                syncLocationToggleState();
+                let errMsg = 'Device location is currently unavailable.';
+                if (error.code === error.PERMISSION_DENIED) {
+                    errMsg = 'Location permission was denied. No coordinates were read.';
+                } else if (error.code === error.TIMEOUT) {
+                    errMsg = 'Device location request timed out.';
+                }
+                if (locationStatus) locationStatus.textContent = errMsg;
+                if (submitStatus && !isSubmitting) {
+                    submitStatus.textContent = errMsg;
+                    submitStatus.hidden = false;
+                }
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    };
+
+    locationToggle?.addEventListener('click', () => {
+        if (lastDeviceReading) {
+            clearDeviceLocation();
+        } else {
+            enableDeviceLocation();
+        }
+    });
+    clearDeviceBtn?.addEventListener('click', clearDeviceLocation);
+    locateBtn?.addEventListener('click', enableDeviceLocation);
 });

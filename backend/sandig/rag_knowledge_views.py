@@ -35,6 +35,14 @@ _EVAC_PLACE = re.compile(
 )
 _EVAC_NEAREST_CUE = re.compile(r'\b(?:nearest|closest|near me|around me|around here|here|my location|current location|pinakamalapit|malapit|dito|nandito)\b')
 
+_SELF_LOCATION_STATEMENT = re.compile(
+    r'\b(?:i am|i m|im|we are|we re|currently|presently)\s+(?:located\s+)?(?:in|at|near)\b|'
+    r'\b(?:i|we)\s+(?:live|stay|reside)\s+(?:in|at|near)\b|'
+    r'\b(?:my|our)\s+(?:location|barangay|address|area)\s+is\b|'
+    r'\b(?:located|living|staying)\s+(?:in|at)\b|'
+    r'\b(?:nasa|taga)\b'
+)
+
 
 MAX_RESULTS = 129
 MAX_VALUE_CHARS = 1000
@@ -241,8 +249,28 @@ def _preparedness_focus(fields: dict[str, str]) -> list[str]:
 
 
 def _aliases(name: str) -> set[str]:
-    aliases = {_normal(name), _normal(re.sub(r'\([^)]*\)', '', name))}
+    base = re.sub(r'\([^)]*\)', '', name).strip()
+    aliases = {_normal(name), _normal(base)}
     aliases.update(_normal(part) for part in re.findall(r'\(([^)]+)\)', name))
+    # Support reversed directional modifiers: "Rock Quarry Lower" <-> "Lower Rock Quarry",
+    # "Quezon Hill Upper" <-> "Upper Quezon Hill", "Aurora Hill, North Central" <-> "North Central Aurora Hill"
+    if ',' in base:
+        prefix, _, suffix = base.partition(',')
+        if suffix.strip():
+            aliases.add(_normal(f'{suffix.strip()} {prefix.strip()}'))
+    else:
+        rev = re.match(r'^(.+?)\s+(lower|upper|east|west|north|south|middle|proper|central)$', base, re.IGNORECASE)
+        if rev:
+            aliases.add(_normal(f'{rev.group(2)} {rev.group(1)}'))
+    norm_base = _normal(base)
+    if norm_base == 'aurora hill proper':
+        aliases.add('aurora hill')
+    elif norm_base == 'session road area':
+        aliases.add('session road')
+    elif norm_base == 'legarda burnham kisad':
+        aliases.update({'burnham', 'burnham park', 'legarda', 'kisad'})
+    elif norm_base == 'mines view park':
+        aliases.add('mines view')
     return {alias for alias in aliases if len(alias) >= 3}
 
 
@@ -513,8 +541,8 @@ class LocalKnowledgeViews:
             if location is None:
                 return self._reply(
                     'Location sharing is currently off, so SANDIG cannot measure which evacuation area is closest to you.\n\n'
-                    '- Click **Location** below the chat box → **Check my device location** and ask again, or\n'
-                    '- Ask by barangay name (for example, *"Where is the nearest evacuation area in Irisan?"* or *"Evacuation center in Camp 7"*).\n\n'
+                    '- Click the **Location** toggle below the chat box to turn it on and ask again, or\n'
+                    '- Tell SANDIG your Baguio barangay (for example, *"Where is the nearest evacuation area in Irisan?"* or *"I am located in Camp 7"*).\n\n'
                     '### Major Dedicated Evacuation Centers in Baguio City\n'
                     '- **Lower Rock Quarry Evacuation Center** (Rock Quarry, Lower)\n'
                     '- **Aurora Hill Evacuation Center** (Aurora Hill Proper)\n'
@@ -661,15 +689,19 @@ class LocalKnowledgeViews:
         multi_hazard_filter_request = (
             collective and len(hazards) == 0 and len(classes) == 1 and area_or_hazard_cue and equality and not spatial
         )
+        self_location_statement = bool(_SELF_LOCATION_STATEMENT.search(text)) and not re.search(
+            r'\b(?:weather|temperature|rain|storm|typhoon|forecast|panahon|ulan|bagyo)\b',
+            text,
+        )
         profile_request = bool(re.search(
             r'\b(?:risk|risks|category|hazard|hazards|profile|worksheet|assessment|panganib|'
             r'info|information|details|about|tell|summary|population|barangay|brgy|compare|impormasyon|tungkol)\b',
             text,
-        )) or bool(hazards)
+        )) or bool(hazards) or self_location_statement
         # Displaying a fixed image does not require opening an unrelated XLSX.
         wants_profile_with_map = bool(re.search(r'\b(?:risk|risks|category|profile|worksheet|assessment|panganib)\b', text))
         worksheet = self._worksheet() if not document_request and (
-            current_location_request or filter_request or multi_hazard_filter_request
+            current_location_request or self_location_statement or filter_request or multi_hazard_filter_request
             or (profile_request and (not map_request or wants_profile_with_map))
         ) else None
         if worksheet:
@@ -680,12 +712,87 @@ class LocalKnowledgeViews:
             named = [record for record in named if not any(
                 other is not record and _contains(_normal(other['name']), _normal(record['name']))
                 and len(other['name']) > len(record['name']) for other in named)]
+            if self_location_statement and named:
+                target_rec = named[0]
+                selected_hazards = hazards or [hazard for hazard in HAZARDS if hazard.primary]
+                citations = [self._citation(spec, target_rec)]
+                results = [self._item(spec, target_rec, hazard, 1) for hazard in selected_hazards]
+                flds = target_rec['fields']
+                risk_table = [
+                    '| Hazard Category | Provisional Rating |',
+                    '| --- | --- |',
+                    *[f'| {h.column} | **{flds.get(h.column, "Not assessed")}** |' for h in selected_hazards],
+                ]
+                answer_lines = [
+                    f'### {target_rec["name"]} — Hazard Profile & Nearest Evacuation Areas',
+                    '\n'.join(risk_table),
+                ]
+                meta_bullets = []
+                if flds.get('psgc'):
+                    meta_bullets.append(f'- **PSGC Code:** `{flds["psgc"]}`')
+                if flds.get('population'):
+                    pop_raw = flds['population']
+                    pop_fmt = f'{int(pop_raw):,}' if pop_raw.isdigit() else pop_raw
+                    meta_bullets.append(f'- **2020 Population:** {pop_fmt}')
+                if flds.get('hydromet_exposure'):
+                    meta_bullets.append(f'- **Hydromet Exposure (Table 5):** {flds["hydromet_exposure"]}')
+                if flds.get('Fault proximity') and not flds['Fault proximity'].lower().startswith(('not assessed', 'needs validation')):
+                    meta_bullets.append(f'- **Fault Reference:** {flds["Fault proximity"]}')
+                if flds.get('facilities'):
+                    meta_bullets.append(f'- **Density & Facilities:** {flds["facilities"]}')
+                if meta_bullets:
+                    answer_lines.append('### Planning Context\n' + '\n'.join(meta_bullets))
+
+                # Also attach nearest official evacuation centers for this barangay!
+                geo = next(
+                    (g for g in load_baguio_geometries() if flds.get('psgc') and g['psgc'] == flds['psgc']),
+                    None,
+                )
+                if geo is not None and load_evacuation_areas():
+                    lat, lon = geo['centroid']
+                    nearest, major = nearest_evacuation_areas(lat, lon, limit=5, preferred_psgc=geo['psgc'])
+                    if nearest:
+                        evac_rows = [
+                            f'| **{c["name"]}** | {c["barangay"]} | {"Major Dedicated" if c["tier"] == "major" else "CSWDO Temporary"} | {self._format_distance(c["distance_meters"], c["same_barangay"])} |'
+                            for c in nearest
+                        ]
+                        evac_table = '\n'.join([
+                            '| Evacuation Area | Barangay | Type | Approx. Distance |',
+                            '| --- | --- | --- | --- |',
+                            *evac_rows,
+                        ])
+                        evac_notes = [
+                            f'- **Local Barangay Site:** **{target_rec["name"]} Barangay Covered Court** (LDRRM Plan p. 31).',
+                        ]
+                        if major and all(c['id'] != major['id'] for c in nearest):
+                            evac_notes.append(
+                                f'- **Nearest Major Dedicated Center:** **{major["name"]}** ({major["barangay"]}, {self._format_distance(major["distance_meters"], major["same_barangay"])}).'
+                            )
+                        answer_lines.append(
+                            f'### Nearest Evacuation Areas in / near {target_rec["name"]}\n\n'
+                            + evac_table + '\n\n' + '\n'.join(evac_notes)
+                        )
+                        citations.append(self._evacuation_citation())
+
+                answer_lines.append(
+                    '*Provisional planning ratings and LDRRM Plan Table 1.14 inventory; confirm active shelters with Baguio CDRRMO / CSWDO during an emergency.*'
+                )
+                return self._reply('\n\n'.join(answer_lines), results=results, citations=citations, maps=maps)
+            if self_location_statement and not named and not hazards and not current_location_request:
+                return self._reply(
+                    'SANDIG’s 129-barangay hazard profiles and 67-site evacuation area directory currently cover **Baguio City** only.\n\n'
+                    '- If you are in Baguio City, name your barangay (for example, *"I am located in Irisan"*, *"I am located in Camp 7"*, or *"I am located in Aurora Hill"*); or\n'
+                    '- Click the **Location** toggle below the chat box to detect your Baguio barangay automatically.',
+                    maps=maps,
+                    response_type='general_information',
+                    evidence_status='insufficient_evidence',
+                )
             if current_location_request and not named:
                 if location is None:
                     return self._reply(
                         'Location sharing is currently off (or browser permission was not granted), so SANDIG cannot detect which Baguio City barangay you are in.\n\n'
-                        '- Open **Location tools** below the chat box and click **Use my device location** (or allow browser location when prompted), then ask again; or\n'
-                        '- Name your Baguio City barangay directly (for example, *"What is the hazard profile of Irisan?"* or *"Risk category in Camp 7"*).',
+                        '- Click the **Location** toggle below the chat box to turn it on and ask again; or\n'
+                        '- Name your Baguio City barangay directly (for example, *"I am located in Irisan"* or *"Risk category in Camp 7"*).',
                         maps=maps,
                     )
                 loc_match = locate_baguio_barangay(
