@@ -93,7 +93,12 @@ def setup(skip_models=False):
     current = read_env(ROOT / '.env')
     php_settings = read_env(ROOT / 'main/.env')
     token = current.get('SANDIG_SERVICE_TOKEN') or php_settings.get('SANDIG_SERVICE_TOKEN') or secrets.token_hex(32)
-    update_env(ROOT / '.env', {'SANDIG_SERVICE_TOKEN': token})
+    updates = {'SANDIG_SERVICE_TOKEN': token}
+    if (current.get('SANDIG_KNOWLEDGE_MANIFEST') == 'backend/source-downloads/manifest.json'
+            and not (ROOT / 'backend/source-downloads/manifest.json').is_file()
+            and (ROOT / 'backend/data/source-downloads/manifest.json').is_file()):
+        updates['SANDIG_KNOWLEDGE_MANIFEST'] = 'backend/data/source-downloads/manifest.json'
+    update_env(ROOT / '.env', updates)
     db_path = ROOT / 'main/database/database.sqlite'
     db_path.touch(exist_ok=True)
     update_env(ROOT / 'main/.env', {
@@ -123,10 +128,10 @@ def setup(skip_models=False):
         raise RuntimeError('App installed. Open the Ollama app (or run ollama serve), then rerun setup.') from error
     for model in [env.get('SANDIG_EMBEDDING_MODEL', 'qwen3-embedding:0.6b'), env.get('SANDIG_CHAT_MODEL', 'qwen2.5:3b')]:
         pull_model(model, base_url)
-    manifest = configured_path(env, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/source-downloads/manifest.json')
+    manifest = configured_path(env, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/data/source-downloads/manifest.json')
     if not manifest.is_file():
-        raise RuntimeError('Knowledge manifest missing. Restore backend/source-downloads/ from the repository or correct SANDIG_KNOWLEDGE_MANIFEST, then rerun setup.')
-    run([python_path(), '-m', 'sandig.local_rag', 'ingest'])
+        raise RuntimeError('Knowledge manifest missing. Restore backend/data/source-downloads/ from the repository or correct SANDIG_KNOWLEDGE_MANIFEST, then rerun setup.')
+    run([python_path(), '-m', 'sandig.rag_local', 'ingest'])
     print('\nSetup complete. Run: python scripts/sandig.py doctor\nThen: python scripts/sandig.py start')
     return 0
 

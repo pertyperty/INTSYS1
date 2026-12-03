@@ -1,0 +1,464 @@
+{
+  "entries": [
+    {
+      "id": "go-bag-documents-cash",
+      "prompts": [
+        "What important documents should I pack in a go-bag?",
+        "How should I store documents and cash in an emergency kit?",
+        "Anong mahahalagang dokumento ang ilalagay sa go-bag?",
+        "Paano itago ang dokumento at pera sa emergency kit?"
+      ],
+      "answers": {
+        "en": "Pack copies of important family documents—such as identification, insurance policies, and bank account records—inside a portable waterproof container, along with cash and small change in case electronic payments or ATMs are down. This is general preparedness guidance.",
+        "fil": "Maglagay ng kopya ng mahahalagang dokumento ng pamilya—tulad ng ID, insurance policies, at bank account records—sa loob ng madaling bitbiting waterproof na lalagyan, kasama ang cash at barya sakaling hindi gumana ang ATM o electronic payment. Pangkalahatang gabay ito sa paghahanda."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
+          "publisher": "FEMA Ready Campaign",
+          "section": "Additional Items to Consider",
+          "page": 1,
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf",
+          "archive_path": "dictionary/ref_ready_supply_kit_checklist.pdf",
+          "archive_sha256": "008baa92f414aaf695d77e2255d91e5fb43504cd809271aefd59b13d7c2493fe"
+        }
+      ]
+    },
+    {
+      "id": "go-bag-medical-hygiene",
+      "prompts": [
+        "What medical and hygiene items should I pack in a go-bag?",
+        "What sanitation supplies belong in an emergency kit?",
+        "Anong gamot at hygiene items ang dapat nasa go-bag?",
+        "Mga gamit pangkalinisan sa emergency kit"
+      ],
+      "answers": {
+        "en": "Include a first-aid kit, prescription medications and spare glasses, dust masks to filter contaminated air, moist towelettes, garbage bags and plastic ties for personal sanitation, feminine supplies, personal hygiene items, and hand sanitizer. Review your kit regularly and replace expired medications or supplies.",
+        "fil": "Maghanda ng first-aid kit, mga iniresetang gamot at ekstrang salamin, dust mask para sa maruming hangin, moist towelettes, garbage bags at plastic ties para sa sanitasyon, feminine supplies, personal hygiene items, at hand sanitizer. Regular na suriin ang kit at palitan ang mga expired na gamot o gamit."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
+          "publisher": "FEMA Ready Campaign",
+          "section": "Basic and Additional Emergency Supply Kit Items",
+          "page": 1,
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf",
+          "archive_path": "dictionary/ref_ready_supply_kit_checklist.pdf",
+          "archive_sha256": "008baa92f414aaf695d77e2255d91e5fb43504cd809271aefd59b13d7c2493fe"
+        }
+      ]
+    },
+    {
+      "id": "go-bag-family-kids-pets",
+      "prompts": [
+        "What should I pack in an emergency kit for babies, kids, and pets?",
+        "How do I prepare a go-bag for pets?",
+        "Emergency supplies for infants and children",
+        "Ano ang ilalagay sa go-bag para sa sanggol, bata, at alagang hayop?",
+        "Paano maghanda ng emergency kit para sa alagang hayop?"
+      ],
+      "answers": {
+        "en": "Adapt your household emergency kit for everyone's needs: pack infant formula and diapers for babies; books, games, puzzles, or quiet activities for children; and pet food, drinking water, and basic supplies for pets. Also consider keeping a full kit at home and smaller portable kits for work or your vehicle.",
+        "fil": "Iangkop ang emergency kit sa pangangailangan ng lahat: maghanda ng gatas at diaper para sa sanggol; libro, laruan, o puzzle para sa mga bata; at pagkain, inuming tubig, at gamit para sa mga alagang hayop. Mainam ding magkaroon ng kumpletong kit sa bahay at mas maliliit na portable kit sa trabaho o sasakyan."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
+          "publisher": "FEMA Ready Campaign",
+          "section": "Additional Items to Consider",
+          "page": 1,
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf",
+          "archive_path": "dictionary/ref_ready_supply_kit_checklist.pdf",
+          "archive_sha256": "008baa92f414aaf695d77e2255d91e5fb43504cd809271aefd59b13d7c2493fe"
+        }
+      ]
+    },
+    {
+      "id": "go-bag-tools-clothing",
+      "prompts": [
+        "What tools and clothing should I pack in an emergency kit?",
+        "Why do I need a wrench or plastic sheeting in a go-bag?",
+        "Anong mga kasangkapan at damit ang dapat nasa emergency kit?",
+        "Mga damit at tools para sa go-bag"
+      ],
+      "answers": {
+        "en": "Recommended tools and gear include a non-sparking wrench or pliers to turn off utilities, a manual can opener for canned food, plastic sheeting and duct tape for sheltering in place, local maps, waterproof matches, a fire extinguisher, a sleeping bag or warm blanket per person, and a complete change of clothes including a long-sleeved shirt, long pants, and sturdy shoes.",
+        "fil": "Kabilang sa mga inirerekomendang kasangkapan at damit ang non-sparking wrench o pliers para sa pagsasara ng mga linya ng tubig o gas, can opener para sa de-lata, plastic sheeting at duct tape para sa shelter-in-place, lokal na mapa, posporo sa waterproof na lalagyan, fire extinguisher, kumot o sleeping bag para sa bawat tao, at ekstrang damit kabilang ang long-sleeved shirt, mahabang pantalon, at matibay na sapatos."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Recommended Items to Include in a Basic Emergency Supply Kit",
+          "publisher": "FEMA Ready Campaign",
+          "section": "Basic and Additional Emergency Supply Kit Items",
+          "page": 2,
+          "url": "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf",
+          "archive_path": "dictionary/ref_ready_supply_kit_checklist.pdf",
+          "archive_sha256": "008baa92f414aaf695d77e2255d91e5fb43504cd809271aefd59b13d7c2493fe"
+        }
+      ]
+    },
+    {
+      "id": "earthquake-special-situations",
+      "prompts": [
+        "What should I do during an earthquake if I am in a car?",
+        "What should I do during an earthquake if I am in bed?",
+        "What should I do during an earthquake in a high-rise building?",
+        "Ano ang gagawin kapag lumindol habang nagmamaneho?",
+        "Ano ang gagawin kapag lumindol habang nakahiga o nasa mataas na gusali?"
+      ],
+      "answers": {
+        "en": "During earthquake shaking: if in bed, stay there and cover your head and neck with a pillow; if indoors, stay inside until shaking stops and do not run outside; if in a vehicle, pull over in a clear area away from buildings, trees, overpasses, underpasses, or utility wires; if in a high-rise, expect fire alarms and sprinklers and never use elevators; and if near slopes or cliffs, watch for falling rocks and landslides. This is general guidance, not an active alert.",
+        "fil": "Habang umuuga sa lindol: kung nakahiga, manatili sa kama at takpan ang ulo at leeg ng unan; kung nasa loob ng gusali, manatili sa loob hanggang tumigil ang pagyanig at huwag tumakbo palabas; kung nasa sasakyan, huminto sa maluwag na lugar na malayo sa mga gusali, puno, overpass, at kawad ng kuryente; kung nasa mataas na gusali, huwag gumamit ng elevator; at kung malapit sa dalisdis o bangin, mag-ingat sa nahuhulog na bato at landslide. Pangkalahatang gabay ito, hindi aktibong babala."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When an Earthquake Threatens - Survive During",
+          "page": 9,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "earthquake-trapped-guidance",
+      "prompts": [
+        "What should someone do if trapped after an earthquake?",
+        "How do you signal rescuers if trapped under debris?",
+        "Paano hihingi ng tulong kung maipit sa guho pagkatapos ng lindol?",
+        "Ano ang gagawin kung makulong sa guho pagkatapos ng lindol?"
+      ],
+      "answers": {
+        "en": "FEMA advises that if you are trapped after an earthquake, cover your mouth to protect against dust, send a text message if possible, and bang on a pipe or wall or blow a whistle instead of shouting so rescuers can hear you without you inhaling dust. When moving around debris afterward, wear sturdy shoes and work gloves. In a real emergency in the Philippines, call 911 immediately.",
+        "fil": "Ipinapayo ng FEMA na kung maipit pagkatapos ng lindol, takpan ang bibig laban sa alikabok, magpadala ng text message kung maaari, at tumapik sa tubo o pader o gumamit ng pito sa halip na sumigaw upang marinig ng mga rescuer nang hindi nakakalanghap ng alikabok. Magsuot ng matibay na sapatos at guwantes kapag kumikilos malapit sa mga guho. Sa totoong emergency sa Pilipinas, tumawag agad sa 911."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When an Earthquake Threatens - Be Safe After",
+          "page": 9,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "extreme-heat-prepare",
+      "prompts": [
+        "How do I prepare for extreme heat?",
+        "How can I stay cool during a heat wave?",
+        "Extreme heat safety tips",
+        "Paano maghanda sa matinding init?",
+        "Mga gabay sa kaligtasan kapag matindi ang init"
+      ],
+      "answers": {
+        "en": "For extreme heat, identify cool air-conditioned places in your community, keep rooms cooler by covering windows with shades or reflectors, wear loose lightweight light-colored clothing and a wide-brimmed hat outdoors, drink plenty of fluids, avoid strenuous activity, and never leave children, adults, or animals alone inside a parked vehicle. FEMA also warns not to rely solely on electric fans when outdoor temperatures exceed 95°F (35°C) because fans do not lower core body temperature.",
+        "fil": "Sa matinding init, alamin ang mga malamig o air-conditioned na lugar sa komunidad, takpan ang mga bintana ng kurtina o reflector, magsuot ng maluwag at mapusyaw na damit at malapad na sombrero sa labas, uminom ng maraming tubig, iwasan ang mabibigat na gawain, at huwag kailanman mag-iwan ng bata, matanda, o alagang hayop sa loob ng nakaparadang sasakyan. Nagbabala rin ang FEMA na huwag umasa lamang sa electric fan kapag lumampas sa 35°C (95°F) ang init dahil hindi nito napapababa ang temperatura ng katawan."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When Extreme Heat Threatens",
+          "page": 11,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "heat-illness-signs",
+      "prompts": [
+        "What are the signs of heat exhaustion and heat stroke?",
+        "How do you recognize heat cramps and heat stroke?",
+        "Ano ang mga palatandaan ng heat exhaustion at heat stroke?",
+        "Senyales ng heat stroke at ano ang gagawin"
+      ],
+      "answers": {
+        "en": "FEMA outlines three heat-related illnesses: heat cramps (muscle spasms in the stomach, arms, or legs—move to a cooler spot, loosen clothes, sip cool fluids, seek medical care if lasting over an hour); heat exhaustion (heavy sweating, paleness, dizziness, headache, nausea or vomiting, fainting—move to a cool place, loosen clothing, take a cool bath, sip fluids, get medical help if worsening); and heat stroke (extremely high body temperature above 103°F/39.4°C—a medical emergency requiring immediate emergency medical care). This is general guidance, not medical diagnosis.",
+        "fil": "Tinutukoy ng FEMA ang tatlong karamdaman dulot ng init: heat cramps (pananakit o pulikat sa tiyan, braso, o binti—lumipat sa malamig na lugar, uminom ng malamig na inumin, at magpatingin kung tumagal nang higit sa isang oras); heat exhaustion (labis na pagpapawis, pamumutla, pagkahilo, sakit ng ulo, pagduduwal, o pagkahimatay—lumipat sa malamig na lugar, luwagan ang damit, magpalamig, at humingi ng tulong medikal kung lumala); at heat stroke (napakataas na temperatura ng katawan na lagpas 39.4°C/103°F—isang medikal na emergency na kailangan ng agarang tulong medikal). Pangkalahatang gabay ito, hindi medikal na pagsusuri."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When Extreme Heat Threatens - Recognize + Respond",
+          "page": 11,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "flood-home-protection",
+      "prompts": [
+        "How can I protect property and documents before a flood?",
+        "How do I prepare gutters and drains before flooding?",
+        "Paano protektahan ang gamit at dokumento bago bumaha?",
+        "Paano ihanda ang bahay at kanal bago ang baha?"
+      ],
+      "answers": {
+        "en": "Before a flood, move valued items to higher levels, elevate critical utilities, clear debris from drains and gutters, consider sandbags or a backflow valve where appropriate, and keep important documents in a waterproof, fireproof container with password-protected digital copies. This is general preparedness guidance, not a property-specific flood assessment.",
+        "fil": "Bago bumaha, ilipat ang mahahalagang gamit sa mas mataas na palapag, itaas ang mga kritikal na utility kung maaari, linisin ang mga kanal at alulod, gumamit ng sandbag kung kailangan, at itago ang mahahalagang dokumento sa waterproof at fireproof na lalagyan na may password-protected na digital copy. Pangkalahatang gabay ito, hindi pagsusuri ng panganib ng baha sa isang ari-arian."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Flood Threatens - Prepare Now",
+          "page": 13,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "flood-trapped-attic-warning",
+      "prompts": [
+        "Should I climb into a closed attic during a flood?",
+        "What should I do if floodwater rises inside a building?",
+        "Why is it dangerous to drive around flood barriers?",
+        "Puwede bang umakyat sa saradong kisame o attic kapag tumataas ang baha?",
+        "Ano ang gagawin kapag tumataas ang baha sa loob ng gusali?"
+      ],
+      "answers": {
+        "en": "If floodwater rises inside a building, move to higher ground or the highest level—but do NOT climb into a closed attic where rising water could trap you. Outdoors, never drive into underground roads or tunnels or around flood barriers, because just one foot of moving water can sweep away a vehicle and flooded roads may be washed out underneath.",
+        "fil": "Kapag tumataas ang baha sa loob ng gusali, umakyat sa mas mataas na palapag ngunit HUWAG pumasok sa saradong attic o kisame dahil maaari kang ma-trap ng tumataas na tubig. Sa labas, huwag pumasok sa mga underpass o tunnel at huwag lampasan ang mga harang sa kalsadang binabaha dahil kayang tangayin ng isang talampakang umaagos na tubig ang sasakyan."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Flood Threatens - Survive During",
+          "page": 13,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "landslide-during-after",
+      "prompts": [
+        "What should I do during and after a landslide?",
+        "When should I evacuate for a landslide?",
+        "Ano ang gagawin habang at pagkatapos ng landslide?",
+        "Kailan dapat lumikas kapag may banta ng pagguho ng lupa?"
+      ],
+      "answers": {
+        "en": "Monitor slopes for cracks or bulges in pavement or ground, soil pulling away from foundations, broken water lines, or leaning poles, trees, or walls, and evacuate early—especially before nightfall—if signs appear. Watch for flooding afterward because the same storm often triggers both, stay clear of downed power lines, and wait for local authorities to confirm it is safe to return.",
+        "fil": "Bantayan ang mga dalisdis para sa mga bitak o umbok sa lupa o kalsada, paglayo ng lupa sa pundasyon, nabasag na tubo ng tubig, o pagkahilig ng mga poste, puno, o pader, at lumikas nang maaga—lalo na bago dumilim—kapag may palatandaan. Mag-ingat din sa posibleng baha pagkatapos ng landslide, lumayo sa mga naputol na linya ng kuryente, at hintayin ang pahintulot ng lokal na awtoridad bago bumalik."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Landslide Threatens",
+          "page": 17,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "power-outage-prepare",
+      "prompts": [
+        "How do I prepare for a power outage?",
+        "Power outage preparedness checklist",
+        "How do I prepare medical devices for a power outage?",
+        "Paano maghanda sa brownout o pagkawala ng kuryente?",
+        "Paghahanda sa matagalang kawalan ng kuryente"
+      ],
+      "answers": {
+        "en": "To prepare for a power outage, keep a paper copy of your family communication plan, install battery-backed smoke and carbon monoxide alarms, keep phones and backup power banks charged, keep supplies for several days, and keep thermometers in your refrigerator and freezer. If anyone relies on powered medical devices or refrigerated medications, make a backup plan with a doctor in advance.",
+        "fil": "Para maghanda sa pagkawala ng kuryente, magtago ng nakasulat na plano ng komunikasyon ng pamilya, magkabit ng battery-backed na smoke at carbon monoxide alarm, panatilihing naka-charge ang mga telepono at power bank, maghanda ng suplay para sa ilang araw, at maglagay ng thermometer sa refrigerator at freezer. Kung may gumagamit ng de-kuryenteng medical device o gamot na kailangan ng lamig, magplano nang maaga kasama ang doktor."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe From a Power Outage - Prepare Now",
+          "page": 23,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "power-outage-food-generator",
+      "prompts": [
+        "How do I use a generator safely during a power outage?",
+        "How long does food stay cold during a power outage?",
+        "What should I do during a power outage?",
+        "Paano ligtas na gumamit ng generator kapag brownout?",
+        "Gaano katagal ligtas ang pagkain sa refrigerator kapag walang kuryente?"
+      ],
+      "answers": {
+        "en": "During a power outage, use flashlights instead of candles, unplug electronics to protect against power surges, and keep refrigerators and freezers closed—a closed fridge keeps food cold for about 4 hours and a full freezer for about 48 hours; discard refrigerated food held above 40°F (4°C) for more than 4 hours. To prevent deadly carbon monoxide poisoning, run generators, camp stoves, or grills ONLY outdoors at least 20 feet away from windows, doors, or garages.",
+        "fil": "Kapag walang kuryente, gumamit ng flashlight sa halip na kandila, bunutin ang saksakan ng mga appliance laban sa power surge, at panatilihing nakasara ang refrigerator at freezer—tumatagal nang mga 4 na oras ang lamig sa nakasarang fridge at mga 48 oras sa punong freezer; itapon ang pagkaing lumampas sa 4°C (40°F) nang mahigit 4 na oras. Upang maiwasan ang nakamamatay na carbon monoxide poisoning, paandarin ang generator, camp stove, o ihawan sa LABAS LAMANG at hindi bababa sa 20 talampakan ang layo mula sa mga bintana, pinto, o garahe."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe From a Power Outage - Survive During; Be Safe After",
+          "page": 23,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "thunderstorm-lightning-safety",
+      "prompts": [
+        "What should I do during a thunderstorm or lightning?",
+        "How do I stay safe from lightning?",
+        "Thunderstorm safety tips",
+        "Ano ang gagawin kapag may kidlat at kulog?",
+        "Paano makaiwas sa kidlat habang may thunderstorm?"
+      ],
+      "answers": {
+        "en": "When you hear thunder, go indoors immediately into a sturdy building (or a metal hard-top vehicle without touching metal). Indoors, avoid running water and corded landline phones because electricity can travel through plumbing and phone lines, and unplug sensitive electronics before the storm hits. Leave swimming pools or boats immediately, avoid flooded roadways, and watch for downed power lines afterward.",
+        "fil": "Kapag nakarinig ng kulog, pumasok agad sa matibay na gusali (o sa sasakyang may metal na bubong nang hindi humahawak sa metal). Sa loob, iwasan ang umaagos na tubig at corded landline phone dahil maaaring dumaloy ang kuryente sa tubo at linya ng telepono, at bunutin ang mga sensitibong appliance bago lumakas ang bagyo. Umahon agad mula sa tubig o bangka, iwasan ang binabahang daan, at mag-ingat sa naputol na linya ng kuryente pagkatapos."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Thunderstorm Threatens",
+          "page": 25,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "tsunami-signs-safety",
+      "prompts": [
+        "What are the natural warning signs of a tsunami?",
+        "How do I prepare and stay safe from a tsunami?",
+        "Ano ang mga palatandaan ng tsunami?",
+        "Paano maghanda at lumikas kapag may tsunami?"
+      ],
+      "answers": {
+        "en": "Natural tsunami warning signs include a strong or long earthquake, a loud roar from the ocean, or sudden unusual ocean behavior such as water draining rapidly or a rising wall of water. During shaking, Drop, Cover, and Hold On first; once shaking stops, move immediately to high ground or far inland without waiting for an official order. If caught in tsunami water, grab onto something that floats. This is general guidance, not a live tsunami alert.",
+        "fil": "Kabilang sa mga natural na palatandaan ng tsunami ang malakas o matagal na lindol, malakas na ugong mula sa dagat, o biglaang pag-urong o pagtaas ng tubig-dagat. Habang lumilindol, gawin muna ang Drop, Cover, and Hold On; pagtigil ng pagyanig, lumikas agad sa mataas na lugar o malayo sa baybayin nang hindi na naghihintay ng opisyal na babala. Kung abutan ng tubig, kumapit sa anumang lumulutang na bagay. Pangkalahatang gabay ito, hindi live na babala ng tsunami."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Tsunami Threatens",
+          "page": 29,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "volcano-ashfall-prepare",
+      "prompts": [
+        "How do I prepare for a volcanic eruption or ashfall?",
+        "What should I do during volcanic ashfall?",
+        "Ashfall safety tips",
+        "Paano maghanda sa pagsabog ng bulkan at ashfall?",
+        "Ano ang gagawin kapag may ashfall?"
+      ],
+      "answers": {
+        "en": "If a volcano threatens, follow evacuation orders early and avoid downwind areas and river valleys downstream. If sheltering indoors from ashfall, close and seal doors, windows, and vents; outdoors, protect your breathing passages, eyes, and skin from falling ash. Avoid driving in heavy ash because it can clog engines, and do not climb onto an ash-covered roof without proper guidance because ash is heavy and slippery. This is general guidance, not an active volcano alert.",
+        "fil": "Kapag may banta ng pagsabog ng bulkan, sundin nang maaga ang utos ng paglikas at iwasan ang mga lugar na tinutungo ng hangin at mga lambak ng ilog. Kung sumisilong sa loob laban sa ashfall, isara at selyuhan ang mga pinto, bintana, at bentilasyon; sa labas, protektahan ang ilong, mata, at balat laban sa abo. Iwasang magmaneho sa makapal na abo dahil maaari nitong barahan ang makina, at huwag umakyat sa bubong na puno ng abo nang walang sapat na kagamitan dahil madulas at mabigat ito. Pangkalahatang gabay ito, hindi aktibong babala ng bulkan."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Volcano Threatens",
+          "page": 31,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "wildfire-forest-fire-safety",
+      "prompts": [
+        "How do I prepare for a wildfire or forest fire?",
+        "What should I do during and after a forest fire?",
+        "Wildfire smoke and evacuation tips",
+        "Paano maghanda sa sunog sa kagubatan o wildfire?",
+        "Ano ang gagawin kapag may forest fire?"
+      ],
+      "answers": {
+        "en": "To prepare for a wildfire or forest fire, know multiple evacuation routes, pack N95 respirator masks to filter smoke particles along with essential supplies and pet plans, and clear leaves and flammable debris around your home. Evacuate immediately if authorities order it; afterward, wait for official clearance before returning and avoid hot ash, charred trees, and smoldering debris. This is general guidance, not a live fire report.",
+        "fil": "Para maghanda sa wildfire o sunog sa kagubatan, alamin ang iba't ibang ruta ng paglikas, maghanda ng N95 mask laban sa usok kasama ang pangunahing suplay at plano para sa mga alagang hayop, at linisin ang mga tuyong dahon at bagay na madaling magliyab sa paligid ng bahay. Lumikas agad kapag ipinag-utos ng awtoridad; pagkatapos, hintayin ang opisyal na abiso bago bumalik at iwasan ang mainit na abo at umuusok na debris. Pangkalahatang gabay ito, hindi live na ulat ng sunog."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "How to Stay Safe When a Wildfire Threatens",
+          "page": 33,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    },
+    {
+      "id": "disaster-communication-tips",
+      "prompts": [
+        "How should I contact family after a disaster?",
+        "Why should I send text messages instead of calling after a disaster?",
+        "Family emergency communication tips",
+        "Paano makikipag-ugnayan sa pamilya pagkatapos ng sakuna?",
+        "Bakit mas mainam mag-text kaysa tumawag pagkatapos ng sakuna?"
+      ],
+      "answers": {
+        "en": "Phone networks are often busy or disrupted after a disaster, so save voice phone calls for real emergencies. Use text messages or social media to check in with family and friends, and keep a paper copy of your family communication plan including an out-of-area contact person in case local lines fail.",
+        "fil": "Madalas na abala o putol ang linya ng telepono pagkatapos ng sakuna, kaya ilaan ang tawag sa telepono para sa totoong emergency lamang. Gumamit ng text message o social media upang magpaabot ng balita sa pamilya at kaibigan, at magtago ng nakasulat na plano ng komunikasyon kabilang ang contact person sa labas ng inyong lugar."
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Be Prepared for Any Hazard",
+          "publisher": "FEMA",
+          "section": "Earthquake / Flood / Landslide / Tsunami Communication Guidance",
+          "page": 9,
+          "url": "https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf",
+          "archive_path": "dictionary/ref_fema_hazard_info_sheets.pdf",
+          "archive_sha256": "079108e88643fcc37bbcb4e46ce4aa1336b0f59acb4847c271c0ce930f0c79c2"
+        }
+      ]
+    }
+  ]
+}

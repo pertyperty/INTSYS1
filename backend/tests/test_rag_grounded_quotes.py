@@ -6,7 +6,7 @@ import re
 import httpx
 import pytest
 
-from sandig.llmrag_chat import (
+from sandig.llm_rag_chat import (
     GenerationError, RagChatEngine, complete_enumeration, quotation_candidates, quote_query, quote_facets,
     quote_search_phrase, rank_quotation_candidates, source_spans,
 )

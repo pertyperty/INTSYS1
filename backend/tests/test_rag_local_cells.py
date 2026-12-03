@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import openpyxl
 import pytest
 
-from sandig import local_rag
-from sandig.llmrag_api import Citation
-from sandig.local_rag import LocalRagError, LocalRagStore, extract_worksheet, page_chunks
+from sandig import rag_local
+from sandig.llm_rag_api import Citation
+from sandig.rag_local import LocalRagError, LocalRagStore, extract_worksheet, page_chunks
 
 
 @pytest.fixture
@@ -58,7 +58,7 @@ def worksheet_search(tmp_path, monkeypatch):
         key='synthetic-embedding', embed=lambda texts: [[1.0, 0.0]]))
     # Ranking has its own synthetic tests. Keep both retrieved rows here to
     # exercise row matching and per-source read reuse deterministically.
-    monkeypatch.setattr(local_rag, 'rank_local_passages', lambda question, rows, *args: rows)
+    monkeypatch.setattr(rag_local, 'rank_local_passages', lambda question, rows, *args: rows)
     return store, path, note, records
 
 
@@ -75,13 +75,13 @@ def test_cell_collector_preserves_raw_strings_without_changing_index_text(worksh
 
 def test_search_attaches_only_real_row_cells_and_keeps_them_private(worksheet_search, monkeypatch):
     store, _, note, _ = worksheet_search
-    reader, calls = local_rag.extract_worksheet, []
+    reader, calls = rag_local.extract_worksheet, []
 
     def track_read(*args, **kwargs):
         calls.append(args[0])
         return reader(*args, **kwargs)
 
-    monkeypatch.setattr(local_rag, 'extract_worksheet', track_read)
+    monkeypatch.setattr(rag_local, 'extract_worksheet', track_read)
     matches = store.search('What does Needs validation mean in the worksheet?')
     assert len(calls) == 1
     assert matches[0]['source_cells'] == ['North Hill', 'Needs validation', note]
@@ -122,7 +122,7 @@ def test_worksheet_edit_is_rejected_before_retrieval(worksheet_search):
 
 def test_worksheet_edit_during_cell_read_cannot_mix_fresh_cells_and_old_index(worksheet_search, monkeypatch):
     store, path, _, _ = worksheet_search
-    reader = local_rag.extract_worksheet
+    reader = rag_local.extract_worksheet
 
     def mutate_after_read(*args, **kwargs):
         result = reader(*args, **kwargs)
@@ -131,7 +131,7 @@ def test_worksheet_edit_during_cell_read_cannot_mix_fresh_cells_and_old_index(wo
         workbook.save(path)
         return result
 
-    monkeypatch.setattr(local_rag, 'extract_worksheet', mutate_after_read)
+    monkeypatch.setattr(rag_local, 'extract_worksheet', mutate_after_read)
     with pytest.raises(LocalRagError) as error:
         store.search('Needs validation worksheet')
     assert error.value.code == 'index_stale'

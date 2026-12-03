@@ -5,9 +5,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from sandig.external import ExternalInformation
-from sandig.llmrag_api import create_app
-from sandig.llmrag_chat import RagChatEngine
+from sandig.llm_rag_external import ExternalInformation
+from sandig.llm_rag_api import create_app
+from sandig.llm_rag_chat import RagChatEngine
 
 
 TOKEN = 'test-token'

@@ -12,7 +12,7 @@ import httpx
 from psycopg.types.json import Jsonb
 
 from sandig.rag_catalog import ACTIVE, CatalogError, Manifest
-from sandig.ollama_local import LocalModelError, require_local_model
+from sandig.llm_ollama import LocalModelError, require_local_model
 
 
 FILE_LIMIT = 512 * 1024

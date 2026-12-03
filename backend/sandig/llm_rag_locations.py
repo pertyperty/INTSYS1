@@ -24,7 +24,8 @@ class BarangayCatalog(BaseModel):
 
 
 def load_barangays() -> BarangayCatalog:
-    records = Path(__file__).with_name('baguio_barangays.tsv').read_text(encoding='utf-8').splitlines()
+    roster_path = Path(__file__).resolve().parents[1] / 'data' / 'roster_baguio_barangays.tsv'
+    records = roster_path.read_text(encoding='utf-8').splitlines()
     entries = []
     for record in records:
         code, name = record.split('\t')

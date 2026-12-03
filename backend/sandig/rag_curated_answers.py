@@ -8,9 +8,9 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
-from sandig.safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
+from sandig.llm_rag_safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
 
-SOURCE_DOWNLOADS_DIR = Path(__file__).resolve().parents[1] / 'source-downloads'
+SOURCE_DOWNLOADS_DIR = DATA_DIR / 'source-downloads'
 DICTIONARY_DIR = SOURCE_DOWNLOADS_DIR / 'dictionary'
 
 
@@ -31,7 +31,7 @@ class CuratedSource(BaseModel):
     section: str | None = None
     page: int | None = Field(default=None, ge=1)
     publication_date: date | None = None
-    archive_path: str | None = Field(default=None, pattern=r'^dictionary/[a-z0-9-]+\.pdf$')
+    archive_path: str | None = Field(default=None, pattern=r'^dictionary/[a-z0-9_-]+\.pdf$')
     archive_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
 
     def public_citation(self) -> dict:

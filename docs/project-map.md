@@ -14,7 +14,7 @@ Deterministic safety routing runs before generation. The web switch is independe
 
 ## Document RAG in two stages
 
-**Ingestion:** `scripts/sandig.py index` reads the private manifest. `local_rag.py` extracts PDF pages or the XLSX `Barangays` sheet, retains source identifiers and page/row locators, creates 320-word chunks with 60-word overlap within each page or row, obtains local embeddings, and publishes an embedded Chroma index. Source and embedding fingerprints detect changes that require rebuilding.
+**Ingestion:** `scripts/sandig.py index` reads the private manifest. `rag_local.py` extracts PDF pages or the XLSX `Barangays` sheet, retains source identifiers and page/row locators, creates 320-word chunks with 60-word overlap within each page or row, obtains local embeddings, and publishes an embedded Chroma index. Source and embedding fingerprints detect changes that require rebuilding.
 
 **Question answering:** Laravel sends the question to FastAPI. After safety/scope checks, the backend embeds the question, retrieves relevant local passages, and asks the local chat model to answer using those references. Document RAG waits for the complete answer and validates completion/citation markers before exposing it. Generated guidance is labeled **Partially supported**; citation validity does not prove every claim correct. Missing evidence or unavailable components produce a clear limitation, not an invented answer.
 
@@ -27,9 +27,8 @@ The default models are `qwen3-embedding:0.6b` for embeddings and `qwen2.5:3b` fo
 | `scripts/` | Local setup, readiness checks, indexing, and coordinated server startup/shutdown |
 | `backend/sandig/` | FastAPI contract, safety routing, document retrieval, Ollama calls, provider adapters, and retained legacy tools |
 | `backend/tests/` | Synthetic regression fixtures and opt-in integration checks |
-| `backend/data/` | Deterministic emergency routing and safety policy (`safety.json`); not the knowledge corpus |
+| `backend/data/` | Unified tracked data folder: `policy_safety.json`, `roster_baguio_barangays.tsv`, and `source-downloads/` (indexed PDFs, page-text sidecars, XLSX workbook, supplementary national archives, stored Q&A dictionaries `dictionary/dict_*.json` & `ref_*.pdf`, maps, manifest, and provenance) |
 | `main/` | Laravel gateway, Blade/JavaScript interface, session history, settings, and feature tests |
-| `backend/source-downloads/` | Unified tracked knowledge sources: indexed PDFs, page-text sidecars, XLSX workbook, supplementary national archives, stored Q&A dictionaries (`dictionary/`), maps, manifest, and provenance |
 | `private/index/` | Default private embedded Chroma index and state; excluded from Git |
 | `docs/` | Current reference guides and clearly labeled historical records |
 
@@ -41,12 +40,14 @@ The local setup uses **SQLite for Laravel scaffolding and file-backed sessions/c
 | --- | --- |
 | [`scripts/setup.py`](../scripts/setup.py) | Installs dependencies, preserves/synchronizes local credentials, prepares SQLite and file sessions/cache, builds assets, downloads model tags, and indexes the tracked knowledge inputs |
 | [`scripts/sandig.py`](../scripts/sandig.py) | `doctor` checks local prerequisites/index state; `index` rebuilds private knowledge; `start` launches loopback FastAPI and Laravel and stops their process trees on exit |
-| [`local_rag.py`](../backend/sandig/local_rag.py) | Private manifest validation, PDF/XLSX extraction, page/row chunks, embedding fingerprints, Chroma retrieval, source metadata, and readiness status |
-| [`llmrag_api.py`](../backend/sandig/llmrag_api.py) | API authentication and request validation, default `rag` mode, deterministic routing, mode-specific context, chat/stream responses, source catalog, and knowledge status |
-| [`llmrag_chat.py`](../backend/sandig/llmrag_chat.py) | Installed-model listing, Ollama requests, immutable grounding/safety instructions, generation options, citation/completion validation, and optional Local AI generation |
-| [`safety.py`](../backend/sandig/safety.py) and [`safety.json`](../backend/data/safety.json) | Shared language, scope, hazard, and emergency routing rules |
-| [`external.py`](../backend/sandig/external.py) | Optional Brave/Wikipedia search and Local AI weather/earthquake provider adapters |
-| [`locations.py`](../backend/sandig/locations.py) | Barangay roster metadata and name recognition; not a parcel-safety or geographic-boundary model |
+| [`rag_local.py`](../backend/sandig/rag_local.py) | Private manifest validation, PDF/XLSX extraction, page/row chunks, embedding fingerprints, Chroma retrieval, source metadata, and readiness status |
+| [`rag_knowledge_views.py`](../backend/sandig/rag_knowledge_views.py) | Deterministic hazard-map and complete barangay worksheet lookup views |
+| [`llm_rag_api.py`](../backend/sandig/llm_rag_api.py) | API authentication and request validation, default `rag` mode, deterministic routing, mode-specific context, chat/stream responses, source catalog, and knowledge status |
+| [`llm_rag_chat.py`](../backend/sandig/llm_rag_chat.py) | Installed-model listing, Ollama requests, immutable grounding/safety instructions, generation options, citation/completion validation, and optional Local AI generation |
+| [`llm_ollama.py`](../backend/sandig/llm_ollama.py) | Local loopback Ollama URL validation and local-model residency checks |
+| [`llm_rag_safety.py`](../backend/sandig/llm_rag_safety.py) and [`policy_safety.json`](../backend/data/policy_safety.json) | Shared language, scope, hazard, and emergency routing rules |
+| [`llm_rag_external.py`](../backend/sandig/llm_rag_external.py) | Optional Brave/Wikipedia search and Local AI weather/earthquake provider adapters |
+| [`llm_rag_locations.py`](../backend/sandig/llm_rag_locations.py) and [`roster_baguio_barangays.tsv`](../backend/data/roster_baguio_barangays.tsv) | Barangay roster metadata and name recognition; not a parcel-safety or geographic-boundary model |
 | [`ChatController.php`](../main/app/Http/Controllers/ChatController.php) | Server-side API requests, readiness/model loading, stream event validation, citation normalization, and completion under the session lock |
 | [`ConversationStore.php`](../main/app/Services/ConversationStore.php) | Bounded session conversations/preferences and cancelable pending stream tokens; prior turns are forwarded only in Local AI |
 | [`SourceCatalogController.php`](../main/app/Http/Controllers/SourceCatalogController.php) | Read-only knowledge-source metadata and safe source links |
@@ -68,7 +69,7 @@ The reference map and supplied worksheet do not implement a GIS intersection or 
 | --- | --- |
 | `rag_catalog.py`, `rag_index.py`, `rag_chat_evidence.py` | Shared source/embedding types plus the older PostgreSQL publication and retrieval workflow |
 | `rag_source_cli.py`, `rag_operator_wizard.py` | Advanced PostgreSQL source lifecycle tooling; not the private PDF/XLSX importer |
-| `rag_curated_answers.py`, `backend/source-downloads/dictionary/`, `Modelfile` | Reviewed dictionary compatibility/fallback material and optional prompt-authoring aid; dictionary lookup is not document RAG |
-| `llmrag_smoke.py`, `llm_benchmark.py` | Earlier operator probes and model-comparison tooling; old results do not establish current model accuracy or latency |
+| `rag_curated_answers.py`, `backend/data/source-downloads/dictionary/`, `Modelfile` | Reviewed dictionary compatibility/fallback material and optional prompt-authoring aid; dictionary lookup is not document RAG |
+| `llm_rag_smoke.py`, `llm_benchmark.py` | Earlier operator probes and model-comparison tooling; old results do not establish current model accuracy or latency |
 
 See the [historical PostgreSQL ingestion guide](guides/legacy-postgresql-ingestion.md), [historical implementation log](implementation-status.md), and [historical evaluation record](evaluation.md) only when investigating those earlier paths. Current pass counts and real-model observations belong in [validation](validation.md), not in this map.

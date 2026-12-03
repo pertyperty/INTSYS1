@@ -134,7 +134,7 @@ def json_request(url, data=None, timeout=10):
 
 
 def index():
-    return run([python_path(), '-m', 'sandig.local_rag', 'ingest'], check=False).returncode
+    return run([python_path(), '-m', 'sandig.rag_local', 'ingest'], check=False).returncode
 
 
 def doctor():
@@ -154,7 +154,7 @@ def doctor():
     for label, path in [
         ('Laravel dependencies', ROOT / 'main/vendor/autoload.php'),
         ('Built frontend', ROOT / 'main/public/build/manifest.json'),
-        ('Private source manifest', configured_path(env, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/source-downloads/manifest.json')),
+        ('Private source manifest', configured_path(env, 'SANDIG_KNOWLEDGE_MANIFEST', 'backend/data/source-downloads/manifest.json')),
     ]:
         exists = path.is_file()
         print(f'{"OK" if exists else "MISSING"}: {label}')
@@ -191,7 +191,7 @@ def doctor():
                                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
         print(f'{"OK" if dependencies.returncode == 0 else "MISSING/INCOMPATIBLE"}: Python app dependencies')
         failed |= dependencies.returncode != 0
-        result = run([python_path(), '-m', 'sandig.local_rag', 'status'], check=False)
+        result = run([python_path(), '-m', 'sandig.rag_local', 'status'], check=False)
         failed |= result.returncode != 0
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(str(error))
@@ -280,7 +280,7 @@ def start():
     runtime_version(program('php'), 'PHP')
     runtime_version(python_path(), 'Python')
     commands = [
-        ([python_path(), '-m', 'uvicorn', 'sandig.llmrag_api:create_app', '--factory', '--host', '127.0.0.1', '--port', '8001'], ROOT, env),
+        ([python_path(), '-m', 'uvicorn', 'sandig.llm_rag_api:create_app', '--factory', '--host', '127.0.0.1', '--port', '8001'], ROOT, env),
         ([program('php'), 'artisan', 'serve', '--host=127.0.0.1', '--port=8000', '--tries=1', '--no-reload'], ROOT / 'main', php_environment()),
     ]
     children = []

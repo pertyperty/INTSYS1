@@ -6,10 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from sandig.external import ExternalInformation
-from sandig.llmrag_api import ChatRequest, create_app
-from sandig.llmrag_chat import DEFAULT_SYSTEM_PROMPT, RagChatEngine
-from sandig.local_rag import LocalRagError, LocalRagStore, PageText, extract_worksheet, page_chunks, relative_private_file
+from sandig.llm_rag_external import ExternalInformation
+from sandig.llm_rag_api import ChatRequest, create_app
+from sandig.llm_rag_chat import DEFAULT_SYSTEM_PROMPT, RagChatEngine
+from sandig.rag_local import LocalRagError, LocalRagStore, PageText, extract_worksheet, page_chunks, relative_private_file
 
 
 AUTH = {'Authorization': 'Bearer synthetic-test-token'}
@@ -150,9 +150,9 @@ def test_public_source_url_and_verified_retrieval_date_survive_indexing(private_
 
 
 def test_default_knowledge_manifest_is_under_backend_source_downloads(monkeypatch):
-    from sandig.local_rag import ROOT
+    from sandig.rag_local import ROOT
     monkeypatch.delenv('SANDIG_KNOWLEDGE_MANIFEST', raising=False)
-    assert LocalRagStore().manifest_path == ROOT / 'backend/source-downloads/manifest.json'
+    assert LocalRagStore().manifest_path == ROOT / 'backend/data/source-downloads/manifest.json'
 
 
 def test_missing_chroma_collection_reports_unavailable_instead_of_crashing(private_store):
@@ -502,7 +502,7 @@ def test_nonfinite_cached_vector_discards_entire_cache(private_store, monkeypatc
 
 
 def test_failed_atomic_publication_preserves_previous_index(private_store, monkeypatch):
-    from sandig import local_rag
+    from sandig import rag_local
     store, _, _ = private_store
     before = store.state_path.read_bytes()
     previous = json.loads(before)
@@ -512,7 +512,7 @@ def test_failed_atomic_publication_preserves_previous_index(private_store, monke
     def failed_replace(*_args):
         raise OSError('Synthetic atomic-write failure')
 
-    monkeypatch.setattr(local_rag.os, 'replace', failed_replace)
+    monkeypatch.setattr(rag_local.os, 'replace', failed_replace)
     with pytest.raises(LocalRagError, match='no replacement index'):
         store.ingest()
     assert store.state_path.read_bytes() == before
@@ -547,10 +547,10 @@ def test_mid_ingest_manifest_or_model_change_rolls_back_reused_index(private_sto
 
 
 def test_ingestion_progress_counts_batches_without_sensitive_content(private_store, monkeypatch):
-    from sandig import local_rag
+    from sandig import rag_local
     store, _, _ = private_store
     add_synthetic_source(store)
-    monkeypatch.setattr(local_rag, 'EMBED_BATCH', 1)
+    monkeypatch.setattr(rag_local, 'EMBED_BATCH', 1)
     events = []
     result = store.ingest(progress_callback=events.append)
     assert events[0] == {'stage': 'preparing'}
@@ -566,7 +566,7 @@ def test_ingestion_progress_counts_batches_without_sensitive_content(private_sto
 
 
 def test_cli_progress_uses_stderr_and_preserves_json_stdout(monkeypatch, capsys):
-    from sandig import local_rag
+    from sandig import rag_local
     expected = {'status': 'indexed', 'chunk_count': 17, 'reused_chunks': 16, 'embedded_chunks': 1}
 
     class FakeStore:
@@ -580,8 +580,8 @@ def test_cli_progress_uses_stderr_and_preserves_json_stdout(monkeypatch, capsys)
             progress_callback({'stage': 'indexing', 'processed': 17, 'total': 17, 'reused_chunks': 16, 'embedded_chunks': 1})
             return expected
 
-    monkeypatch.setattr(local_rag, 'LocalRagStore', FakeStore)
-    assert local_rag.main(['ingest', '--manifest', 'private-synthetic-manifest.json']) == 0
+    monkeypatch.setattr(rag_local, 'LocalRagStore', FakeStore)
+    assert rag_local.main(['ingest', '--manifest', 'private-synthetic-manifest.json']) == 0
     captured = capsys.readouterr()
     assert json.loads(captured.out) == expected
     assert captured.err.splitlines() == [

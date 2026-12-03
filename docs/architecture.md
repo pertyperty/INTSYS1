@@ -1,6 +1,6 @@
 # SANDIG architecture
 
-**Document RAG is the default.** Laravel owns the browser, sessions and gateway. FastAPI owns safety routing, local retrieval, model-selected quotations and source metadata. The knowledge pack combines supplied references with verified supplementary references. Tracked inputs live in `backend/source-downloads/` and arrive with a clone; each machine builds its untracked index in `private/index/`. This presentation workflow does not require PostgreSQL.
+**Document RAG is the default.** Laravel owns the browser, sessions and gateway. FastAPI owns safety routing, local retrieval, model-selected quotations and source metadata. The knowledge pack combines supplied references with verified supplementary references. Tracked inputs live in `backend/data/source-downloads/` and arrive with a clone; each machine builds its untracked index in `private/index/`. This presentation workflow does not require PostgreSQL.
 
 The default document answer contains exact source spans selected by a local language model, with page or row citations and a copyable search phrase. It does not ask the model to write a general explanatory answer. Static limitations and historical/provisional notices accompany the quotations.
 
@@ -23,7 +23,7 @@ Emergency, current-safety and scope checks run before this path. Fixed map viewi
 
 ### Inputs, extraction and publication
 
-[local_rag.py](../backend/sandig/local_rag.py) validates the manifest, confines source paths to the knowledge folder, and checks optional source-file hashes. The default manifest is `backend/source-downloads/manifest.json`; `SANDIG_KNOWLEDGE_MANIFEST` and `SANDIG_LOCAL_INDEX_DIR` can override the input manifest and index directory. Source metadata includes identity, title, publisher, version, historical/confidential flags, and optional public source URL and verified retrieval date. Those fields preserve attribution; a public URL is not a current-warning feed.
+[rag_local.py](../backend/sandig/rag_local.py) validates the manifest, confines source paths to the knowledge folder, and checks optional source-file hashes. The default manifest is `backend/data/source-downloads/manifest.json`; `SANDIG_KNOWLEDGE_MANIFEST` and `SANDIG_LOCAL_INDEX_DIR` can override the input manifest and index directory. Source metadata includes identity, title, publisher, version, historical/confidential flags, and optional public source URL and verified retrieval date. Those fields preserve attribution; a public URL is not a current-warning feed.
 
 PDF extraction retains one-based **physical PDF page numbers**, which can differ from page numbers printed on the page. A reviewed page-text sidecar can provide reproducible extraction; otherwise pypdf extracts the original PDF. Sidecar text must represent the original page, not an operator-written summary presented as a quotation. Scanned pages may require reviewed OCR.
 
@@ -45,7 +45,7 @@ Named worksheet rows are matched using their identity rather than whichever row 
 
 ### Exact quotation selection
 
-[llmrag_chat.py](../backend/sandig/llmrag_chat.py) first splits the retrieved source passages into deterministic candidates at sentence boundaries where possible. Long sentences use windows of at most 80 words and 1,200 characters with at most 12 words of overlap. Each candidate has an ID tied to its original passage and citation. For a worksheet, retrieval also reads literal text cells from the exact cited row. Only a cell value contained in the indexed passage is eligible; a quote cannot stitch together column labels and multiple cells. The copyable worksheet search phrase must also occur literally within that original cell. Repeated identical candidates are deduplicated. Numeric and lettered list labels do not terminate the preceding sentence. Titles, source notes and application instructions receive no selectable IDs. A second question-aware ranking pass prioritizes topical wording and answer-bearing list structure, then offers at most 6 candidates within 600 source words in a flat ranked prompt.
+[llm_rag_chat.py](../backend/sandig/llm_rag_chat.py) first splits the retrieved source passages into deterministic candidates at sentence boundaries where possible. Long sentences use windows of at most 80 words and 1,200 characters with at most 12 words of overlap. Each candidate has an ID tied to its original passage and citation. For a worksheet, retrieval also reads literal text cells from the exact cited row. Only a cell value contained in the indexed passage is eligible; a quote cannot stitch together column labels and multiple cells. The copyable worksheet search phrase must also occur literally within that original cell. Repeated identical candidates are deduplicated. Numeric and lettered list labels do not terminate the preceding sentence. Titles, source notes and application instructions receive no selectable IDs. A second question-aware ranking pass prioritizes topical wording and answer-bearing list structure, then offers at most 6 candidates within 600 source words in a flat ranked prompt.
 
 The local `qwen2.5:3b` model receives the question and numbered source spans as untrusted reference data. It returns only `{"quote_ids": [...]}`, selecting at most four unique IDs. Direct fact and definition questions use a one-span limit. Explicit definitions offer defining clauses rather than repeated labels; simple counted lists offer complete matching enumerations. For a question with multiple recognized parts, the selector reserves separate explanatory candidates and checks that the selected set covers those parts. It is instructed to select evidence that answers the question, rather than merely repeating a matching topic word, and to return an empty list when no suitable answer exists. Other verified installed local chat models remain selectable; custom style preferences remain subordinate to the source and safety rules.
 
@@ -59,7 +59,7 @@ RAG waits for full validation before emitting successful answer text through NDJ
 
 ## Deterministic companion features and other modes
 
-[knowledge_views.py](../backend/sandig/knowledge_views.py) handles explicit map and worksheet requests before ordinary document RAG. These features are useful source views, and the interface does not describe them as model-generated vector answers.
+[rag_knowledge_views.py](../backend/sandig/rag_knowledge_views.py) handles explicit map and worksheet requests before ordinary document RAG. These features are useful source views, and the interface does not describe them as model-generated vector answers.
 
 | Feature | Actual behavior |
 | --- | --- |

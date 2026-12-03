@@ -4,7 +4,7 @@ import httpx
 import psycopg
 import pytest
 
-from sandig.llmrag_smoke import SmokeFailure, ollama_smoke, postgres_smoke
+from sandig.llm_rag_smoke import SmokeFailure, ollama_smoke, postgres_smoke
 
 
 def test_cpu_smoke_uses_fixed_inputs_and_unloads_models():

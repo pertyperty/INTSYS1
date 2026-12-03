@@ -10,7 +10,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from sandig.local_rag import (
+from sandig.rag_local import (
     DocumentSpec, LocalRagError, LocalRagStore, PageText, extract_worksheet,
     relative_private_file, source_query,
 )

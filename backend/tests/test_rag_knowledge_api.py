@@ -8,11 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from sandig.external import ExternalInformation
-from sandig.llmrag_api import create_app
-from sandig.llmrag_chat import RagChatEngine
-from sandig.local_rag import LocalRagStore
-from sandig.safety import classify
+from sandig.llm_rag_external import ExternalInformation
+from sandig.llm_rag_api import create_app
+from sandig.llm_rag_chat import RagChatEngine
+from sandig.rag_local import LocalRagStore
+from sandig.llm_rag_safety import classify
 
 
 AUTH = {'Authorization': 'Bearer structured-fixture-token'}

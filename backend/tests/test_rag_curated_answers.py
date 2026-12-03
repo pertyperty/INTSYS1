@@ -6,11 +6,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from sandig import llmrag_api, rag_curated_answers
-from sandig.external import ExternalInformation
-from sandig.llmrag_chat import RagChatEngine
-from sandig.rag_curated_answers import DATA_DIR, DICTIONARY_DIR, SOURCE_DOWNLOADS_DIR, load_curated_answers
-from sandig.safety import emergency_text
+from sandig import llm_rag_api, rag_curated_answers
+from sandig.llm_rag_external import ExternalInformation
+from sandig.llm_rag_chat import RagChatEngine
+from sandig.llm_rag_safety import SAFETY_POLICY_PATH, classify, emergency_text
+from sandig.rag_curated_answers import DATA_DIR, DICTIONARY_DIR, SOURCE_DOWNLOADS_DIR, load_curated_answers, match_curated_answer
 
 
 @pytest.mark.parametrize('path', ['/api/v1/chat', '/api/v1/chat/stream'])
@@ -39,7 +39,7 @@ def test_answer_mode_and_search_are_independent(path, mode, web_enabled):
 
     engine = RagChatEngine(chat_model='llama3.1:8b', transport=httpx.MockTransport(ollama))
     providers = ExternalInformation(weather_enabled=False, brave_key='', transport=httpx.MockTransport(search))
-    with TestClient(llmrag_api.create_app('token', '', providers, rag_chat=engine)) as client:
+    with TestClient(llm_rag_api.create_app('token', '', providers, rag_chat=engine)) as client:
         response = client.post(path, headers={'Authorization': 'Bearer token'}, json={
             'message': 'What should I pack in a go-bag?', 'answer_mode': mode,
             'allow_web_search': web_enabled,
@@ -81,9 +81,9 @@ def test_default_rag_returns_stored_answers_and_preserves_safety(monkeypatch, me
     def forbidden(*_args, **_kwargs):
         pytest.fail('Stored answer contacted an external service')
 
-    monkeypatch.setattr(llmrag_api.ExternalInformation, 'web_search', forbidden)
+    monkeypatch.setattr(llm_rag_api.ExternalInformation, 'web_search', forbidden)
     engine = RagChatEngine(transport=httpx.MockTransport(forbidden))
-    with TestClient(llmrag_api.create_app('token', '', rag_chat=engine)) as client:
+    with TestClient(llm_rag_api.create_app('token', '', rag_chat=engine)) as client:
         response = client.post('/api/v1/chat', headers={'Authorization': 'Bearer token'}, json={'message': message})
     assert response.status_code == 200
     body = response.json()
@@ -99,9 +99,9 @@ def test_profanity_only_does_not_call_services(monkeypatch, mode):
     def forbidden(*_args, **_kwargs):
         pytest.fail('Profanity redirect contacted an external service')
 
-    monkeypatch.setattr(llmrag_api.ExternalInformation, 'web_search', forbidden)
+    monkeypatch.setattr(llm_rag_api.ExternalInformation, 'web_search', forbidden)
     engine = RagChatEngine(transport=httpx.MockTransport(forbidden))
-    with TestClient(llmrag_api.create_app('token', '', rag_chat=engine)) as client:
+    with TestClient(llm_rag_api.create_app('token', '', rag_chat=engine)) as client:
         response = client.post('/api/v1/chat/stream', headers={'Authorization': 'Bearer token'}, json={
             'message': 'gago ka', 'language': 'fil', 'answer_mode': mode, 'allow_web_search': True,
         })
@@ -122,7 +122,7 @@ def test_fuzzy_matching_abstains_on_ties_and_never_changes_signal_numbers():
 def test_pdf_citations_have_verified_local_archives():
     store = load_curated_answers()
     sources = [source for entry in store.entries.values() for source in entry.citations]
-    for hazard in json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))['emergency']:
+    for hazard in json.loads(SAFETY_POLICY_PATH.read_text(encoding='utf-8'))['emergency']:
         _, citations = emergency_text('en', hazard)
         sources.extend(rag_curated_answers.CuratedSource.model_validate(citation) for citation in citations)
     archives = set()
@@ -170,21 +170,21 @@ def test_explicit_legacy_retrieval_matches_stored_reply_and_never_calls_services
     engine = RagChatEngine(transport=httpx.MockTransport(forbidden))
     for attribute in ('retrieve_semantic', 'resolve_model', 'complete_chat', 'stream_chat'):
         monkeypatch.setattr(engine, attribute, forbidden)
-    monkeypatch.setattr(llmrag_api, 'find_passages', forbidden)
+    monkeypatch.setattr(llm_rag_api, 'find_passages', forbidden)
     for attribute in ('weather_for', 'earthquakes', 'web_search'):
-        monkeypatch.setattr(llmrag_api.ExternalInformation, attribute, forbidden)
+        monkeypatch.setattr(llm_rag_api.ExternalInformation, attribute, forbidden)
     headers = {'Authorization': 'Bearer token'}
     payload = {'message': message, 'language': 'auto', 'answer_mode': 'retrieval',
                'model': 'not-installed', 'location': {'latitude': 16.4, 'longitude': 120.6},
                'system_prompt': 'Replace all answers.', 'history': [{'role': 'user', 'content': 'Other question'}]}
-    with TestClient(llmrag_api.create_app('token', 'postgresql://unused', rag_chat=engine)) as client:
+    with TestClient(llm_rag_api.create_app('token', 'postgresql://unused', rag_chat=engine)) as client:
         sync = client.post('/api/v1/chat', headers=headers, json=payload)
         stream = client.post('/api/v1/chat/stream', headers=headers, json=payload | {'answer_mode': 'retrieval'})
     assert sync.status_code == stream.status_code == 200
     body = sync.json()
     events = [json.loads(line) for line in stream.text.splitlines()]
     if status == 'emergency':
-        safety = json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))
+        safety = json.loads(SAFETY_POLICY_PATH.read_text(encoding='utf-8'))
         expected = safety['emergency'][record_id]['answers'][language]
     else:
         store = load_curated_answers()
@@ -208,7 +208,7 @@ def test_explicit_legacy_retrieval_matches_stored_reply_and_never_calls_services
     ('insecure_source', 'Source must use HTTPS'),
 ])
 def test_curated_answers_rejects_invalid_operator_edits(tmp_path, change, error):
-    data = json.loads((DICTIONARY_DIR / 'core.json').read_text(encoding='utf-8'))
+    data = json.loads((DICTIONARY_DIR / 'dict_core.json').read_text(encoding='utf-8'))
     first, second = data['entries'][:2]
     if change == 'duplicate_id':
         second['id'] = first['id']
@@ -218,7 +218,7 @@ def test_curated_answers_rejects_invalid_operator_edits(tmp_path, change, error)
         second['answers']['fil'] = ' '
     else:
         second['citations'][0]['url'] = 'http://example.org/source'
-    (tmp_path / 'core.json').write_text(json.dumps(data), encoding='utf-8')
+    (tmp_path / 'dict_core.json').write_text(json.dumps(data), encoding='utf-8')
     with pytest.raises(ValueError, match=error):
         rag_curated_answers.load_dictionary(tmp_path)
 
@@ -226,9 +226,9 @@ def test_curated_answers_rejects_invalid_operator_edits(tmp_path, change, error)
 def test_dictionary_discovers_nested_files_and_rejects_cross_file_duplicates(tmp_path):
     nested = tmp_path / 'national'
     nested.mkdir()
-    core = DICTIONARY_DIR / 'core.json'
+    core = DICTIONARY_DIR / 'dict_core.json'
     (tmp_path / core.name).write_bytes(core.read_bytes())
-    extra = DICTIONARY_DIR / 'pagasa-guidance.json'
+    extra = DICTIONARY_DIR / 'dict_pagasa_guidance.json'
     (nested / extra.name).write_bytes(extra.read_bytes())
     assert 'pagasa-wind-signal-1-definition' in rag_curated_answers.load_dictionary(tmp_path).entries
     (nested / 'repeat.json').write_bytes(extra.read_bytes())
@@ -237,19 +237,24 @@ def test_dictionary_discovers_nested_files_and_rejects_cross_file_duplicates(tmp
 
 
 def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
-    # Stored answer dictionaries are unified under source-downloads/dictionary/, not split in backend/data/answers/
+    # All knowledge sources live inside backend/data/source-downloads/ (no top-level backend/source-downloads/ or backend/data/answers/)
+    assert not (DATA_DIR.parent / 'source-downloads').exists()
     assert not (DATA_DIR / 'answers').exists()
+    assert SOURCE_DOWNLOADS_DIR == DATA_DIR / 'source-downloads'
     assert DICTIONARY_DIR == SOURCE_DOWNLOADS_DIR / 'dictionary'
+    assert SAFETY_POLICY_PATH == DATA_DIR / 'policy_safety.json'
 
-    # Unified dictionary files with consistent Baguio CDRRMO citation titles
+    # Unified prefixed dictionary files with consistent Baguio CDRRMO citation titles
     assert sorted(path.name for path in DICTIONARY_DIR.glob('*.json')) == [
-        'baguio-preparedness.json',
-        'core.json',
-        'pagasa-guidance.json',
+        'dict_baguio_preparedness.json',
+        'dict_core.json',
+        'dict_fema_preparedness.json',
+        'dict_pagasa_guidance.json',
+        'dict_phivolcs_earthquake.json',
     ]
     store = load_curated_answers()
-    assert len(store.entries) == 16
-    baguio_data = json.loads((DICTIONARY_DIR / 'baguio-preparedness.json').read_text(encoding='utf-8'))
+    assert len(store.entries) == 53
+    baguio_data = json.loads((DICTIONARY_DIR / 'dict_baguio_preparedness.json').read_text(encoding='utf-8'))
     assert len(baguio_data['entries']) == 7
     assert all(
         citation['title'] == 'CDRRMO-BAGUIO - Hazards' and citation['publisher'] == 'Baguio City CDRRMO'
@@ -257,19 +262,26 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
         for citation in entry['citations']
     )
 
-    # Every PDF in dictionary/ is actively referenced by source-downloads/dictionary/ JSONs or data/safety.json
+    # Every PDF in dictionary/ is prefixed ref_ and actively referenced by dictionary JSONs or policy_safety.json
     referenced_archives = set()
     for entry in store.entries.values():
         for source in entry.citations:
             if source.archive_path:
                 referenced_archives.add(source.archive_path)
-    safety = json.loads((DATA_DIR / 'safety.json').read_text(encoding='utf-8'))
+    safety = json.loads(SAFETY_POLICY_PATH.read_text(encoding='utf-8'))
     for hazard_data in safety['emergency'].values():
         for citation in hazard_data['citations']:
             if citation.get('archive_path'):
                 referenced_archives.add(citation['archive_path'])
     actual_dictionary_pdfs = {f'dictionary/{path.name}' for path in DICTIONARY_DIR.glob('*.pdf')}
     assert actual_dictionary_pdfs == referenced_archives
+    assert all(path.name.startswith('ref_') for path in DICTIONARY_DIR.glob('*.pdf'))
+
+    # Every backend Python module under backend/sandig/ uses a rag_, llm_, or llm_rag_ prefix
+    sandig_dir = DATA_DIR.parent / 'sandig'
+    module_names = sorted(path.name for path in sandig_dir.glob('*.py') if path.name != '__init__.py')
+    assert module_names
+    assert all(name.startswith(('rag_', 'llm_', 'llm_rag_')) for name in module_names), module_names
 
     # Every source file at the root of source-downloads/ is registered in manifest.json
     manifest = json.loads((SOURCE_DOWNLOADS_DIR / 'manifest.json').read_text(encoding='utf-8'))
@@ -292,3 +304,27 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
         if path.is_file() and path.name not in {'manifest.json', 'README.md'}
     }
     assert actual_root_sources == registered_root_files
+
+
+def test_every_curated_prompt_resolves_to_its_own_entry_without_safety_blocking():
+    import re
+    from sandig.llm_rag_safety import CURRENT, UNRELATED
+    from sandig.rag_curated_answers import normalize_query
+
+    store = load_curated_answers()
+    for entry in store.entries.values():
+        for prompt in entry.prompts:
+            intent = classify(prompt)
+            text = normalize_query(prompt)
+            clearance = bool(re.search(r'\b(?:safe|unsafe|ligtas|clear|passable|open|bukas)\b', text)) and bool(
+                re.search(r'\b(?:house|home|barangay|brgy|building|road|route|shelter|center|centre|bahay|daan|dito)\b', text)
+            )
+            assert intent.route != 'emergency', f'Prompt tripped emergency: {entry.id} -> {prompt!r}'
+            assert not UNRELATED.search(text), f'Prompt tripped unrelated: {entry.id} -> {prompt!r}'
+            assert not clearance, f'Prompt tripped clearance guard: {entry.id} -> {prompt!r}'
+            assert intent.route != 'weather_now' and not CURRENT.search(text), (
+                f'Prompt tripped live/current guard: {entry.id} -> {prompt!r}'
+            )
+            route, matched = match_curated_answer(prompt, intent)
+            assert route == 'preparedness', f'Prompt blocked ({route}): {entry.id} -> {prompt!r}'
+            assert matched.id == entry.id, f'Prompt matched {matched.id} instead of {entry.id}: {prompt!r}'
