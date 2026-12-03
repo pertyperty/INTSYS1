@@ -10,7 +10,12 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from sandig.llm_rag_locations import locate_baguio_barangay
+from sandig.llm_rag_locations import (
+    load_baguio_geometries,
+    load_evacuation_areas,
+    locate_baguio_barangay,
+    nearest_evacuation_areas,
+)
 from sandig.rag_local import (
     DocumentSpec, LocalRagError, LocalRagStore, PageText, extract_worksheet,
     relative_private_file, source_query,
@@ -21,6 +26,14 @@ _LOCATION_REF = re.compile(
     r'what barangay am i in|which barangay am i in|my barangay|this barangay|around me|near me|'
     r'dito|nandito|lugar ko|lokasyon ko|kasalukuyang lokasyon|kinaroroonan ko|sa lugar na ito|anong barangay)\b'
 )
+
+_EVAC_PLACE = re.compile(
+    r'\b(?:evacuation\s+(?:areas?|cent(?:er|re)s?|sites?|shelters?|facilities|facility|locations?|places?|zones?)|'
+    r'evac\s+(?:areas?|cent(?:er|re)s?|sites?)|'
+    r'(?:nearest|closest|pinakamalapit)\s+(?:evacuation|shelter|likasan)|'
+    r'likasan)\b'
+)
+_EVAC_NEAREST_CUE = re.compile(r'\b(?:nearest|closest|near me|around me|around here|here|my location|current location|pinakamalapit|malapit|dito|nandito)\b')
 
 
 MAX_RESULTS = 129
@@ -380,13 +393,209 @@ class LocalKnowledgeViews:
 
     @staticmethod
     def _reply(answer: str, *, results: list[dict] | None = None,
-               citations: list[dict] | None = None, maps: list[dict] | None = None) -> dict:
+               citations: list[dict] | None = None, maps: list[dict] | None = None,
+               response_type: str | None = None, evidence_status: str | None = None) -> dict:
         results, citations, maps = results or [], citations or [], maps or []
         return {'answer': answer, 'language': 'en',
-                'response_type': 'hazard_assessment' if results else 'general_information',
-                'evidence_status': 'partially_supported' if results or maps else 'insufficient_evidence',
+                'response_type': response_type or ('hazard_assessment' if results else 'general_information'),
+                'evidence_status': evidence_status or ('partially_supported' if results or maps or citations else 'insufficient_evidence'),
                 'citations': citations, 'web_search_used': False, 'checked_at': None, 'model': None,
                 'maps': maps, 'worksheet_results': results}
+
+    def _evacuation_citation(self) -> dict:
+        try:
+            docs = self.store.manifest().documents
+        except LocalRagError:
+            docs = []
+        ldrrm = next((d for d in docs if d.source_id == 'baguio-ldrrm-plan'), None)
+        if ldrrm is not None:
+            return {
+                'kind': 'indexed_document',
+                'source_id': ldrrm.source_id,
+                'version': ldrrm.version,
+                'title': ldrrm.title,
+                'publisher': ldrrm.publisher,
+                'url': None,
+                'page': 31,
+                'section': 'Section 4 & Table 1.14 — Evacuation Centers (as of December 2022)',
+                'publication_date': ldrrm.publication_date,
+                'observed_at': None,
+                'passage': (
+                    'The city has two (2) major evacuation centers located at Lower Rock Quarry and Aurora Hill Barangay. '
+                    'The CSWDO also identified 65 schools and facilities as temporary evacuation areas, plus all barangay covered courts.'
+                ),
+                'historical': ldrrm.historical,
+                'confidential': ldrrm.confidential,
+                'source_type': 'document',
+                'verification_status': ldrrm.verification_status,
+                'source_note': ldrrm.description,
+            }
+        return {
+            'kind': 'curated_guidance',
+            'title': 'Baguio Local Disaster Risk Reduction and Management Plan 2023-2025',
+            'publisher': 'City Government of Baguio / CDRRMC & CSWDO',
+            'url': 'https://www.cdrrmo.baguio.gov.ph/',
+            'page': 31,
+            'section': 'Section 4 & Table 1.14 — Evacuation Centers (as of December 2022)',
+        }
+
+    @staticmethod
+    def _format_distance(meters: float, same_barangay: bool) -> str:
+        if same_barangay:
+            return 'In barangay'
+        if meters < 1000:
+            return f'~{int(round(meters / 10.0) * 10):,} m'
+        return f'~{meters / 1000:.2f} km'
+
+    @staticmethod
+    def _geo_aliases(name: str) -> set[str]:
+        aliases = _aliases(name)
+        if ',' in name:
+            prefix, _, suffix = name.partition(',')
+            if suffix.strip():
+                aliases.add(_normal(f'{suffix.strip()} {prefix.strip()}'))
+        if name == 'Aurora Hill Proper':
+            aliases.add('aurora hill')
+        elif name == 'Session Road Area':
+            aliases.add('session road')
+        elif name == 'Legarda-Burnham-Kisad':
+            aliases.update({'burnham', 'burnham park', 'legarda', 'kisad'})
+        elif name == 'Kabayanihan':
+            aliases.add('session road')
+        return {a for a in aliases if len(a) >= 3}
+
+    def _evacuation_reply(self, text: str, location, maps: list[dict]) -> dict | None:
+        centers = load_evacuation_areas()
+        if not centers:
+            return None
+        citation = self._evacuation_citation()
+        geometries = load_baguio_geometries()
+
+        # Check if user named a specific Baguio barangay (e.g. "nearest evacuation area in Irisan")
+        matched_geos = [g for g in geometries if any(_contains(text, alias) for alias in self._geo_aliases(g['name']))]
+        matched_geos = [
+            g for g in matched_geos
+            if not any(
+                other is not g and _contains(_normal(other['name']), _normal(g['name'])) and len(other['name']) > len(g['name'])
+                for other in matched_geos
+            )
+        ]
+
+        if matched_geos:
+            target = matched_geos[0]
+            lat, lon = target['centroid']
+            nearest, major = nearest_evacuation_areas(lat, lon, limit=6, preferred_psgc=target['psgc'])
+            rows = [
+                f'| **{c["name"]}** | {c["barangay"]} | {"Major Dedicated" if c["tier"] == "major" else "CSWDO Temporary"} | {self._format_distance(c["distance_meters"], c["same_barangay"])} |'
+                for c in nearest
+            ]
+            table = '\n'.join([
+                '| Evacuation Area | Barangay | Type | Approx. Distance |',
+                '| --- | --- | --- | --- |',
+                *rows,
+            ])
+            parts = [
+                f'### Nearest Evacuation Areas in / near **{target["name"]}**',
+                table,
+                f'- **Local Barangay Site:** **{target["name"]} Barangay Covered Court** (all barangay covered courts are designated local evacuation sites, LDRRM Plan p. 31).',
+            ]
+            if major and all(c['id'] != major['id'] for c in nearest):
+                parts.append(
+                    f'- **Nearest Major Dedicated Center:** **{major["name"]}** ({major["barangay"]}, {self._format_distance(major["distance_meters"], major["same_barangay"])}).'
+                )
+            parts.append(
+                '*Official Baguio LDRRM Plan 2023–2025 (Table 1.14, p. 31) inventory; distances are straight-line estimates from barangay centers. Confirm currently activated shelters with Baguio CDRRMO / CSWDO during an emergency.*'
+            )
+            return self._reply('\n\n'.join(parts), citations=[citation], maps=maps, response_type='preparedness', evidence_status='partially_supported')
+
+        wants_nearest = bool(_EVAC_NEAREST_CUE.search(text))
+        if wants_nearest:
+            if location is None:
+                return self._reply(
+                    'Location sharing is currently off, so SANDIG cannot measure which evacuation area is closest to you.\n\n'
+                    '- Click **Location** below the chat box → **Check my device location** and ask again, or\n'
+                    '- Ask by barangay name (for example, *"Where is the nearest evacuation area in Irisan?"* or *"Evacuation center in Camp 7"*).\n\n'
+                    '### Major Dedicated Evacuation Centers in Baguio City\n'
+                    '- **Lower Rock Quarry Evacuation Center** (Rock Quarry, Lower)\n'
+                    '- **Aurora Hill Evacuation Center** (Aurora Hill Proper)\n'
+                    '- Plus **65 CSWDO Temporary Evacuation Centers** and **all 129 Barangay Covered Courts** (LDRRM Plan Table 1.14, p. 31).',
+                    citations=[citation],
+                    maps=maps,
+                    response_type='preparedness',
+                    evidence_status='partially_supported',
+                )
+            loc_match = locate_baguio_barangay(
+                float(location.latitude),
+                float(location.longitude),
+                float(location.accuracy) if location.accuracy is not None else None,
+            )
+            if not loc_match.inside_baguio or not loc_match.name:
+                km = loc_match.distance_meters / 1000.0
+                return self._reply(
+                    f'Your current device location appears to be **outside Baguio City** (~{km:,.1f} km from Baguio City center). '
+                    'SANDIG’s 67-site evacuation area directory covers **Baguio City** only.\n\n'
+                    'You can still ask for any Baguio barangay by name (for example, *"Where is the nearest evacuation area in Camp 7?"*).',
+                    maps=maps,
+                    response_type='general_information',
+                    evidence_status='insufficient_evidence',
+                )
+            nearest, major = nearest_evacuation_areas(
+                float(location.latitude),
+                float(location.longitude),
+                limit=6,
+                preferred_psgc=loc_match.psgc,
+            )
+            acc_note = (
+                f' · GPS ±{int(round(loc_match.accuracy_meters)):,} m'
+                if loc_match.accuracy_meters is not None and loc_match.accuracy_meters > 0
+                else ''
+            )
+            rows = [
+                f'| **{c["name"]}** | {c["barangay"]} | {"Major Dedicated" if c["tier"] == "major" else "CSWDO Temporary"} | {self._format_distance(c["distance_meters"], c["same_barangay"])} |'
+                for c in nearest
+            ]
+            table = '\n'.join([
+                '| Evacuation Area | Barangay | Type | Approx. Distance |',
+                '| --- | --- | --- | --- |',
+                *rows,
+            ])
+            parts = [
+                f'### Nearest Evacuation Areas to Your Location (**{loc_match.name}**{acc_note})',
+                table,
+                f'- **Local Barangay Site:** **{loc_match.name} Barangay Covered Court** (all barangay covered courts are designated local evacuation sites, LDRRM Plan p. 31).',
+            ]
+            if major and all(c['id'] != major['id'] for c in nearest):
+                parts.append(
+                    f'- **Nearest Major Dedicated Center:** **{major["name"]}** ({major["barangay"]}, {self._format_distance(major["distance_meters"], major["same_barangay"])}).'
+                )
+            parts.append(
+                '*Official Baguio LDRRM Plan 2023–2025 (Table 1.14, p. 31) inventory; distances are straight-line estimates. Confirm currently activated shelters with Baguio CDRRMO / CSWDO during an emergency.*'
+            )
+            return self._reply('\n\n'.join(parts), citations=[citation], maps=maps, response_type='preparedness', evidence_status='partially_supported')
+
+        # General directory request: "Can you provide evacuation areas?" / "List all evacuation centers in Baguio"
+        majors = [c for c in centers if c['tier'] == 'major']
+        temps = [c for c in centers if c['tier'] == 'temporary']
+        major_list = '\n'.join(f'- **{c["name"]}** ({c["barangay"]})' for c in majors)
+        temp_rows = [
+            f'| {idx} | **{c["name"]}** | {c["barangay"]} |'
+            for idx, c in enumerate(temps, 1)
+        ]
+        temp_table = '\n'.join([
+            '| # | CSWDO Temporary Evacuation Center | Barangay |',
+            '| --- | --- | --- |',
+            *temp_rows,
+        ])
+        parts = [
+            '### Baguio City Designated Evacuation Areas (LDRRM Plan Table 1.14)',
+            f'#### 2 Major Dedicated Evacuation Centers\n{major_list}',
+            f'#### 65 CSWDO Temporary Evacuation Centers\n{temp_table}',
+            '#### Additional Designated Local & Alternate Sites\n'
+            '- **All 129 Barangay Covered Courts** (designated local evacuation sites, LDRRM Plan p. 31).\n'
+            '- **CSWDO Alternate Facilities** (Hydromet Contingency Plan Table 12, p. 51): 110 Day Care Centers, 10 Senior Citizens Centers, Kayang Youth Home & Family Resource Center, Youth Auditorium, and CSWDO Conference Hall (Upper Session Road).',
+            '*Tip: Turn **Location** on and ask **"Where is the nearest evacuation area?"**, or ask **"Where is the nearest evacuation area in [Barangay]"** for distance-ranked sites. Always confirm active shelters with Baguio CDRRMO / CSWDO.*',
+        ]
+        return self._reply('\n\n'.join(parts), citations=[citation], maps=maps, response_type='preparedness', evidence_status='partially_supported')
 
     def query(self, question: str, location=None) -> dict | None:
         text = _normal(question)
@@ -412,6 +621,15 @@ class LocalKnowledgeViews:
                     missing_maps += 1
                     continue
                 maps.append({'id': map_id, **{key: details[key] for key in ('title', 'alt', 'note')}})
+
+        if (
+            _EVAC_PLACE.search(text)
+            and not re.search(r'\b(?:family evacuation plan|evacuation plan|how (?:do|to) evacuate|when to evacuate)\b', text)
+            and not re.search(r'\b(?:hospitals?|health cent(?:er|re)s?|fire stations?|eoc|rivers?|faults?|scenarios?|response clusters?)\b', text)
+        ):
+            evac_reply = self._evacuation_reply(text, location, maps)
+            if evac_reply is not None:
+                return evac_reply
 
         # Do not infer an operator such as "at least" or "not Low" as an
         # equality filter. Those questions continue to the ordinary RAG path.

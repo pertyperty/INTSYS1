@@ -281,7 +281,7 @@ def create_app(service_token: str | None = None, database_url: str | None = None
             r'(?:maps?|mapa|images?|pictures?)\b)', r'\1', text,
         )
         clearance = bool(re.search(r'\b(?:safe|unsafe|ligtas|clear|passable|open|bukas)\b', clearance_text)) and (
-            named_place or bool(re.search(r'\b(?:house|home|barangay|brgy|building|road|route|shelter|center|centre|bahay|daan|dito|here)\b', text))
+            named_place or bool(re.search(r'\b(?:houses?|homes?|barangays?|brgy|buildings?|roads?|routes?|shelters?|cent(?:er|re)s?|evacuation\s+(?:areas?|sites?)|bahay|daan|dito|here)\b', text))
         )
         # "current location" / "kasalukuyang lokasyon" refers to where the user is, not a live alert/forecast.
         current_check_text = re.sub(r'\b(?:current\s+location|kasalukuyang\s+(?:lokasyon|lugar))\b', '', text)
