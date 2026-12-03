@@ -10,6 +10,20 @@ const element = (tag, className = '', text = '') => {
     return node;
 };
 
+const riskBadgeClassFor = (value) => {
+    const lower = String(value ?? '').split('(')[0].trim().toLowerCase();
+    if (lower.includes('not classified') || lower.includes('not assessed') || lower.includes('needs validation')) {
+        return 'risk-badge risk-badge-neutral';
+    }
+    if (lower.includes('very high')) return 'risk-badge risk-badge-very-high';
+    if (lower.includes('moderate') && lower.includes('high')) return 'risk-badge risk-badge-moderate-high';
+    if (lower.includes('high')) return 'risk-badge risk-badge-high';
+    if (lower.includes('moderate') || lower.includes('medium')) return 'risk-badge risk-badge-moderate';
+    if (lower.includes('very low')) return 'risk-badge risk-badge-very-low';
+    if (lower.includes('low')) return 'risk-badge risk-badge-low';
+    return 'risk-badge risk-badge-neutral';
+};
+
 const localAssetUrl = (template, id) => template?.startsWith('/') && SOURCE_ID.test(id)
     ? template.replace('asset-placeholder', encodeURIComponent(id)) : null;
 
@@ -49,6 +63,29 @@ const copyButton = (label, text, bindCopyButton) => {
     return button;
 };
 
+export const bindWorksheetFilter = (input) => {
+    if (!input || input.dataset.filterBound === 'true') return;
+    input.dataset.filterBound = 'true';
+    const tableId = input.dataset.worksheetFilter;
+    const table = tableId ? document.getElementById(tableId) : null;
+    const counter = tableId ? document.querySelector(`[data-worksheet-count="${tableId}"]`) : null;
+    if (!table) return;
+    const trList = [...table.querySelectorAll('tbody tr[data-worksheet-row]')];
+    const total = trList.length;
+    input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+        let shown = 0;
+        trList.forEach((tr) => {
+            const match = !query || (tr.dataset.worksheetRow ?? '').includes(query);
+            tr.hidden = !match;
+            if (match) shown++;
+        });
+        if (counter) {
+            counter.textContent = `Showing ${shown} of ${total}`;
+        }
+    });
+};
+
 export const renderKnowledgeEvidence = (container, payload, { prefix, documentTemplate, mapTemplate, bindCopyButton }) => {
     container.replaceChildren();
     const citations = payload.citations ?? [];
@@ -82,39 +119,62 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
     }
 
     if (rows.length) {
-        const section = element('section', 'mt-4 space-y-2');
+        const section = element('section', 'mt-4 space-y-2.5');
         section.setAttribute('aria-label', 'Worksheet results');
-        section.append(element('h3', 'text-sm font-bold text-slate-900', `Worksheet results (${rows.length})`));
-        section.append(element('p', 'text-xs leading-relaxed text-amber-900', 'Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.'));
-        const downloads = element('div', 'flex flex-wrap gap-3 text-xs');
+
+        const headerRow = element('div', 'flex flex-wrap items-center justify-between gap-2');
+        headerRow.append(element('h3', 'text-sm font-bold text-slate-900', `Worksheet results (${rows.length})`));
+        const downloads = element('div', 'flex flex-wrap items-center gap-3 text-xs');
         [...new Set(rows.map(row => row.source_id))].forEach((sourceId) => {
             const cite = citations.find(item => item.source_id === sourceId && item.source_type === 'worksheet');
             const link = documentLink(cite, documentTemplate);
             if (link) downloads.append(link);
         });
-        section.append(downloads);
+        headerRow.append(downloads);
+        section.append(headerRow);
+        section.append(element('p', 'text-xs leading-relaxed text-amber-900', 'Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.'));
+
+        const tableId = `${prefix}-table`;
+        let filterInput = null;
+        if (rows.length > 6) {
+            const filterBar = element('div', 'flex flex-wrap items-center gap-2');
+            filterInput = element('input', 'field w-full max-w-xs');
+            filterInput.type = 'search';
+            filterInput.placeholder = 'Filter barangays...';
+            filterInput.setAttribute('aria-label', 'Filter barangays in this table');
+            filterInput.dataset.worksheetFilter = tableId;
+            const counter = element('span', 'text-xs text-slate-500', `Showing ${rows.length} of ${rows.length}`);
+            counter.dataset.worksheetCount = tableId;
+            filterBar.append(filterInput, counter);
+            section.append(filterBar);
+        }
+
         section.append(element('p', 'text-xs text-slate-500 sm:hidden', 'Scroll the table sideways for all columns, and down for more entries.'));
-        const wrapper = element('div', 'max-h-[36rem] overflow-auto rounded-xl border border-slate-200');
+        const wrapper = element('div', 'max-h-[36rem] overflow-auto rounded-xl border border-slate-200 bg-white');
         wrapper.tabIndex = 0;
         wrapper.setAttribute('role', 'region');
         wrapper.setAttribute('aria-label', 'Worksheet results table; scroll for all entries');
         const table = element('table', 'w-full min-w-[34rem] border-collapse text-left text-xs');
+        table.id = tableId;
         const head = document.createElement('thead');
         const header = element('tr', 'bg-slate-100 text-slate-700');
         ['Barangay', 'Hazard', 'Recorded value and qualifications', 'Reference'].forEach((title) => {
-            const th = element('th', 'px-3 py-2 font-semibold', title);
+            const th = element('th', 'sticky top-0 z-10 border-b border-slate-200 bg-slate-100 px-3 py-2 font-semibold', title);
             th.scope = 'col';
             header.append(th);
         });
         head.append(header);
         const body = element('tbody', 'divide-y divide-slate-200');
         rows.forEach((row) => {
-            const tr = element('tr', 'align-top even:bg-slate-50');
+            const tr = element('tr', 'align-top even:bg-slate-50/80');
+            tr.dataset.worksheetRow = `${row.barangay ?? ''} ${row.hazard ?? ''} ${row.value ?? ''}`.toLowerCase();
             const name = element('th', 'px-3 py-3 font-semibold text-slate-900', row.barangay);
             name.scope = 'row';
             const value = element('td', 'px-3 py-3');
-            value.append(element('p', 'whitespace-pre-wrap font-medium text-slate-900', row.value));
-            if (row.note) value.append(element('p', 'mt-1 whitespace-pre-wrap leading-relaxed text-slate-600', row.note));
+            const valP = element('p', 'whitespace-pre-wrap font-medium text-slate-900');
+            valP.append(element('span', riskBadgeClassFor(row.value), row.value));
+            value.append(valP);
+            if (row.note) value.append(element('p', 'mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600', row.note));
             const reference = element('td', 'whitespace-nowrap px-3 py-3');
             reference.append(citationLink(prefix, row.citation, `Row ${row.row} [${row.citation}]`));
             tr.append(name, element('td', 'px-3 py-3 text-slate-700', row.hazard), value, reference);
@@ -124,6 +184,9 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
         wrapper.append(table);
         section.append(wrapper);
         container.append(section);
+        if (filterInput) {
+            bindWorksheetFilter(filterInput);
+        }
     }
 
     if (maps.length) {

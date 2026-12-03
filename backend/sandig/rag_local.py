@@ -29,6 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sandig.rag_catalog import CatalogError, HttpsUrl, Source
 from sandig.rag_index import OllamaEmbedder
 from sandig.llm_ollama import LocalModelError, require_local_model
+from sandig.rag_pdf import extract_pdf_page_text
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -387,12 +388,39 @@ def page_chunks(pages: list[PageText], *, words: int = CHUNK_WORDS, overlap: int
         raise ValueError('Invalid chunk size or overlap.')
     chunks = []
     for page in pages:
-        tokens = clean_text(page.text).split()
+        cleaned = clean_text(page.text)
+        # Preserve line breaks for pages with Markdown tables (PDF tables),
+        # while keeping flat whitespace normalization for worksheet rows.
+        preserve_lines = page.page is not None and '\n| ' in cleaned
+        if not preserve_lines:
+            flat_tokens = cleaned.split()
+            for start in range(0, len(flat_tokens), words - overlap):
+                excerpt = flat_tokens[start:start + words]
+                if not excerpt:
+                    continue
+                chunks.append({'page': page.page, 'section': page.section, 'passage': ' '.join(excerpt)})
+                if start + words >= len(flat_tokens):
+                    break
+            continue
+        tokens: list[tuple[str, str]] = []
+        lines = cleaned.splitlines()
+        for line_idx, raw_line in enumerate(lines):
+            line_words = raw_line.split()
+            if not line_words:
+                continue
+            for w_idx, word in enumerate(line_words):
+                is_line_end = w_idx == len(line_words) - 1
+                sep = '\n' if (is_line_end and line_idx < len(lines) - 1) else ' '
+                tokens.append((word, sep))
         for start in range(0, len(tokens), words - overlap):
             excerpt = tokens[start:start + words]
             if not excerpt:
                 continue
-            chunks.append({'page': page.page, 'section': page.section, 'passage': ' '.join(excerpt)})
+            rendered = ''.join(
+                word + (sep if idx < len(excerpt) - 1 else '')
+                for idx, (word, sep) in enumerate(excerpt)
+            )
+            chunks.append({'page': page.page, 'section': page.section, 'passage': rendered})
             if start + words >= len(tokens):
                 break
     return chunks
@@ -512,7 +540,7 @@ def extract_document(spec: DocumentSpec, base: Path) -> tuple[list[PageText], in
         if spec.source_type == 'worksheet' and any(page.page is not None for page in pages):
             raise LocalRagError('manifest_invalid', 'Worksheet excerpts require row/section citations, not invented PDF pages.')
     elif reader is not None:
-        pages = [PageText(page=index, text=page.extract_text() or '') for index, page in enumerate(reader.pages, 1)]
+        pages = [PageText(page=index, text=extract_pdf_page_text(page)) for index, page in enumerate(reader.pages, 1)]
     else:
         try:
             text = path.read_text(encoding='utf-8-sig')

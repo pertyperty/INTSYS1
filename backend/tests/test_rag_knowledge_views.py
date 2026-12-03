@@ -268,3 +268,32 @@ def test_manifest_text_source_is_not_a_downloadable_document(views):
     with pytest.raises(LocalRagError) as error:
         views.document_asset('barangay-worksheet')
     assert error.value.code == 'not_found'
+
+
+def test_singular_barangay_filter_range_filter_and_info_profile(views):
+    singular = views.query('Show all barangay thats low risk in landslide')
+    assert [item['barangay'] for item in singular['worksheet_results']] == ['Sample Vale', 'Sample Flats']
+
+    mixed = views.query('Show all barangays with moderate to high risk in landslide')
+    assert [item['barangay'] for item in mixed['worksheet_results']] == ['Sample Plain']
+
+    info = views.query('Tell me about Sample Ridge')
+    assert info is not None
+    assert len(info['worksheet_results']) == 5
+    assert 'Sample Ridge (SR)' in info['answer']
+
+
+def test_real_enriched_barangay_workbook_has_all_129_processed_profiles():
+    manifest_path = Path(__file__).resolve().parents[1] / 'data' / 'source-downloads' / 'manifest.json'
+    real_views = LocalKnowledgeViews(LocalRagStore(manifest_path=manifest_path))
+    low_landslide = real_views.query('Show all barangay thats low risk in landslide')
+    assert low_landslide is not None
+    assert len(low_landslide['worksheet_results']) == 28
+    assert 'of 129 recorded barangays' in low_landslide['answer']
+
+    irisan = real_views.query('Information about Barangay Irisan')
+    assert irisan is not None
+    assert len(irisan['worksheet_results']) == 5
+    assert '1430300050' in irisan['answer']
+    assert '36,562' in irisan['answer']
+    assert 'Irisan Health Center' in irisan['answer']
