@@ -1,0 +1,144 @@
+Introduction
+Water, one of the most common substances known to man has become, through the years, a precious commodity. Water is required in practically all facets of human activities. And the need for water is enormous. It is roughly proportional to the population!
+However, the Philippines is blessed with a large number of rivers, lakes and streams. Thus, the lack of water has never been a real problem. Where an apparent scarcity exists, the difficulty is traceable to the uneven distribution of rainfall necessary to replenish water in rivers, lakes and other bodies of water.
+Paradoxically, it is sometimes excessive abundance of water that spells trouble. Because of the monsoons, the Philippines has a fairly well-defined wet season. In addition, there are other precipitation-producing weather phenomena: tropical cyclones, thunderstorms, the ITCZ, frontal passages, etc.
+Singly by themselves, these can generate large amounts of precipitation. In combination with each other or, in particular, with the monsoon, these phenomena are capable of bringing intense and excessive precipitation. Under certain conditions, a surfeit of rainfall results in a potentially disastrous phenomenon - flood.
+Definition and Nature
+A layman's conception is often an over-simplification. The Manual of Operational Procedures on Flood Forecasting and Warning states:
+"From a strict hydrological sense, flood is defined as a rise, usually brief, in the water level in a stream to a peak from which the water level recedes at a slower rate (UNESCO-WMO 1974). The episodic behavior of a river that may be considered flood is then termed "flood event" (Linsley, 1942) which is described as a flow of water in a stream constituting a distinct progressive rise, culminating in a crest, together with the recession that follows the crest (Linsley, 1942)."
+From the foregoing technical definition, flood simply denotes a progressive abnormal increase in the elevation of the surface level of streamfiow until it reaches a maximum height from which the level slowly drops to what is its normal level. The sequence described all takes place within a certain period of time.
+The definition merely describes a characteristic behavior. It does not include the element of "flooding" or inundation as implied by the popular notion of flood. The technical definition is rather inadequate. Thus, considering the intents and purposes of flood forecasting and warning, the definition seems rather restrictive in its connotation for the public.
+Hence, for operational purposes, the Flood Forecasting Branch, the hydrological service of PAGASA has adopted a more extensive definition.
+Flood is "an abnormal progressive rise in the water level of a stream that may result in the over­flowing by the water of the normal confines of the stream with the subsequent inundation of areas which are not normally submerged".
+The popular or layman's idea of flood is, in the strictest sense, the process of inundation or the coverage by water of areas not normally submerged. Inundation is due to water overflowing from streams and other bodies of water as well as by the accumulation of rainwater by drainage.
+Causes and Types
+FLOOD: CAUSES
+NATURAL
+Meteorological Events
+- an intense and prolonged rainfall spells
+- unusually high coastal and estuarine waters due to storm surges, seiches, etc.
+Seismic Activities
+- tsunamis (seismic sea waves)
+- sinking of land due to earthquakes reduces the elevation of land areas
+- uplifting of lake and river beds from seismic causes sometime results in the overflowing of these bodies of water
+Atronomically-Influenced Phenomena
+- high tides coinciding with the occurrence of heavy rainfall
+ARTIFICIAL
+Blasting
+- causes landslides in the slopes of hills and mountains which may result in the unintentional damming of rivers and streams
+Construction of temporary dams
+- produces an impediment to the flow of a river or stream which then results in an overflow
+Failure of hydraulic and other control structures
+- accidents like the breaking of a dike result in the entry of an enormous quantity of water in a protected area
+Mismanagement of hydraulic structures
+- may necessitate an untimely and sudden release of large amounts of excess water
+Denudation of forest and watershed areas
+- alter the ecological system in a river basin will have an impact on the hydrology of the catchment
+FLOOD: TYPES
+MINOR FLOODING
+- Inundation may or may not be due to overbanking
+- When there is no bank overflow, flooding is simply due to the accumulation of excessive surface run-off in low lying flat areas
+- Floodwaters are usually confined to the flood plain of the river along the channel, on random low-lying areas and depressions in the terrain
+- Floodwater is usually shallow and there may not be a perceptible flow
+MAJOR FLOODING
+- Flooding is caused by the over­flowing of rivers and lakes; by serious breaks in dikes, levees, dams and other protective structures; by uncontrollable releases of impounded water in reservoirs and by the accumulation of excessive runoff
+- Floodwaters cover a wide contiguous area and spread rapidly to adjoining areas of relatively lower elevation
+- Flooding is relatively deep in most parts of the stricken areas
+- There is a highly perceptible current as the flood spreads to other areas
+FLASH FLOOD
+While floods take some time, usually from 12 to 24 hours or even longer, to develop after the occurrence of intense rainfall, there is a particular type which develops after no more than six hours and, frequently, after an even less time. These are what are known as "flash floods".
+Flash floods develop in hilly and mountainous terrains where the slope of the river is rather steep. The rapid development of the flood is due to the extremely short concentration time of the drainage catchment. This means that precipitation falling on a point in the catchment farthest from the river takes only a short time to reach the river channel and become part of streamflow. Thus, the amount of streamflow rapidly increases and, consequently, the rise in water level. When the flow capacity of the stream is exceeded, the channel overflows and the result is a flash flood.
+Cascading Effects
+Floods are among the most destructive calamities man has to cope with. Even the most minor flooding poses some inconveniences. A really big flood can result in millions even billions of pesos of damages to roads and bridges, buildings and other economic infrastructure, in the loss of agricultural crops and livestocks, loss of productivity in industry, commerce and trade. To this is added the incalculable loss of human lives directly attributable to floods as well as the hardship and attendant socioeconomic problems of forced human displacement and the emotional impact on those affected by floods.
+Aside from the direct damages brought by a flood there are also those cascading effects which follow in the wake of the calamity. Among the immediate problems caused by flood are the lack of basic utilities and essential necessities, particularly, food and potable water. Flood also disrupts the sanitary regime in a community. This almost always results in the contamination of the water supply. Thus, in a flood-stricken area an epidemic of gastro-intestinal diseases frequently breaks out. Respiratory ailments due to exposure are also quite common.
+Monitoring and Prediction
+For obviously practical reasons, man has always preferred a riverine environment. Almost always naturally fertile and, therefore, able to provide him with an abundance of his needs, flood plains have always attracted man as a place to settle down. The river or a lake, in addition to being a source of his livelihood, also serves as a convenient means of communications, an avenue for trade and commerce.
+However, a river is not always placid, serenely flowing along. It has its moods. And it changes its moods, quite regularly. When it does, man comes face to face with the phenomenon of the flood.
+But man is also a resourceful creature. Knowing that he cannot prevent the recurrence of floods and because he has to live with it, man has learned to cope. He tried to understand the nature, behavior and the causes of floods.
+In some primitive ways, he had learned to relate the vagaries of the weather to the behavior of the river. In doing so, he established a "forecasting procedure" which has persisted up to our times and which remains practically unchanged.
+Modern flood forecasting is now based on the standard procedure of monitoring and analysing the hydrological and meteorological conditions in a river basin. While the tools and methods of monitoring may have been modernized with the use of sensitive, telemeterized gauging instruments to effect better observation and faster transmission of data, it is still basically an attempt to paint a bread picture of what is currently happening, hydrologically and meteorologically, in a river basin.
+The simple method of associating the weather to the behaviour of the river has given way to the more modern sophisticated analytical methods aided by the computerized flood forecasting models. With further evaluation of the results of the various analysis, hydrologists are able to come up with a prediction of the future state of the river.
+If anything new is added to modern flood forecasting, it is the more extensive reliance of hydrologists on the scientific principles of hydrology rather than on mere intuition.
+Preparation of Flood Forecast
+The preparation, issuance and dissemination of an adequate and timely warning is the ultimate purpose of flood forecasting. Timeliness is an essential requirement for a flood warning. A sufficient lead time enables the ultimate user to take the necessary precautionary countermeasures.
+The hydrological and meteorological conditions in a river basin and the consequent state of its river system is never constant. The behavior of the river itself is the resultant of the interaction of all hydrological processes and conditions in the river basin.
+A flooding situation is not a daily occurrence. However, flood forecasting operations must, of necessity, be a continuous activity. It is carried out from day to day even when the possibility of a flood is highly improbable. This mode of operation enables flood forecasters to pinpoint the beginning of a potential flood-generating situation.
+Like storm bulletins which are issued only during the presence of tropical cyclones, flood forecast and warning bulletins are prepared only when a potential flooding situation is definitely present. They are issued regularly at specified hours of the day for the duration of the flooding period until the flood recedes or when all hazards and dangers associated with the phenomenon are no longer present.
+The prevailing hydrometeorological situation in a given river basin defines the operational environment under which flood forecasting and warning operations are carried out. Conviniently categorized into:
+Normal Situation
+Alert Phase
+Warning Phase
+These operational situations are dependent for their implementation on the behavior and state of the river with respecr to a set of criteria known as flood assessment levels.
+In practice, flood bulletins are issued as soon as the development of a flooding exists. The initital bulletin serves merely to alert the people in the threatened basin to the possibility of a flood. It is never intended to categorically state that there will be flooding but only of the possibility. The initial bulletin is issued as soon as the operational situation passes fro the alert to the warning phase. The transition from one operational status to another is based on the pre-determined criteria.
+A flood forecasting operation consists of the following:
+Monitoring. This requires the collection, at regular interval, of the real-time data on rainfall, water level and other information that affect the hydrological condition of the river basin and the state of the river system. This provides a broad picture of the current situation in a river basin.
+Analysis. The data are analysed and related to other available information such as storm data from radar and satellite observation. The general objective here is to deduce the probable development in the hydrological situation in the river basin in the near future. This part of the operation involves a variety of hydrological analyses as well as the use of flood forecasting models to provide an objective estimate of the fore­cast situation.
+Preparation of the forecast and warning. Upon receipt of the coded messages, they are decoded and each set of observations is plotted in symbols or numbers on weather charts over the respective areas or regions. Observations made over land and sea are plotted on the surface or mean sea level charts which are prepared four times a day. Radiosonde, theodolite, aircraft and satellite wind observations are plotted on upper level charts which are prepared twice daily.
+Dissemination of the flood forecast and warning. Flood forecasts are completed in time for release at regular preset time of issuance. Dissemination is made through dissemi­nating agencies such as the OCD, DSWD, NDCC, and thru the mass media, particularly radio and television.
+There are three categories of flood information intended for the general public. All are issued under the general title of "Flood Bulletin". A distinct series of bulletins is issued for each threatened river basin where the forecasting and warning service is already extended and operational. As already stated, bulletins are issued only when conditions, i.e., there is a potential flooding situation, so warrant their issuance.
+When required, flood bulletins are prepared twice daily. They are completed and readied for issuance and dissemination at 5 a.rn. and 5 p.rn., respectively, when it is deemed early enough to provide vital information for concerned users to take necessary countermeasures before they leave for work in the morning or before they retire at night.
+A series of bulletins for a given affected river basin is ideally initiated by a Flood Outlook. As the category implies, the bulletin merely states the present hydrological situation and alerts the people in a basin to the possibility of a deteriorating condition, e.g., a gradual and continuous rise in the water level.
+Subsequent bulletins could be of any one of the three categories. Normally, for a given affected basin, one bulletin is followed by another of the same in the next higher category depending on the development in the hydrological condition and the forecast situation. Hence, an Outlook is followed by another Outlook or by a Flood Advisory; or by a Flood Warning.
+When the situation had clearly reached its worst such that, at most the condition or, at best, improvement can be expected, subsequent bulletins are of the same or by a next lower category than the proceeding.
+Countermeasures and Mitigations of Flood Damage
+A "Flood Advisory" is a warning that states the imminence of a flood situation. Thus, it also contains suggested necessary actions that may have to be taken by the residents and the community in the threatened basin. An advisory is issued when the hydrological situation deteriorates further. It is also issued when condition is definitely improving but caution is still necessary.
+A "Flood Warning" is issued when a flooding situation is a definite reality at least 24 hours before actual flooding occurs. This category is maintained in succeeding bulletins as long as the affected areas are inundated and the attendant dangers are present. Aside from the forecast, a warning states the necessary precautionary measures and actions residents as well as the affected community must take.
+Flood bulletins are specifically directed to the public. They are intended to apprise the people in the threatened area of the present situation and of the expected development. It suggests the appropriate actions the community may have to take to prevent or mitigate the disastrous effects of a flood.
+As in any kind of disaster, the best countermeasures for flood damage prevention and mitigation are those which are community efforts.
+Floods cannot be prevented. To a large extent, however, they can be controlled effectively. By this is meant keeping the river from overflowing. There are a number of ways of accomplishing this before and during a flood:
+A. Increasing the flow capacity of a river by cleaning the channel of debris, by dredging, by straightening of channels, etc.;
+B. Construction of dikes and levees; and
+C. Sandbagging during floods.
+Individually and collectively, people in a flood-stricken area must take precautionary measures to ensure personnel safety and health:
+A. People, particularly children, should avoid wading in floodwaters.
+B. Where houses are expected to be flooded, people should move to higher places.
+C. Electrically operated appliances should be transferred to upper storeys of buildings.
+D. When electrical fines and outlets will be submerged in floodwater, power should be switched off.
+E. Flood damage mitigation and protection is a concern not only during the disaster. It should be practiced before, during and after the occurrence of a flood.
+Flood Safety Rules
+BEFORE THE FLOOD
+Find out how often your location is likely to be flooded.
+Know the flood warning system in your community and be sure your family knows it.
+Keep informed of daily weather condition.
+Designate an evacuation area for the family and livestock.
+Assign family members instructions and responsibilities according to an evacuation plan.
+Keep a stock of food which requires little cooking and refrigeration; electric power may be interrupted.
+Keep a transistorized radio and flashlight with spare batteries, emergency cooking equipment, candies, matches and first aid kit handy in case of emergency.
+Store supplies and other household effects above expected flood water level.
+Securely anchor weak dwellings and items.
+WHEN WARNED OF FLOOD
+Watch for rapidly rising flood waters.
+Listen to your radio for emergency instructions.
+If you find it necessary to evacuate, move to a safe area before access is cut off by flood waters.
+Store drinking water in containers, water service may be interrupted.
+Move household belongings to upper levels.
+Get livestock to higher ground.
+Turn off electricity at the main switch in the building before evacuating and also lock your house.
+DURING THE FLOOD
+Avoid areas subject to sudden flooding.
+Do not attempt to cross rivers of flowing streams where water is above the knee.
+Beware of water-covered roads and bridges.
+Avoid unnecessary exposure to the elements.
+Do not go swimming or boating in swollen rivers.
+Eat only well-cooked food. Protect leftovers against contamination.
+Drink clean or preferably boiled water ONLY.
+AFTER THE FLOOD
+Re-enter the dwellings with caution using flashlights, not lanterns or torchers. Flammables may be inside.
+Be alert for fire hazards like broken wires.
+Do not eat food and drink water until they have been checked for flood water contamination.
+Report broken utility lines (electricity, water, gas and telephone) to appropriate agencies authorities.
+Do not turn on the main switch or use appliances and other equipment until they have been checked by a competent electrician.
+Consult health authorities for immunization requirements.
+Do not go in disaster areas. Your presence might hamper rescue and other emergency operations.
+Flood are aggravated by factors resulting from the carelessness and indifference of people usually before floods occur.
+THINGS ONE CAN DO TO MITIGATE FLOODS
+Regulate cutting of trees.
+Report illegal loggers and kaingeros.
+Report illegal construction of fishponds and other establishments in waterways.
+Do not throw garbage in esteros and rivers.
+Help clean the neighborhood.
+Support community activities intended to lessen the occurrence of floods.
+Avoid throwing anything like plastic wrappers anywhere which may clog or block the drainage system.
+Socio-Economic Impact of Floods
+It is easy to say, and admittedly, floods have a tremendous socio-economic impact. Its main effect is to retard development. A flood-stricken area must first be restored to normal before any development activity can be carried out. Restoration can take time. The social and emotional trauma inflicted on the people usually have a short-term inhibiting effect on the community's drive. Hence, a little time can elapse before any concerted move for normalization can take place.
+Flood damage is incalculable. Assessment of damage attributable to floods alone is difficult. Floods usually occur in association with other natural destructive phenomena such as tropical cyclones. Except in rare cases such as the Angat River disaster of the late 70's where loss of lives and property is identifiably due to the flood alone, it is difficult to segregate damages caused by a flood and those which resulted from the associated phenomenon. Therefore, precise quantifiable damage is always difficult to estimate. In addition to the directly determinable losses may be added the indirect potential losses. These results from unproductivity in many areas - in business, in trade, in commerce, etc. All these losses can wipe out whatever gains that may have been achieved in economic development.

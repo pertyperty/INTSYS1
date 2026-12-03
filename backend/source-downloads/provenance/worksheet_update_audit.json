@@ -1,0 +1,480 @@
+{
+  "input_file": "Barangay Hazard Risk Assessment (1).xlsx",
+  "input_sha256": "0878e79d880ae324105c44697171a8bbaeef1b6dc371abee6ef4c1abaf6904b9",
+  "review_date": "2026-12-03",
+  "output_file": "Barangay_Hazard_Risk_Assessment_Presentation.xlsx",
+  "rows": 129,
+  "primary_cells": 645,
+  "counts": {
+    "Provided worksheet": 153,
+    "Documented exposure": 47,
+    "Map estimate": 100,
+    "Not assessed": 345
+  },
+  "by_hazard": {
+    "physical_environmental_vulnerability": {
+      "Provided worksheet": 36,
+      "Documented exposure": 0,
+      "Map estimate": 26,
+      "Not assessed": 67
+    },
+    "forest_fire": {
+      "Provided worksheet": 9,
+      "Documented exposure": 0,
+      "Map estimate": 8,
+      "Not assessed": 112
+    },
+    "landslide": {
+      "Provided worksheet": 36,
+      "Documented exposure": 47,
+      "Map estimate": 14,
+      "Not assessed": 32
+    },
+    "sinkhole": {
+      "Provided worksheet": 36,
+      "Documented exposure": 0,
+      "Map estimate": 26,
+      "Not assessed": 67
+    },
+    "seismic": {
+      "Provided worksheet": 36,
+      "Documented exposure": 0,
+      "Map estimate": 26,
+      "Not assessed": 67
+    }
+  },
+  "named_localities_with_applied_map_estimates": 26,
+  "new_map_locations_added": 0,
+  "map_method_sha256": "c568ffb5c572665b54645421d586d33f2fd1fe857550c6f0d6d68e46742741d9",
+  "provided_values_preserved": 153,
+  "supplied_changes": [
+    {
+      "cell": "B2",
+      "barangay": "Abanao-Zandueta-Kayong-Chugum-Otek (AZKCO)",
+      "previous_supplied_value": "Moderate & High Risk",
+      "updated_supplied_value": "Moderate to High Risk"
+    },
+    {
+      "cell": "B23",
+      "barangay": "Brookspoint",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D23",
+      "barangay": "Brookspoint",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E23",
+      "barangay": "Brookspoint",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F23",
+      "barangay": "Brookspoint",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B24",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate to High Risk"
+    },
+    {
+      "cell": "C24",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "D24",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E24",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F24",
+      "barangay": "Cabinet Hill-Teacher's Camp",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High to Very High"
+    },
+    {
+      "cell": "B25",
+      "barangay": "Camdas Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate to High Risk"
+    },
+    {
+      "cell": "D25",
+      "barangay": "Camdas Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low Risk"
+    },
+    {
+      "cell": "E25",
+      "barangay": "Camdas Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "F25",
+      "barangay": "Camdas Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B26",
+      "barangay": "Camp 7",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "C26",
+      "barangay": "Camp 7",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "D26",
+      "barangay": "Camp 7",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low to Very High Risk"
+    },
+    {
+      "cell": "E26",
+      "barangay": "Camp 7",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low to Moderate"
+    },
+    {
+      "cell": "F26",
+      "barangay": "Camp 7",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High to Very High"
+    },
+    {
+      "cell": "B27",
+      "barangay": "Camp 8",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D27",
+      "barangay": "Camp 8",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E27",
+      "barangay": "Camp 8",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F27",
+      "barangay": "Camp 8",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High to Very High"
+    },
+    {
+      "cell": "B28",
+      "barangay": "Camp Allen",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D28",
+      "barangay": "Camp Allen",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low Risk"
+    },
+    {
+      "cell": "E28",
+      "barangay": "Camp Allen",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "F28",
+      "barangay": "Camp Allen",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B29",
+      "barangay": "Campo Filipino",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D29",
+      "barangay": "Campo Filipino",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "E29",
+      "barangay": "Campo Filipino",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High"
+    },
+    {
+      "cell": "F29",
+      "barangay": "Campo Filipino",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B30",
+      "barangay": "City Camp Central",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D30",
+      "barangay": "City Camp Central",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low to Low Risk"
+    },
+    {
+      "cell": "E30",
+      "barangay": "City Camp Central",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "F30",
+      "barangay": "City Camp Central",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High"
+    },
+    {
+      "cell": "B31",
+      "barangay": "City Camp Proper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate to High Risk"
+    },
+    {
+      "cell": "D31",
+      "barangay": "City Camp Proper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E31",
+      "barangay": "City Camp Proper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High"
+    },
+    {
+      "cell": "F31",
+      "barangay": "City Camp Proper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B32",
+      "barangay": "Country Club Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "C32",
+      "barangay": "Country Club Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "D32",
+      "barangay": "Country Club Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low to Very High Risk"
+    },
+    {
+      "cell": "E32",
+      "barangay": "Country Club Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F32",
+      "barangay": "Country Club Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High to Very High"
+    },
+    {
+      "cell": "B33",
+      "barangay": "Cresencia Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D33",
+      "barangay": "Cresencia Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low Risk"
+    },
+    {
+      "cell": "E33",
+      "barangay": "Cresencia Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "F33",
+      "barangay": "Cresencia Village",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B34",
+      "barangay": "Dagsian Lower",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "C34",
+      "barangay": "Dagsian Lower",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "D34",
+      "barangay": "Dagsian Lower",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E34",
+      "barangay": "Dagsian Lower",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F34",
+      "barangay": "Dagsian Lower",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B35",
+      "barangay": "Dagsian Upper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "C35",
+      "barangay": "Dagsian Upper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "D35",
+      "barangay": "Dagsian Upper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low Risk"
+    },
+    {
+      "cell": "E35",
+      "barangay": "Dagsian Upper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low"
+    },
+    {
+      "cell": "F35",
+      "barangay": "Dagsian Upper",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B36",
+      "barangay": "Dizon Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D36",
+      "barangay": "Dizon Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Low Risk"
+    },
+    {
+      "cell": "E36",
+      "barangay": "Dizon Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate"
+    },
+    {
+      "cell": "F36",
+      "barangay": "Dizon Subdivision",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very High"
+    },
+    {
+      "cell": "B37",
+      "barangay": "Dominican Hill-Mirador",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Moderate Risk"
+    },
+    {
+      "cell": "D37",
+      "barangay": "Dominican Hill-Mirador",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "Very Low to Low Risk"
+    },
+    {
+      "cell": "E37",
+      "barangay": "Dominican Hill-Mirador",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High"
+    },
+    {
+      "cell": "F37",
+      "barangay": "Dominican Hill-Mirador",
+      "previous_supplied_value": null,
+      "updated_supplied_value": "High to Very High"
+    }
+  ],
+  "supplied_landslide_scope_review_rows": 11,
+  "documented_flood_exposure_rows": 11,
+  "formula_change_check": {
+    "before": [
+      153,
+      47,
+      100,
+      345
+    ],
+    "changed": [
+      152,
+      47,
+      100,
+      346
+    ],
+    "restored": [
+      153,
+      47,
+      100,
+      345
+    ]
+  },
+  "sheets": [
+    "Barangays",
+    "Sources and Method",
+    "Hazard Evidence",
+    "Original Upload"
+  ],
+  "main_header_row": 1,
+  "main_data_range": "A2:K130",
+  "main_values_are_literal": true,
+  "scope": "Map samples are localized, low-confidence historical label neighborhoods. Not assessed is not Low or safe."
+}

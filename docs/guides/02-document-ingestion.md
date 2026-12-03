@@ -1,12 +1,12 @@
-# 02 - Index private PDFs and the barangay workbook
+# 02 - Index the bundled PDFs and barangay workbook
 
 This is the **current Document RAG workflow** implemented by [`local_rag.py`](../../backend/sandig/local_rag.py). It uses the local manifest, page/row extraction, Ollama embeddings, and embedded Chroma. It does not require PostgreSQL or the old publication wizard. The earlier approval workflow remains available as a [historical reference](legacy-postgresql-ingestion.md).
 
-## Use the supplied knowledge pack
+## Use the tracked knowledge sources
 
-Complete [setup](01-getting-started.md). Keep the authorized originals, workbook, manifest, and any supplied reviewed page-text sidecars together under `backend/source-downloads/`. This directory and the default index at `private/index/` are excluded from Git. The catalog and citations link to originals through the authenticated backend and loopback-only Laravel asset proxy; no private originals are placed in public static assets.
+Complete [setup](01-getting-started.md). The tracked `backend/source-downloads/` folder keeps the originals, workbook, manifest, and reviewed page-text sidecars together. The generated index at `private/index/` remains excluded from Git and is built on each machine. The catalog and citations link to originals through the authenticated backend and loopback-only Laravel asset proxy; originals are not placed in public static assets.
 
-The root environment selects the private locations and embedding tag:
+The root environment selects the source location, local index, and embedding tag:
 
 ```dotenv
 SANDIG_KNOWLEDGE_MANIFEST=backend/source-downloads/manifest.json
@@ -18,7 +18,7 @@ These settings are separate from the legacy `SANDIG_DATABASE_URL` and `SANDIG_CH
 
 ## Rebuild after an edit
 
-Save any workbook/PDF/manifest changes and run from the repository root:
+Save any workbook/PDF/manifest changes, or finish pulling an updated source revision, then run from the repository root:
 
 ```bash
 python3 scripts/sandig.py index
@@ -47,7 +47,7 @@ A source with a recorded `sha256` must still match that checksum. When replacing
 
 ## Add an authorized source
 
-Append an entry to the private manifest's `documents` list. Keep source IDs unique, paths relative to the knowledge folder, and dates/versions accurate. This illustrative metadata contains no source text:
+Append an entry to the tracked manifest's `documents` list. Keep source IDs unique, paths relative to the knowledge folder, and dates/versions accurate. Commit the intended source, manifest, and matching sidecar together. This illustrative metadata contains no source text:
 
 ```json
 {

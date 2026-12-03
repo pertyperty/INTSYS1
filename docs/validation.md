@@ -60,6 +60,8 @@ Ready-state, worksheet, source-catalog and mobile screenshots were captured and 
 
 ## Workbook verification
 
+This audit describes the earlier December 2 workbook. The repository now includes the December 3 presentation workbook; its current counts and `Original Upload` tab are documented in [data sources](data-sources.md) and the bundled provenance records. The historical measurements below are retained for that earlier artifact.
+
 All 129 names and their input order are retained. `Original Supplied` preserves all 1,040 original cell values in A1:H130. The main sheet has 645 primary hazard values/statuses, matching the structured profiles exactly:
 
 | Status | Cells |
@@ -90,7 +92,7 @@ Relevant advisory records: [CVE-2026-45829](https://github.com/advisories/GHSA-f
 - Native Windows and macOS startup were not executed in this Linux validation environment. Windows command construction was tested; users must run doctor and a cited answer on the actual presentation computer.
 - The default local path is tested independently of PostgreSQL. The retained legacy PostgreSQL tools and their production concurrency/restore behavior are not certified by these results.
 - Web controls and privacy boundaries are tested. Authenticated Brave search, current official Philippine alert APIs, public hosting and multi-user load are not established by this local demonstration.
-- The private pack contains confidential source material. Public source archives exclude it, as well as credentials, sessions, vector indexes, model weights and installed dependencies.
+- Earlier code-only deliveries excluded the knowledge pack. The current repository includes source inputs with their original markings and provenance; credentials, sessions, vector indexes, model weights, and installed dependencies remain excluded. Each machine still builds its own index.
 
 Follow the [presentation preflight](final-presentation.md) and [setup guide](guides/01-getting-started.md) on the actual presentation computer. A passing doctor result is a prerequisite check; verify a complete answer and open its cited PDF page or worksheet row before presenting.
 

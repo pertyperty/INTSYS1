@@ -1,19 +1,19 @@
 # Sources and evidence boundaries
 
-## Current private presentation pack
+## Current repository knowledge sources
 
-The December 2, 2026 presentation workflow defaults to **Document RAG**. It reads the private manifest at `backend/source-downloads/manifest.json`, extracts the supplied PDFs, the editable hazard workbook and the verified supplementary references listed below, and uses local Ollama embeddings with embedded Chroma. PostgreSQL is not required for this workflow. The original PostgreSQL source-approval catalog remains an optional, separate workflow.
+The current presentation workflow defaults to **Document RAG**. It reads the tracked manifest at `backend/source-downloads/manifest.json`, extracts the supplied PDFs, the editable hazard workbook and the verified supplementary references listed below, and uses local Ollama embeddings with embedded Chroma. PostgreSQL is not required for this workflow. The original PostgreSQL source-approval catalog remains an optional, separate workflow.
 
-The following is a metadata inventory, not a publication of the source contents. Private copies, extracted passages, maps, worksheet records and embeddings stay outside Git. A fresh clone needs the separately supplied private pack. Check the knowledge-status endpoint after ingestion; listing a source here does not prove that its current version has been indexed. Implementation: [local document store](../backend/sandig/local_rag.py), [architecture](architecture.md) and [API contract](api-contract.md).
+The repository includes the source copies, page-text sidecars, maps, worksheet, manifest, and provenance under `backend/source-downloads/`. A fresh clone receives these inputs without a separate knowledge ZIP. Model weights and generated indexes remain local; run setup and check the knowledge-status endpoint after ingestion. Listing a source here does not prove that its current version has been indexed. Implementation: [local document store](../backend/sandig/local_rag.py), [architecture](architecture.md) and [API contract](api-contract.md).
 
 | Manifest source ID | Source and version | Handling and interpretation |
 | --- | --- | --- |
 | `baguio-earthquake-plan` | Contingency Plan for Earthquake; November 2025 version | Supplied confidential copy. Historical planning evidence. Hypothetical scenarios, projected effects and resource inventories are not current incident reports or present availability. |
 | `baguio-hydrometeorological-plan` | Contingency Plan for Hydrometeorological Hazards; November 2025 version | Supplied confidential copy. Historical planning evidence. Its named exposure table supports localized exposure, not a uniform classification of an entire barangay. |
-| `baguio-ldrrm-plan` | Baguio Local Disaster Risk Reduction and Management Plan; 2023–2025 planning period | Kept in the private pack even though its manifest does not mark it confidential. Historical planning context. Planned works, budgets and facilities do not establish completion or current service availability. |
-| `barangay-worksheet` | `Barangay_Hazard_Risk_Assessment_Completed.xlsx`; `classroom-review-2026-12-02` | Private, provisional worksheet. `source_type=worksheet`, `verification_status=unverified`, `reviewed=false`, `historical=true`, `confidential=true`. The importer reads the actual `Barangays` sheet. |
+| `baguio-ldrrm-plan` | Baguio Local Disaster Risk Reduction and Management Plan; 2023–2025 planning period | Bundled historical planning reference; its manifest does not mark it confidential. Planned works, budgets and facilities do not establish completion or current service availability. |
+| `barangay-worksheet` | `Barangay_Hazard_Risk_Assessment_Completed.xlsx`; `classroom-review-2026-12-03` | Provisional worksheet. `source_type=worksheet`, `verification_status=unverified`, `reviewed=false`, `historical=true`, `confidential=true`. The importer reads the actual `Barangays` sheet. |
 
-These four supplied entries use `publication_date=null`: the version labels and planning period do not justify inventing an exact publication date. The three supplied PDF entries carry `verification_status=local` and `reviewed=false`. **Local possession, user authorization for this private task, and successful ingestion do not establish agency endorsement, public redistribution permission or independently verified advice.** The local manifest is not the legacy PostgreSQL approval gate.
+These four supplied entries use `publication_date=null`: the version labels and planning period do not justify inventing an exact publication date. The three supplied PDF entries carry `verification_status=local` and `reviewed=false`. Original Confidential Copy markings and manifest flags are preserved. **Repository inclusion and successful ingestion do not establish agency endorsement or independently verified advice.** The local manifest is not the legacy PostgreSQL approval gate.
 
 ### Public supplementary references acquired for this revision
 
@@ -33,30 +33,30 @@ No fabricated CDRRMO letters, seals, signatures, approval statements, incident r
 
 ## PDF and workbook provenance
 
-PDF citations retain one-based **physical PDF page numbers**. These can differ from printed page labels. The private pack includes page-preserving text sidecars; the importer checks that their page numbers fall within the original PDF. That structural check does not certify extraction accuracy. Tables, repeated pages, scanned maps and ambiguous wording still require source inspection.
+PDF citations retain one-based **physical PDF page numbers**. These can differ from printed page labels. The repository includes page-preserving text sidecars; the importer checks that their page numbers fall within the original PDF. That structural check does not certify extraction accuracy. Tables, repeated pages, scanned maps and ambiguous wording still require source inspection.
 
 The workbook is a live editable source in the sense that ingestion reads the XLSX itself. It is not an automatic live-data feed. Its `Barangays` header is on row 1, with 129 records on rows 2–130. The first six columns contain the barangay and five primary hazard fields; the remaining columns carry flood exposure, fault proximity, per-hazard status/confidence, source locators and limitations. Citations use the actual worksheet row and barangay, with no invented PDF page. Formula cells need saved cached results; the importer does not evaluate formulas. The supplied main sheet uses literal values.
 
-`Original Supplied` preserves the original cell values. `Hazard Evidence` contains detailed provenance for every primary hazard cell. `Sources and Method` explains coverage and estimation rules. These supporting tabs are retained for human review; the runtime indexes `Barangays` once. The companion JSON is a data-review artifact, not the workbook ingestion source.
+`Original Upload` preserves the updated supplied cell values. `Hazard Evidence` contains detailed provenance for every primary hazard cell. `Sources and Method` explains coverage and estimation rules. These supporting tabs are retained for human review; the runtime indexes `Barangays` once. The companion JSON is a data-review artifact, not the workbook ingestion source.
 
 Changing the workbook, manifest, PDF or extracted text changes the source fingerprint. General vector retrieval then requires a rebuilt index; it does not silently serve an older worksheet as the new version. Structured named-row and class-filter lookups read the actual saved workbook directly, scanning all rows instead of treating nearest neighbors as a complete result. See [local_rag.py](../backend/sandig/local_rag.py) for path bounds, content hashing and index-state checks.
 
-### Worksheet coverage at the December 2 revision
+### Worksheet coverage at the December 3 presentation revision
 
-There are **129 barangays × 5 primary hazard fields = 645 cells**. Every cell contains a qualified value or `Needs validation`; completion does not mean every field has an established hazard class.
+There are **129 barangays × 5 primary hazard fields = 645 cells**. Every cell contains a value or `Not assessed`, with status, confidence, source, and scope recorded alongside it. Completion does not mean every field has an established hazard class. Counts are recorded in [the worksheet update audit](../backend/source-downloads/provenance/worksheet_update_audit.json).
 
-| Primary hazard | Supplied / unverified | New documented exposure | New rough map estimate | Needs validation |
+| Primary hazard | Provided worksheet | Documented exposure | Map estimate | Not assessed |
 | --- | ---: | ---: | ---: | ---: |
-| Physical-environmental vulnerability | 21 | 0 | 30 | 78 |
-| Forest fire | 4 | 0 | 10 | 115 |
-| Landslide | 21 | 53 | 17 | 38 |
-| Sinkhole | 21 | 0 | 30 | 78 |
-| Seismic | 21 | 0 | 30 | 78 |
-| **Total** | **88** | **53** | **117** | **387** |
+| Physical-environmental vulnerability | 36 | 0 | 26 | 67 |
+| Forest fire | 9 | 0 | 8 | 112 |
+| Landslide | 36 | 47 | 14 | 32 |
+| Sinkhole | 36 | 0 | 26 | 67 |
+| Seismic | 36 | 0 | 26 | 67 |
+| **Total** | **153** | **47** | **100** | **345** |
 
-The hydrometeorological plan's Table 5, PDF pages 21–24, identifies landslide exposure for 60 barangays and flood exposure for 11. Its page 24 footnote attributes the landslide figures to exposure to **very high landslide susceptibility**. Seven of the 60 landslide rows already had supplied ratings, leaving 53 new document-derived entries. These entries describe exposed populations or locations, not the whole area. Flood exposure is a separate field and is not included in the five-column total above.
+The hydrometeorological plan's Table 5, PDF pages 21–24, identifies landslide exposure for 60 barangays and flood exposure for 11. Its page 24 footnote attributes the landslide figures to exposure to **very high landslide susceptibility**. With the updated supplied values preserved, 47 missing ratings receive document-derived exposure entries. These entries describe exposed populations or locations, not the whole area. Flood exposure is a separate field and is not included in the five-column total above.
 
-The 88 supplied ratings remain unchanged in `Original Supplied`. The main sheet explicitly marks them unverified. Six lower supplied landslide ratings carry a note requiring reconciliation with documented localized very-high susceptibility exposure. Neither source is silently overwritten or promoted to an official barangay-wide classification. The private workbook and its evidence tab are the row-level provenance for these counts.
+All 153 supplied ratings remain unchanged in `Original Upload`, including 65 additions compared with the earlier raw upload. Their accompanying status is `Provided worksheet`; the source remains unverified in the manifest. Eleven supplied landslide ratings carry scope notes for comparison with documented localized very-high susceptibility exposure. Neither source is silently overwritten or promoted to an official barangay-wide classification. The workbook and its evidence tab are the row-level provenance for these counts.
 
 ### What the map estimates mean
 
@@ -64,7 +64,7 @@ The supplied rasters have hazard colors and barangay outlines but no usable full
 
 Each supplied hazard raster was approximately aligned using five conspicuous city-outline vertices. A small neighborhood around each selected historical map-label location was sampled. The workbook records an approximately 150 m sensitivity window, a minimum 45% classified-pixel coverage, and inclusion of classes occupying at least 10% of classified pixels. Registration residuals were approximately 8–12 pixels; total positional uncertainty is larger and unquantified. These rules describe a reproducible rough sample, not a validated GIS intersection or a representative population location.
 
-The exercise supplies 117 new values across 30 rows. Samples for locations with existing or document-derived values remain supporting evidence. Every assigned estimate states **rough map estimate; low confidence; sample only**. The following restrictions also remain in the worksheet and generated-answer notices:
+The current workbook applies 100 map estimates across 26 rows. Samples for locations with supplied or document-derived values remain supporting evidence; the update adds no new sampling locations. Every assigned estimate is marked **Map estimate**, with low confidence and sampling limitations in the accompanying fields. The following restrictions also remain in the worksheet and generated-answer notices:
 
 - `Flood Hazard map.webp` is titled **Physical-Environmental Vulnerability Map**. Its classes are not direct flood susceptibility, flood depth or a current flood warning.
 - Uncolored forest-fire areas remain unclassified. Missing color or an absent table entry never means Low, safe or zero risk.
@@ -78,7 +78,7 @@ Document RAG cites source ID, version, title and a PDF-page or worksheet-row loc
 
 ## Other sources and providers
 
-These references retain their separate roles. Their presence in the repository does not add them to the private document corpus.
+These references retain their separate roles. Their presence in the repository does not add them to the manifest's document corpus.
 
 | Source or provider | Current role and boundary |
 | --- | --- |
@@ -90,4 +90,4 @@ These references retain their separate roles. Their presence in the repository d
 | [HazardHunterPH](https://hazardhunter.georisk.gov.ph/), DENR-MGB, local government GIS offices | Candidate sources for future approved, versioned geospatial layers. Preserve assessment date, scale, CRS, extent, legend and permitted use. No parcel-level GIS adapter is claimed in this revision. |
 | OCD/NDRRMC plans, UNDRR/Sendai, IFRC, WHO, OSM/Nominatim, GDACS, ReliefWeb | Candidate supplementary material or future services. Each addition needs its own source/version, purpose, local applicability and permission review; none is implied by the current manifest. |
 
-Before extending or sharing the corpus, record source owner, edition, dates, geographic scope, extraction checks, permitted use and review responsibility. A local worksheet edit does not upgrade review status. Follow the [ingestion guide](guides/02-document-ingestion.md) for the current private workflow, and distinguish any optional legacy catalog procedure it describes.
+Before extending or sharing the corpus, record source owner, edition, dates, geographic scope, extraction checks, permitted use and review responsibility. A local worksheet edit does not upgrade review status. Follow the [ingestion guide](guides/02-document-ingestion.md) for the current local workflow, and distinguish any optional legacy catalog procedure it describes.

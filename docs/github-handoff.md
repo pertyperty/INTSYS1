@@ -1,58 +1,76 @@
-# Contribute this revision to the shared GitHub repository
+# Contribute code and knowledge sources to GitHub
 
-Your groupmate will invite you as a collaborator to **pertyperty/INTSYS1**. Accept the invitation in GitHub first. With write access, use a feature branch in that same repository and open a pull request into `main`.
+Use a feature branch in **pertyperty/INTSYS1** and open a pull request into `main`. The earlier RAG, mode-control, and presentation updates are already merged for this revision; do not reapply their old patches. The source-inclusion update starts from `main` commit `3c4d37f` and tracks the knowledge inputs under `backend/source-downloads/` alongside the application.
 
-The deliverables include a complete source ZIP and an incremental **`INTSYS1_RAG_Final.patch`** based on commit `208bfee040a7216697dbe3d1da0ee30701491935`. The patch is recommended for the shared repository because Git can merge these revisions with newer work instead of replacing every file with an older snapshot. The private knowledge ZIP stays on the demo computer and is excluded from Git.
+## Start from the current repository
 
-## Apply the revision on a feature branch
-
-Download the patch outside the cloned repository. These commands assume it is in the parent folder of the clone. Keep any existing uncommitted work in a separate checkout or commit it before applying the patch.
+For a new checkout:
 
 ```bash
 git clone https://github.com/pertyperty/INTSYS1.git
 cd INTSYS1
-git switch main
-git pull --ff-only origin main
-git switch -c sandig/rag-final-presentation
-git apply --3way ../INTSYS1_RAG_Final.patch
-git status --short
-git diff --cached --stat
 ```
 
-`git apply --3way` stages successfully merged changes. If Git reports conflicts, review and resolve them with your groupmate before committing; do not discard their newer work. Do not reinitialize the repository or force push to replace its history.
-
-For local running, extract the separate private package into the repository root, merging its `backend/` folder with the existing directory. Confirm that `backend/source-downloads/manifest.json` exists. Run the setup and doctor commands from the [README](../README.md), then verify a quotation in its cited PDF and a workbook row.
-
-Before committing, confirm the private folder is ignored and review the staged file list:
+For an existing checkout, enter its repository root. Preserve unrelated local work before updating. In an older checkout that ignored the source folder, save a separate copy of any edited workbook or source files before pulling the first revision that tracks them.
 
 ```bash
-git check-ignore backend/source-downloads/manifest.json
-git diff --cached --check
-git diff --cached --name-only
-git commit -m "Add exact-quote RAG, workbook lookups and hazard map viewing"
-git push -u origin sandig/rag-final-presentation
+git status --short
+git switch main
+git pull --ff-only origin main
+git switch -c sandig/include-project-sources
 ```
 
-The staged list must contain only source/configuration/documentation changes, with no confidential PDFs, completed workbook, extracted text, vector index, `.env`, model weights, `vendor/` or `node_modules/`. `git check-ignore` should print the manifest path. If the patch required conflict resolution, stage the resolved files before committing.
+Run each command only after the previous one succeeds. If the working tree has unrelated changes, preserve them or use a separate clean checkout. If `--ff-only` refuses divergent history, or the branch name already exists, inspect the existing work with the group maintainer before continuing. Do not reset or force-push to discard it.
 
-On GitHub:
+If preparing the initial source-inclusion update from the delivered patch, save **`INTSYS1_Track_Knowledge_Sources.patch`** in Downloads and apply it before staging. It updates the ignore/setup/documentation files; it does **not** carry the PDF, XLSX, map, or other knowledge-file contents. Keep the complete supplied source folder already extracted at `backend/source-downloads/` so it can be committed with the patch changes.
 
-1. Open **Pull requests → New pull request**.
-2. Select base **`main`** and compare **`sandig/rag-final-presentation`**.
-3. Explain the RAG/default-mode change and the completed validation. The repository includes a PR description template.
-4. Review the file changes and GitHub Actions checks with your groupmate.
-5. Choose **Create a merge commit** when the PR is ready and your repository permissions/rules allow it.
+macOS:
 
-This delivery prepares the code and instructions. It does not accept an invitation, push a branch, create a remote PR or merge into your groupmate's repository automatically.
+```bash
+git apply --check "$HOME/Downloads/INTSYS1_Track_Knowledge_Sources.patch"
+git apply "$HOME/Downloads/INTSYS1_Track_Knowledge_Sources.patch"
+```
 
-## What the merge line means
+Windows PowerShell:
 
-`Merge pull request #2 from pertyperty/sandig/curated-retrieval-modes` is a commit message created when GitHub merged pull request number 2 from that feature branch. `208bfee` is the abbreviated commit identifier. The relative time indicates when that commit was made.
+```powershell
+git apply --check "$env:USERPROFILE\Downloads\INTSYS1_Track_Knowledge_Sources.patch"
+git apply "$env:USERPROFILE\Downloads\INTSYS1_Track_Knowledge_Sources.patch"
+```
 
-A real pull request merged with **Create a merge commit** preserves the branch's commits and adds a merge point. GitHub displays that latest commit message at the top of the repository. Your new PR number and hash are assigned by GitHub; they will differ from the old example. Copying the old message would not create a real pull request or merge history.
+Stop if the check fails; do not force the patch or apply it twice. After this update is merged, teammates obtain both the instructions and source files by cloning or pulling, without applying this patch or extracting a separate pack.
 
-Reference: [GitHub documentation on pull request merges](https://docs.github.com/en/pull-requests/reference/pull-request-merges).
+## Include a consistent set of source inputs
 
-## What the complete source ZIP is for
+Keep the intended PDFs, XLSX, maps, manifest, reviewed page-text sidecars, and provenance records under `backend/source-downloads/`. Preserve original publisher attribution, file markings, historical dates, and provisional worksheet status. A replacement PDF must have its matching manifest checksum and page text; do not combine a new original with an old sidecar.
 
-The source ZIP is a standalone snapshot for inspection, local setup or a separate new project. It does not contain `.git` history. For the shared repository, prefer the clone-and-patch workflow above. Keep the confidential knowledge pack separate in either workflow.
+The source directory is tracked. Generated vectors/indexes, `.env` files, local databases/sessions, model weights, `vendor/`, and `node_modules/` remain outside Git. The application still serves originals through its local asset routes, not `main/public/`.
+
+Run setup, indexing, and doctor as appropriate from the [README](../README.md). Verify a quotation in its cited original PDF and a worksheet row before describing the update as ready. Source changes received through Git also require a local index rebuild.
+
+## Review, commit, and open the pull request
+
+Stage only the intended files. For the source-inclusion and setup-documentation change, the paths are:
+
+```bash
+git add .gitignore .gitattributes README.md backend/source-downloads/ docs/ scripts/setup.py
+git diff --cached --check
+git diff --cached --stat
+git diff --cached --name-only
+git ls-files backend/source-downloads/
+```
+
+Review that list before committing. It should include the intended knowledge files and documentation, with no runtime credentials or generated state. If other documentation work is present, stage the individual intended files instead of the entire `docs/` folder.
+
+```bash
+git commit -m "Include knowledge sources and simplify setup"
+git push -u origin sandig/include-project-sources
+```
+
+On GitHub, open **Pull requests → New pull request**, use base **`main`** and compare **`sandig/include-project-sources`**, then review the source additions, setup changes, and checks with the group. Record the validation actually completed. Merge through the repository's normal review workflow. GitHub assigns the new PR number and commit hash; copying an old merge message does not create merge history.
+
+## Teammates after the merge
+
+Clone the repository or pull the merged `main` revision. Confirm that `backend/source-downloads/manifest.json` and the canonical workbook are present; a separate knowledge ZIP is not required. Open the entire repository in VS Code, open Ollama, and follow setup, doctor, and start in the [README](../README.md). Each machine installs its own dependencies, downloads the models, creates local credentials, and builds its own index.
+
+A downloaded repository ZIP is useful for an offline source snapshot, but it has no `.git` history. Use a real clone for future pull requests and source updates.

@@ -1,6 +1,6 @@
 # SANDIG architecture
 
-**Document RAG is the default.** Laravel owns the browser, sessions and gateway. FastAPI owns safety routing, local retrieval, model-selected quotations and source metadata. The knowledge pack combines supplied references with verified supplementary references. Inputs live in `backend/source-downloads/`; the generated index lives in `private/index/`. This presentation workflow does not require PostgreSQL.
+**Document RAG is the default.** Laravel owns the browser, sessions and gateway. FastAPI owns safety routing, local retrieval, model-selected quotations and source metadata. The knowledge pack combines supplied references with verified supplementary references. Tracked inputs live in `backend/source-downloads/` and arrive with a clone; each machine builds its untracked index in `private/index/`. This presentation workflow does not require PostgreSQL.
 
 The default document answer contains exact source spans selected by a local language model, with page or row citations and a copyable search phrase. It does not ask the model to write a general explanatory answer. Static limitations and historical/provisional notices accompany the quotations.
 

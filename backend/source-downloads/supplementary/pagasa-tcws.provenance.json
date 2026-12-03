@@ -1,0 +1,53 @@
+{
+  "publisher": "Department of Science and Technology — Philippine Atmospheric, Geophysical and Astronomical Services Administration (DOST-PAGASA)",
+  "retrieved_at_utc": "2026-12-02T12:48:42.486381+00:00",
+  "publication_date": null,
+  "rights_notice_found": null,
+  "rights_provenance": "Retrieved from an official PAGASA domain. No public-domain, copyright, or all-rights-reserved notice was found in the saved HTML or visible article text. No blanket reuse license is asserted.",
+  "extraction": "Literal visible article text from saved HTML; navigation/scripts/styles excluded; whitespace normalized. Original HTML retained unchanged. Selection headings in section metadata are editorial locators; text contains only source text.",
+  "archive_label": "Archived web-reference excerpt prepared for this project; not an agency-issued PDF and not a live warning.",
+  "current_condition_claims": false,
+  "source_id": "pagasa-tcws-web-reference",
+  "title": "Tropical Cyclone Wind Signal",
+  "url": "https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal",
+  "source_format": "official_webpage",
+  "section_count": 6,
+  "selected_text_characters": 7879,
+  "section_locators": [
+    "Tropical Cyclone Wind Signal > definition and use",
+    "Tropical Cyclone Wind Signal #1",
+    "Tropical Cyclone Wind Signal #2",
+    "Tropical Cyclone Wind Signal #3",
+    "Tropical Cyclone Wind Signal #4",
+    "Tropical Cyclone Wind Signal #5"
+  ],
+  "files": {
+    ".html": {
+      "file": "pagasa-tcws.html",
+      "bytes": 147455,
+      "sha256": "34731320b8de785f8405f51d12ccd4b5ee26f44b9add9ecafd640dfede3a6277"
+    },
+    ".main.txt": {
+      "file": "pagasa-tcws.main.txt",
+      "bytes": 7914,
+      "sha256": "adbb61d071bb5d17996aa576949bc4a585a5974561ea61896b6f9972ea41482b"
+    },
+    ".sections.json": {
+      "file": "pagasa-tcws.sections.json",
+      "bytes": 8502,
+      "sha256": "9d3afc00802ebc4a9e6d2f4495fcba8a2b93702f1d2bb777999ade9e89a097c4"
+    },
+    ".headers.txt": {
+      "file": "pagasa-tcws.headers.txt",
+      "bytes": 933,
+      "sha256": "01c4469c15da048583e398f2d565d59f52478a471ad812d2b2bd3b68cf7dd6b7"
+    }
+  },
+  "quality_notes": [
+    "The body states that this TCWS system has been in use since 23 March 2022. That is the system effective date, not a 2026 publication date.",
+    "The retrieval date is an archive observation, not a claim that a particular signal is currently raised anywhere.",
+    "Source typos remain literal; units, class boundaries, warning lead times, and the local-topography caveat were verified against the HTML."
+  ],
+  "tcws_system_effective_date": "2022-03-23",
+  "reviewed_at_utc": "2026-12-02T12:52:05.678922+00:00"
+}

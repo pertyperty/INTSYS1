@@ -1,0 +1,19 @@
+{
+  "title": "Earthquake Safety Guide for Family",
+  "publisher": "DOST-PHIVOLCS / Project #MAGHANDA",
+  "edition_evidence": "Printed December 2022, visible on physical PDF page 1",
+  "publication_date": null,
+  "version": "2022-12",
+  "retrieval_date": "2026-12-02",
+  "listing_url": "https://www.phivolcs.dost.gov.ph/general-information-products/",
+  "download_url": "https://drive.google.com/uc?export=download&id=1ud3l32W5LncSTKrjCf5vVjexE3uYoMXq",
+  "source_url": "https://drive.google.com/file/d/1ud3l32W5LncSTKrjCf5vVjexE3uYoMXq/view",
+  "sha256": "4e34d5dbec02e7a758de1ab5d445d68d31fdc76c9e4157063c200b1248464236",
+  "bytes": 2198463,
+  "pages": 2,
+  "original_unchanged": true,
+  "extraction": "pypdf native text, original page indices; no OCR or generated passages",
+  "visual_review": "Both original pages rendered and inspected, including printed edition and family preparedness instructions. Multi-column reading order is imperfect; quotation relevance still requires review.",
+  "reproduction_reference": "https://dost.gov.ph/knowledge-resources/publications.html/",
+  "scope": "General family preparedness in the Philippines, not current warnings or property safety clearance. Printed contacts are historical; no claim of current service availability."
+}

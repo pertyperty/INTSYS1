@@ -1,0 +1,9 @@
+# Keep source records byte-identical for manifest and provenance hashes.
+backend/source-downloads/** -text
+
+# Preserve the whitespace in these two original webpage captures.
+backend/source-downloads/supplementary/pagasa-floods.html -whitespace
+backend/source-downloads/supplementary/pagasa-tcws.html -whitespace
+
+# The editable folder guide is project documentation, not an archived source.
+backend/source-downloads/README.md text eol=lf
