@@ -11,3 +11,4 @@ backend/data/source-downloads/dictionary/README.md text eol=lf
 backend/data/source-downloads/dictionary/*.json text eol=lf
 backend/data/source-downloads/dictionary/**/*.json text eol=lf
 backend/data/source-downloads/provenance/barangay_hazards_129.json text eol=lf
+backend/data/geo_baguio_barangays.geojson text eol=lf

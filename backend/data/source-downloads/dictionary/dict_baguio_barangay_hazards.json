@@ -137,6 +137,77 @@
           "section": "Landslide Hazard Column (129 Barangays)"
         }
       ]
+    },
+    {
+      "id": "baguio-flood-exposure-barangays",
+      "prompts": [
+        "Which barangays in Baguio have documented flood exposure?",
+        "List all flood prone barangays documented in Baguio City",
+        "Flood exposure barangays in Baguio Hydromet Table 5",
+        "Alin ang mga barangay sa Baguio na may dokumentadong flood exposure?",
+        "Mga barangay na binabaha sa Baguio ayon sa Hydromet Plan"
+      ],
+      "answers": {
+        "en": "The **Baguio Hydrometeorological Contingency Plan (Table 5)** and the **129-Barangay Hazard Worksheet** record **11 barangays** with documented **Flooding** or **Landslide/Flooding** exposure (**10,557 total exposed individuals** across these 11 barangays):\n\n| Barangay | Documented Exposed Individuals | Hazard Type |\n| --- | --- | --- |\n| **City Camp Central** | 3,082 | Landslide / Flooding |\n| **Rock Quarry Lower** | 2,022 | Landslide / Flooding |\n| **Lourdes Subdivision Extension** | 1,869 | Landslide / Flooding |\n| **MRR-Queen of Peace** | 1,384 | Landslide / Flooding |\n| **Dontogan** | 549 | Landslide / Flooding |\n| **City Camp Proper** | 434 | Landslide / Flooding |\n| **Guisad Central** | 385 | Flooding |\n| **Lourdes Subdivision Lower** | 265 | Landslide / Flooding |\n| **A. Bonifacio-Caguioa-Rimando (ABCR)** | 256 | Landslide / Flooding |\n| **Cresencia Village** | 208 | Flooding |\n| **Palma-Urbano (Cariño-Palma)** | 103 | Landslide / Flooding |\n\n*Note: These figures describe documented CDRA exposed zones within listed barangays; unlisted barangays can still experience localized drainage or sinkhole flooding during heavy rains.*",
+        "fil": "Nagtatala ang **Baguio Hydrometeorological Contingency Plan (Table 5)** at ang **129-Barangay Hazard Worksheet** ng **11 barangay** na may dokumentadong exposure sa **Pagbaha (Flooding)** o **Landslide/Flooding** (**10,557 indibidwal**):\n\n| Barangay | Dokumentadong Exposed na Indibidwal | Uri ng Panganib |\n| --- | --- | --- |\n| **City Camp Central** | 3,082 | Landslide / Flooding |\n| **Rock Quarry Lower** | 2,022 | Landslide / Flooding |\n| **Lourdes Subdivision Extension** | 1,869 | Landslide / Flooding |\n| **MRR-Queen of Peace** | 1,384 | Landslide / Flooding |\n| **Dontogan** | 549 | Landslide / Flooding |\n| **City Camp Proper** | 434 | Landslide / Flooding |\n| **Guisad Central** | 385 | Flooding |\n| **Lourdes Subdivision Lower** | 265 | Landslide / Flooding |\n| **A. Bonifacio-Caguioa-Rimando (ABCR)** | 256 | Landslide / Flooding |\n| **Cresencia Village** | 208 | Flooding |\n| **Palma-Urbano (Cariño-Palma)** | 103 | Landslide / Flooding |\n\n*Paalala: Hindi garantiya na walang lokal na pagbaha sa ibang barangay na wala sa talaang ito.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Hydrometeorological Hazards - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Table 5 - Documented Flood Exposure (11 Barangays)",
+          "page": 21
+        }
+      ]
+    },
+    {
+      "id": "baguio-fault-proximity-barangays",
+      "prompts": [
+        "Which Baguio barangays have documented fault references in the worksheet?",
+        "List barangays near fault lineaments in Baguio City",
+        "Barangays with fault proximity notes in Baguio",
+        "Alin ang mga barangay sa Baguio na may fault reference sa worksheet?",
+        "Mga barangay malapit sa fault line sa Baguio"
+      ],
+      "answers": {
+        "en": "In the **129-Barangay Hazard Worksheet** (cross-referenced with **Baguio Earthquake Contingency Plan, pp. 2–3**), **7 barangays** have explicit local fault or suspect fault-lineament references:\n\n| Barangay | Plan Reference |\n| --- | --- |\n| **BGH Compound** | Documented fault reference (Earthquake CP p. 3) |\n| **Mines View Park** | Documented fault reference (Earthquake CP p. 3) |\n| **Loakan Proper** | Suspect NW-trending fault lineament (Earthquake CP p. 2) |\n| **San Vicente** | Suspect NW-trending fault lineament (Earthquake CP p. 2) |\n| **Apugan-Loakan** | Near Loakan suspect fault lineament (Earthquake CP p. 2) |\n| **Liwanag-Loakan** | Near Loakan suspect fault lineament (Earthquake CP p. 2) |\n| **Scout Barrio** | Near Camp John Hay suspect fault lineament (Earthquake CP p. 2) |\n\n*Note: The remaining 122 barangays are marked `Not assessed (exact distance requires site survey)` — all 129 barangays still carry **High** to **Very High** seismic hazard ratings. Verify parcel-level fault distance via **DOST-PHIVOLCS / HazardHunterPH**.*",
+        "fil": "Sa **129-Barangay Hazard Worksheet** (batay sa **Baguio Earthquake Contingency Plan, pp. 2–3**), **7 barangay** ang may tahasang fault reference:\n\n| Barangay | Sanggunian sa Plano |\n| --- | --- |\n| **BGH Compound** | Dokumentadong fault reference (Earthquake CP p. 3) |\n| **Mines View Park** | Dokumentadong fault reference (Earthquake CP p. 3) |\n| **Loakan Proper** | Pinaghihinalaang NW fault lineament (Earthquake CP p. 2) |\n| **San Vicente** | Pinaghihinalaang NW fault lineament (Earthquake CP p. 2) |\n| **Apugan-Loakan** | Malapit sa Loakan suspect fault lineament (Earthquake CP p. 2) |\n| **Liwanag-Loakan** | Malapit sa Loakan suspect fault lineament (Earthquake CP p. 2) |\n| **Scout Barrio** | Malapit sa Camp John Hay suspect fault lineament (Earthquake CP p. 2) |\n\n*Paalala: Lahat ng 129 barangay sa Baguio ay may **High** hanggang **Very High** seismic rating. Kumonsulta sa **DOST-PHIVOLCS / HazardHunterPH** para sa sukat ng distansya ng isang lote.*"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Contingency Plan for Earthquake - November 2025",
+          "publisher": "City Government of Baguio / CDRRMC",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Chapter I - Local Fault Traces and Suspect Lineaments",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "baguio-phys-env-high-vulnerability",
+      "prompts": [
+        "Summarize physical environmental vulnerability ratings in Baguio City",
+        "Which Baguio barangays have High physical environmental vulnerability?",
+        "Physical environmental vulnerability overview in Baguio",
+        "Buod ng physical environmental vulnerability ratings sa Baguio",
+        "Alin ang mga barangay na may High physical environmental vulnerability sa Baguio?"
+      ],
+      "answers": {
+        "en": "Across all **129 Baguio City barangays** in the provisional worksheet, **Physical-Environmental Vulnerability** ratings break down as:\n\n| Vulnerability Rating | Barangays |\n| --- | --- |\n| **High Risk** | **2** (**Bagong Lipunan (Market Area)**, **Lourdes Subdivision Lower**) |\n| **Moderate to High Risk** | **34** |\n| **Moderate Risk** | **93** |\n| **Low / Very Low** | **0** |\n\n*Ask \"Show all barangays with Moderate to High risk in physical-environmental vulnerability\" to see all 34 rows in the searchable table.*",
+        "fil": "Sa **129 barangay ng Baguio City** sa provisional worksheet, ganito ang distribusyon ng **Physical-Environmental Vulnerability**:\n\n| Vulnerability Rating | Bilang ng Barangay |\n| --- | --- |\n| **High Risk** | **2** (**Bagong Lipunan (Market Area)**, **Lourdes Subdivision Lower**) |\n| **Moderate to High Risk** | **34** |\n| **Moderate Risk** | **93** |\n| **Low / Very Low** | **0** |"
+      },
+      "citations": [
+        {
+          "kind": "curated_guidance",
+          "title": "Barangay Hazard Risk Assessment - Classroom Worksheet",
+          "publisher": "City Government of Baguio / CDRRMC & SANDIG Project Workbook",
+          "url": "https://www.cdrrmo.baguio.gov.ph/",
+          "section": "Physical-Environmental Vulnerability Column (129 Barangays)"
+        }
+      ]
     }
   ]
 }

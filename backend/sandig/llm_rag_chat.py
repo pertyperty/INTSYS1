@@ -109,9 +109,16 @@ class GenerationError(RuntimeError):
     """A local generation failed or did not complete; never treat its text as an answer."""
 
 
-def source_spans(passage: str) -> list[str]:
-    """Deterministic contiguous source spans; only whitespace is normalized."""
-    text = ' '.join(passage.split())
+_MD_TABLE_SEP = re.compile(r'^\|?[\s:]*-{3,}[\s:]*(?:\|[\s:]*-{3,}[\s:]*)+\|?$')
+
+
+def _is_markdown_table(text: str) -> bool:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return len(lines) >= 2 and '|' in lines[0] and bool(_MD_TABLE_SEP.fullmatch(lines[1]))
+
+
+def _prose_spans(prose: str) -> list[str]:
+    text = ' '.join(prose.split())
     words = list(re.finditer(r'\S+', text))
     spans = []
     start = 0
@@ -145,6 +152,59 @@ def source_spans(passage: str) -> list[str]:
             break
         overlap = 0 if end in boundaries else min(QUOTE_SPAN_OVERLAP, (end - start) // 4)
         start = max(start + 1, end - overlap)
+    return spans
+
+
+def _table_spans(header: str, separator: str, data_rows: list[str]) -> list[str]:
+    prefix = f'{header}\n{separator}'
+    if len(prefix) > QUOTE_SPAN_CHARS:
+        return _prose_spans(' '.join([header, *data_rows]))
+    if not data_rows:
+        return [prefix]
+    spans = []
+    current = [header, separator]
+    current_len = len(prefix)
+    for row in data_rows:
+        add_len = len(row) + 1
+        if len(current) > 2 and current_len + add_len > QUOTE_SPAN_CHARS:
+            spans.append('\n'.join(current))
+            current = [header, separator, row]
+            current_len = len(prefix) + add_len
+        elif current_len + add_len <= QUOTE_SPAN_CHARS:
+            current.append(row)
+            current_len += add_len
+    if len(current) > 2:
+        spans.append('\n'.join(current))
+    return spans
+
+
+def source_spans(passage: str) -> list[str]:
+    """Deterministic contiguous source spans; preserves Markdown pipe tables intact."""
+    if '|' not in passage or '\n' not in passage:
+        return _prose_spans(passage)
+    lines = passage.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    spans: list[str] = []
+    prose_buf: list[str] = []
+    i = 0
+    while i < len(lines):
+        cur = lines[i].strip()
+        if '|' in cur and i + 1 < len(lines) and _MD_TABLE_SEP.fullmatch(lines[i + 1].strip()):
+            if prose_buf:
+                spans.extend(_prose_spans('\n'.join(prose_buf)))
+                prose_buf.clear()
+            header = cur
+            separator = lines[i + 1].strip()
+            i += 2
+            data_rows = []
+            while i < len(lines) and lines[i].strip() and '|' in lines[i]:
+                data_rows.append(lines[i].strip())
+                i += 1
+            spans.extend(_table_spans(header, separator, data_rows))
+            continue
+        prose_buf.append(lines[i])
+        i += 1
+    if prose_buf:
+        spans.extend(_prose_spans('\n'.join(prose_buf)))
     return spans
 
 
@@ -212,6 +272,18 @@ def numbered_topic_spans(text: str, facets: list[list[str]]) -> list[str]:
 
 def quote_search_phrase(text: str, *, original_cell: str | None = None) -> str | None:
     """Choose 8–12 complete source words where possible, within the UI bound."""
+    if _is_markdown_table(text):
+        cleaned_words = [
+            tok for line in text.splitlines()
+            if not _MD_TABLE_SEP.fullmatch(line.strip())
+            for cell in line.split('|')
+            for tok in cell.split()
+            if tok and tok != '---'
+        ]
+        if cleaned_words:
+            phrase = ' '.join(cleaned_words[:10])
+            if len(phrase) <= 240:
+                return phrase
     words = text.split()
     for minimum in (8, 1):
         for start in range(len(words)):

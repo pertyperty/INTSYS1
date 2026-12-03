@@ -1,3 +1,5 @@
+import { renderSafeMarkdown } from './markdown';
+
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const MAP_IDS = new Set(['landslide', 'seismic', 'sinkhole', 'forest-fire', 'physical-environmental', 'fault-lines']);
 const linkClass = 'font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950';
@@ -94,18 +96,24 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
     const maps = payload.maps ?? [];
 
     if (quotes.length) {
-        const section = element('section', 'mt-4 space-y-3');
+        const details = element('details', 'group/quotes mt-4 rounded-xl border border-teal-200 bg-teal-50/30');
+        const summary = element('summary', 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-teal-900 hover:bg-teal-50');
+        summary.textContent = `Exact source quotes (${quotes.length})`;
+        details.append(summary);
+
+        const section = element('section', 'space-y-3 border-t border-teal-200/70 p-3.5');
         section.setAttribute('aria-label', 'Exact source quotes');
-        section.append(element('h3', 'text-sm font-bold text-slate-900', 'Exact source quotes'));
         section.append(element('p', 'text-xs leading-relaxed text-slate-600', 'Open the cited PDF page or worksheet, then use Ctrl+F or Cmd+F with the search phrase. PDF text layout can affect search matches.'));
         quotes.forEach((quote) => {
             const cite = citations[quote.citation - 1];
             if (!cite) return;
-            const card = element('div', 'rounded-xl border border-teal-200 bg-teal-50/40 p-3.5');
+            const card = element('div', 'rounded-xl border border-teal-200 bg-white p-3.5');
             const sourceLine = element('p', 'text-xs font-medium text-slate-700');
             const locator = cite.page ? ` · PDF page ${cite.page}` : (cite.section ? ` · ${cite.section}` : '');
             sourceLine.append(citationLink(prefix, quote.citation, `[${quote.citation}] ${cite.title}${locator}`));
-            card.append(sourceLine, element('blockquote', 'mt-2 whitespace-pre-wrap break-words border-l-2 border-teal-500 pl-3 text-sm leading-relaxed text-slate-900', quote.text));
+            const quoteBody = element('div', 'sandig-prose mt-2 break-words border-l-2 border-teal-500 pl-3 text-sm leading-relaxed text-slate-900');
+            renderSafeMarkdown(quoteBody, quote.text);
+            card.append(sourceLine, quoteBody);
             const search = element('p', 'mt-3 text-xs text-slate-600', 'Search phrase: ');
             search.append(element('code', 'break-words font-mono text-slate-800', quote.search_text));
             const actions = element('div', 'mt-3 flex flex-wrap items-center gap-2 text-xs');
@@ -115,7 +123,8 @@ export const renderKnowledgeEvidence = (container, payload, { prefix, documentTe
             card.append(search, actions);
             section.append(card);
         });
-        container.append(section);
+        details.append(section);
+        container.append(details);
     }
 
     if (rows.length) {

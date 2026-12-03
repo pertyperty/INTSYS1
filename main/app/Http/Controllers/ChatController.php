@@ -457,7 +457,7 @@ class ChatController extends Controller
             if ($settings['system_prompt'] !== '') {
                 $payload['system_prompt'] = $settings['system_prompt'];
             }
-            if ($llm && isset($input['latitude'], $input['longitude'])) {
+            if (isset($input['latitude'], $input['longitude'])) {
                 $payload['location'] = [
                     'latitude' => (float) $input['latitude'],
                     'longitude' => (float) $input['longitude'],

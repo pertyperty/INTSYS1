@@ -142,8 +142,12 @@ test('document RAG is the default while LLM and web search remain independent ch
     assertComposerChoices($response, 'rag', true);
 
     $this->post('/chat', $this->chatInput + ['latitude' => 16.4, 'longitude' => 120.6])->assertStatus(303);
-    expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => false, 'auto_web_search' => false])
-        ->toHaveKeys(['temperature', 'max_tokens', 'num_ctx'])->not->toHaveKeys(['history', 'location']);
+    expect(lastChatPayload())->toMatchArray([
+        'answer_mode' => 'rag',
+        'allow_web_search' => false,
+        'auto_web_search' => false,
+        'location' => ['latitude' => 16.4, 'longitude' => 120.6, 'accuracy' => null],
+    ])->toHaveKeys(['temperature', 'max_tokens', 'num_ctx'])->not->toHaveKey('history');
 
     $this->post('/chat', $this->chatInput + ['web_off' => '0'])->assertStatus(303);
     expect(lastChatPayload())->toMatchArray(['answer_mode' => 'rag', 'allow_web_search' => true, 'auto_web_search' => true]);
@@ -197,14 +201,14 @@ test('composer mode and web choices apply immediately and persist on reload', fu
         'allow_web_search' => ! $webOff,
         'auto_web_search' => ! $webOff,
     ]);
+    expect($payload['location'])->toBe(['latitude' => 16.4023, 'longitude' => 120.596, 'accuracy' => 15.0]);
     if ($mode === 'llm') {
         expect($payload['history'])->toBe([
             ['role' => 'user', 'content' => 'First question?'],
             ['role' => 'assistant', 'content' => 'First answer.'],
         ]);
-        expect($payload['location'])->toBe(['latitude' => 16.4023, 'longitude' => 120.596, 'accuracy' => 15.0]);
     } else {
-        expect($payload)->not->toHaveKeys(['history', 'location']);
+        expect($payload)->not->toHaveKey('history');
     }
 
     $reloaded = $this->get(route('chat.show', ['conversation' => $conversationId]))->assertOk()
@@ -313,7 +317,7 @@ test('chat shell renders model settings, streaming form and web search off by de
         ->assertSee('id="setting-system-prompt"', false)
         ->assertSee('Check my device location (local only)')
         ->assertSee('Load Baguio City reference map (OpenStreetMap)')
-        ->assertSee('does <strong>not</strong> infer your barangay', false)
+        ->assertSee('PSA/NAMRIA Baguio barangay polygons')
         ->assertSee('id="map-tile-status"', false)
         ->assertSee('id="chat-submit-status"', false)
         ->assertSee('data-starter-prompt="Recent USGS earthquake reports"', false)
@@ -1306,4 +1310,62 @@ test('rich history stays within its byte budget while retaining the complete lat
     expect(count($messages))->toBeLessThan(18);
     expect($messages[count($messages) - 2]['content'])->toBe('Worksheet request 9');
     expect($messages[count($messages) - 1]['worksheet_results'])->toBe($reply['worksheet_results']);
+});
+
+test('citations render in collapsed dropdowns grouped into Local sources and Online sources', function () {
+    fakeChat([
+        'answer' => 'Summary answer.',
+        'web_search_used' => true,
+        'citations' => [
+            [
+                'kind' => 'indexed_document',
+                'source_id' => 'baguio-ldrrm-plan',
+                'version' => '2023-2025',
+                'title' => 'Baguio LDRRM Plan 2023-2025',
+                'publisher' => 'City Government of Baguio / CDRRMC',
+                'url' => null,
+                'page' => 30,
+                'section' => 'Table 1.12',
+                'publication_date' => null,
+                'observed_at' => null,
+                'passage' => 'List of hospitals in Baguio City.',
+                'historical' => true,
+                'confidential' => false,
+                'source_type' => 'document',
+                'verification_status' => 'local',
+                'source_note' => null,
+            ],
+            [
+                'kind' => 'web_search',
+                'source_id' => null,
+                'version' => null,
+                'title' => 'PAGASA Advisories',
+                'publisher' => 'DOST-PAGASA',
+                'url' => 'https://www.pagasa.dost.gov.ph/',
+                'page' => null,
+                'section' => null,
+                'publication_date' => null,
+                'observed_at' => null,
+                'passage' => null,
+                'historical' => false,
+                'confidential' => false,
+                'source_type' => 'document',
+                'verification_status' => 'approved',
+                'source_note' => null,
+            ],
+        ],
+        'source_quotes' => [
+            ['citation' => 1, 'text' => 'List of hospitals in Baguio City.', 'search_text' => 'List of hospitals in Baguio City.'],
+        ],
+    ]);
+
+    $this->followingRedirects()->post('/chat', ['message' => 'Hospitals in Baguio', 'web_off' => '0'])
+        ->assertOk()
+        ->assertSee('1 Local · 1 Online')
+        ->assertSee('data-source-group="local"', false)
+        ->assertSee('data-source-group="online"', false)
+        ->assertSee('Local sources')
+        ->assertSee('Online sources')
+        ->assertSee('Exact source quotes (1)')
+        ->assertDontSee('class="group/sources mt-4 rounded-xl border border-slate-200 bg-white" open', false);
 });
