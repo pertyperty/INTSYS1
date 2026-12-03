@@ -619,8 +619,11 @@
                     >{{ $retryMessage ?? '' }}</textarea>
 
                     <div class="flex flex-wrap items-center gap-1.5 px-2 pb-2">
-                        <button type="button" id="location-toggle" aria-controls="location-panel" aria-expanded="false" class="tool-btn">
-                            <x-icon name="map-pin" class="h-3.5 w-3.5" /> <span>Location</span>
+                        <button type="button" id="location-toggle" aria-pressed="false" class="tool-btn" title="Click once to turn device location on or off">
+                            <x-icon name="map-pin" class="h-3.5 w-3.5" /> <span id="location-toggle-label">Location: Off</span>
+                        </button>
+                        <button type="button" id="location-panel-toggle" aria-controls="location-panel" aria-expanded="false" class="tool-btn" title="Open Baguio reference map and location details">
+                            <x-icon name="map" class="h-3.5 w-3.5" /> <span>Map</span>
                         </button>
 
                         <div class="ml-auto flex items-center gap-2">

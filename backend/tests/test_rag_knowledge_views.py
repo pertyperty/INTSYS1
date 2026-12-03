@@ -368,7 +368,7 @@ def test_location_aware_rag_resolves_baguio_polygons_and_handles_outside_or_miss
     no_loc = real_views.query('what is the risk category here', location=None)
     assert no_loc is not None
     assert no_loc['evidence_status'] == 'insufficient_evidence'
-    assert 'Location tools' in no_loc['answer']
+    assert 'Location** toggle' in no_loc['answer']
 
     or_filter = real_views.query('which barangays have high or very high landslide risk?')
     assert or_filter is not None
@@ -445,3 +445,37 @@ def test_evacuation_areas_nearest_by_location_by_barangay_and_citywide():
     assert outside is not None
     assert outside['evidence_status'] == 'insufficient_evidence'
     assert 'outside Baguio City' in outside['answer']
+
+    # 6. Explicit self-location statements ("I am located in ___") when location is OFF or even with different GPS
+    loc_irisan = real_views.query('I am located in Irisan', location=None)
+    assert loc_irisan is not None
+    assert loc_irisan['evidence_status'] == 'partially_supported'
+    assert 'Irisan — Hazard Profile & Nearest Evacuation Areas' in loc_irisan['answer']
+    assert 'Irisan National High School' in loc_irisan['answer']
+    assert len(loc_irisan['worksheet_results']) == 5
+    assert len(loc_irisan['citations']) == 2
+
+    # Explicitly named barangay overrides any different GPS coordinates
+    loc_override = real_views.query(
+        'I am located in Camp 7',
+        location=SimpleNamespace(latitude=16.4120, longitude=120.5930, accuracy=25.0),
+    )
+    assert loc_override is not None
+    assert 'Camp 7 — Hazard Profile & Nearest Evacuation Areas' in loc_override['answer']
+    assert 'Camp 7 Elementary School' in loc_override['answer']
+
+    # Reversed directional alias ("Lower Rock Quarry" -> "Rock Quarry Lower") and landmark ("Session Road")
+    loc_rq = real_views.query('I am located in Lower Rock Quarry', location=None)
+    assert loc_rq is not None
+    assert 'Rock Quarry Lower' in loc_rq['answer']
+    assert 'Lower Rock Quarry Evacuation Center' in loc_rq['answer']
+
+    loc_session = real_views.query('I am located in Session Road', location=None)
+    assert loc_session is not None
+    assert 'Session Road Area' in loc_session['answer']
+
+    # Non-Baguio self-location statement returns clean Baguio-only notice instead of stale quotes
+    loc_manila = real_views.query('I am located in Manila', location=None)
+    assert loc_manila is not None
+    assert loc_manila['evidence_status'] == 'insufficient_evidence'
+    assert 'Baguio City' in loc_manila['answer']
