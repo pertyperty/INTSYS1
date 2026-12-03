@@ -27,9 +27,9 @@ The default models are `qwen3-embedding:0.6b` for embeddings and `qwen2.5:3b` fo
 | `scripts/` | Local setup, readiness checks, indexing, and coordinated server startup/shutdown |
 | `backend/sandig/` | FastAPI contract, safety routing, document retrieval, Ollama calls, provider adapters, and retained legacy tools |
 | `backend/tests/` | Synthetic regression fixtures and opt-in integration checks |
-| `backend/data/` | Reviewed safety patterns and legacy dictionary entries; not the private document corpus |
+| `backend/data/` | Deterministic emergency routing and safety policy (`safety.json`); not the knowledge corpus |
 | `main/` | Laravel gateway, Blade/JavaScript interface, session history, settings, and feature tests |
-| `backend/source-downloads/` | Tracked PDFs, page-text sidecars, XLSX workbook, maps, manifest, and provenance supplied with a clone |
+| `backend/source-downloads/` | Unified tracked knowledge sources: indexed PDFs, page-text sidecars, XLSX workbook, supplementary national archives, stored Q&A dictionaries (`dictionary/`), maps, manifest, and provenance |
 | `private/index/` | Default private embedded Chroma index and state; excluded from Git |
 | `docs/` | Current reference guides and clearly labeled historical records |
 
@@ -68,7 +68,7 @@ The reference map and supplied worksheet do not implement a GIS intersection or 
 | --- | --- |
 | `rag_catalog.py`, `rag_index.py`, `rag_chat_evidence.py` | Shared source/embedding types plus the older PostgreSQL publication and retrieval workflow |
 | `rag_source_cli.py`, `rag_operator_wizard.py` | Advanced PostgreSQL source lifecycle tooling; not the private PDF/XLSX importer |
-| `rag_curated_answers.py`, `backend/data/answers/`, `Modelfile` | Reviewed dictionary compatibility/fallback material and optional prompt-authoring aid; dictionary lookup is not document RAG |
+| `rag_curated_answers.py`, `backend/source-downloads/dictionary/`, `Modelfile` | Reviewed dictionary compatibility/fallback material and optional prompt-authoring aid; dictionary lookup is not document RAG |
 | `llmrag_smoke.py`, `llm_benchmark.py` | Earlier operator probes and model-comparison tooling; old results do not establish current model accuracy or latency |
 
 See the [historical PostgreSQL ingestion guide](guides/legacy-postgresql-ingestion.md), [historical implementation log](implementation-status.md), and [historical evaluation record](evaluation.md) only when investigating those earlier paths. Current pass counts and real-model observations belong in [validation](validation.md), not in this map.

@@ -1,6 +1,6 @@
 # SANDIG knowledge sources
 
-This tracked repository folder supplies the documents, Excel workbook, maps, dictionary citation PDFs, and provenance records to the local application. Cloning or pulling the repository includes these inputs; a separate ZIP is not required. The canonical index manifest is `backend/source-downloads/manifest.json`. Follow the repository README and run setup, doctor, and start to prepare the local models and index.
+This tracked repository folder unifies all of SANDIG's knowledge sources: the indexed PDFs and Excel workbook, supplementary national references, reviewed stored-answer dictionaries and their cited PDFs, maps, and provenance records. Cloning or pulling the repository includes these inputs; a separate ZIP is not required. The canonical index manifest is `backend/source-downloads/manifest.json`. Follow the repository README and run setup, doctor, and start to prepare the local models and index.
 
 The repository's `.gitattributes` preserves original source bytes across operating systems so recorded hashes remain stable. The two archived PAGASA HTML pages retain their captured whitespace; do not reformat them as application code.
 
@@ -10,14 +10,14 @@ The repository's `.gitattributes` preserves original source bytes across operati
 | --- | --- | --- |
 | Root (`*.pdf`, `*.pages.json`, `Barangay_Hazard_Risk_Assessment_Completed.xlsx`) | **Yes** (4 primary Baguio sources) | Three supplied Baguio City CDRRMC plans (`earthquake-contingency-2025-11.pdf`, `hydrometeorological-contingency-2025-11.pdf`, `ldrrm-plan-2023-2025.pdf`) with physical PDF-page text sidecars, plus the editable `Barangay_Hazard_Risk_Assessment_Completed.xlsx` workbook (only its `Barangays` sheet is indexed). Every root source file must be registered in `manifest.json`. |
 | `supplementary/` | **Yes** (3 national reference sources) | Unchanged public PHIVOLCS family earthquake brochure (`phivolcs-family-earthquake-safety-2022.pdf`, printed December 2022) and project-prepared searchable archives of DOST-PAGASA's flood guidance (`pagasa-floods-reference.pdf`) and tropical cyclone wind-signal definitions (`pagasa-tcws-reference.pdf`), alongside their `.pages.json`, captured `.html`/`.main.txt`, `.sections.json`, and `.provenance.json` files. The PAGASA archives are academic reference copies, not agency-issued PDFs or current bulletins. |
-| `dictionary/` | **No** (audit archive only) | Unchanged FEMA/Ready.gov PDFs cited by `backend/data/answers/core.json` and `backend/data/safety.json` (`archive_path` + `archive_sha256`, verified in `backend/tests/test_rag_curated_answers.py`). See `dictionary/README.md` for provenance. |
+| `dictionary/` | **No** (stored Q&A dictionaries + cited PDF archive) | Reviewed bilingual FAQ dictionaries (`core.json`, `baguio-preparedness.json`, `pagasa-guidance.json`) loaded by `backend/sandig/rag_curated_answers.py`, alongside the unchanged FEMA/Ready.gov PDFs cited by `core.json` and `backend/data/safety.json` (`archive_path` + `archive_sha256`, verified in `backend/tests/test_rag_curated_answers.py`). See `dictionary/README.md` for schema, provenance, and validation. |
 | `maps/` | **No** (visual reference) | Original uploaded raster map references (`*.webp`). Their names are retained to match workbook provenance. |
 | `provenance/` | **No** (audit & QA records) | Structured hazard records, reproducible sampling parameters, and visual/data validation files supporting review without duplicating indexed evidence. |
 | `manifest.json` | **Index authority** | Source identifiers, versions, provenance, SHA-256 checksums, and extraction locations for all seven indexed text/tabular sources. |
 
 Two supplied PDFs retain their Confidential Copy markings, and their manifest metadata remains unchanged. This source folder is tracked; model weights, the generated index (`private/index/`), credentials, and local application state are not. Setup downloads the models and builds the local index, reporting the actual chunk count after indexing.
 
-> **Relationship to stored answers (`backend/data/answers/`):** Reviewed bilingual FAQ dictionaries live in `backend/data/answers/` (`core.json`, `baguio-preparedness.json`, `pagasa-guidance.json`) and are separate from `manifest.json`. See `backend/data/answers/README.md` for how stored answers map to `dictionary/` and `supplementary/`.
+> **Emergency safety policy (`backend/data/safety.json`):** Deterministic 911/emergency overrides, language signals, and scope patterns stay in `backend/data/safety.json`, isolated from the editable knowledge sources in `backend/source-downloads/`.
 
 ## Source interpretation
 

@@ -10,6 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 from sandig.safety import CURRENT, DATA_DIR, LOCAL, LOCAL_CONTEXT, PROFANITY, UNRELATED, Intent, emergency_text, words
 
+SOURCE_DOWNLOADS_DIR = Path(__file__).resolve().parents[1] / 'source-downloads'
+DICTIONARY_DIR = SOURCE_DOWNLOADS_DIR / 'dictionary'
+
 
 class BilingualAnswer(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
@@ -126,7 +129,7 @@ def load_curated_answers() -> CuratedAnswerStore:
                 raise ValueError(f'Incomplete emergency record: {hazard}/{language}')
             for source in sources:
                 CuratedSource.model_validate(source)
-    return load_dictionary(DATA_DIR / 'answers')
+    return load_dictionary(DICTIONARY_DIR)
 
 
 def load_dictionary(directory: Path) -> CuratedAnswerStore:

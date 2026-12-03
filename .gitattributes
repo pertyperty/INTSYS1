@@ -5,6 +5,8 @@ backend/source-downloads/** -text
 backend/source-downloads/supplementary/pagasa-floods.html -whitespace
 backend/source-downloads/supplementary/pagasa-tcws.html -whitespace
 
-# The editable folder guides are project documentation, not archived sources.
+# The editable folder guides and stored answer dictionaries use LF text endings; PDFs stay binary (-text).
 backend/source-downloads/README.md text eol=lf
 backend/source-downloads/dictionary/README.md text eol=lf
+backend/source-downloads/dictionary/*.json text eol=lf
+backend/source-downloads/dictionary/**/*.json text eol=lf

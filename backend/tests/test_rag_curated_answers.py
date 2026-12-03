@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sandig import llmrag_api, rag_curated_answers
 from sandig.external import ExternalInformation
 from sandig.llmrag_chat import RagChatEngine
-from sandig.rag_curated_answers import DATA_DIR, load_curated_answers
+from sandig.rag_curated_answers import DATA_DIR, DICTIONARY_DIR, SOURCE_DOWNLOADS_DIR, load_curated_answers
 from sandig.safety import emergency_text
 
 
@@ -130,7 +130,7 @@ def test_pdf_citations_have_verified_local_archives():
         if not source.url.path.lower().endswith('.pdf'):
             continue
         assert source.archive_path and source.archive_sha256, source.url
-        content = (DATA_DIR.parent / 'source-downloads' / source.archive_path).read_bytes()
+        content = (SOURCE_DOWNLOADS_DIR / source.archive_path).read_bytes()
         assert content.startswith(b'%PDF-')
         assert hashlib.sha256(content).hexdigest() == source.archive_sha256
         assert 'archive_path' not in source.public_citation()
@@ -208,7 +208,7 @@ def test_explicit_legacy_retrieval_matches_stored_reply_and_never_calls_services
     ('insecure_source', 'Source must use HTTPS'),
 ])
 def test_curated_answers_rejects_invalid_operator_edits(tmp_path, change, error):
-    data = json.loads((DATA_DIR / 'answers' / 'core.json').read_text(encoding='utf-8'))
+    data = json.loads((DICTIONARY_DIR / 'core.json').read_text(encoding='utf-8'))
     first, second = data['entries'][:2]
     if change == 'duplicate_id':
         second['id'] = first['id']
@@ -226,9 +226,9 @@ def test_curated_answers_rejects_invalid_operator_edits(tmp_path, change, error)
 def test_dictionary_discovers_nested_files_and_rejects_cross_file_duplicates(tmp_path):
     nested = tmp_path / 'national'
     nested.mkdir()
-    core = DATA_DIR / 'answers' / 'core.json'
+    core = DICTIONARY_DIR / 'core.json'
     (tmp_path / core.name).write_bytes(core.read_bytes())
-    extra = DATA_DIR / 'answers' / 'pagasa-guidance.json'
+    extra = DICTIONARY_DIR / 'pagasa-guidance.json'
     (nested / extra.name).write_bytes(extra.read_bytes())
     assert 'pagasa-wind-signal-1-definition' in rag_curated_answers.load_dictionary(tmp_path).entries
     (nested / 'repeat.json').write_bytes(extra.read_bytes())
@@ -237,18 +237,19 @@ def test_dictionary_discovers_nested_files_and_rejects_cross_file_duplicates(tmp
 
 
 def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
-    answers_dir = DATA_DIR / 'answers'
-    source_root = DATA_DIR.parent / 'source-downloads'
+    # Stored answer dictionaries are unified under source-downloads/dictionary/, not split in backend/data/answers/
+    assert not (DATA_DIR / 'answers').exists()
+    assert DICTIONARY_DIR == SOURCE_DOWNLOADS_DIR / 'dictionary'
 
     # Unified dictionary files with consistent Baguio CDRRMO citation titles
-    assert sorted(path.name for path in answers_dir.glob('*.json')) == [
+    assert sorted(path.name for path in DICTIONARY_DIR.glob('*.json')) == [
         'baguio-preparedness.json',
         'core.json',
         'pagasa-guidance.json',
     ]
     store = load_curated_answers()
     assert len(store.entries) == 16
-    baguio_data = json.loads((answers_dir / 'baguio-preparedness.json').read_text(encoding='utf-8'))
+    baguio_data = json.loads((DICTIONARY_DIR / 'baguio-preparedness.json').read_text(encoding='utf-8'))
     assert len(baguio_data['entries']) == 7
     assert all(
         citation['title'] == 'CDRRMO-BAGUIO - Hazards' and citation['publisher'] == 'Baguio City CDRRMO'
@@ -256,7 +257,7 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
         for citation in entry['citations']
     )
 
-    # Every PDF in dictionary/ is actively referenced by data/answers or data/safety.json
+    # Every PDF in dictionary/ is actively referenced by source-downloads/dictionary/ JSONs or data/safety.json
     referenced_archives = set()
     for entry in store.entries.values():
         for source in entry.citations:
@@ -267,27 +268,27 @@ def test_answers_and_source_downloads_layout_is_unified_and_manifest_backed():
         for citation in hazard_data['citations']:
             if citation.get('archive_path'):
                 referenced_archives.add(citation['archive_path'])
-    actual_dictionary_pdfs = {f'dictionary/{path.name}' for path in (source_root / 'dictionary').glob('*.pdf')}
+    actual_dictionary_pdfs = {f'dictionary/{path.name}' for path in DICTIONARY_DIR.glob('*.pdf')}
     assert actual_dictionary_pdfs == referenced_archives
 
     # Every source file at the root of source-downloads/ is registered in manifest.json
-    manifest = json.loads((source_root / 'manifest.json').read_text(encoding='utf-8'))
+    manifest = json.loads((SOURCE_DOWNLOADS_DIR / 'manifest.json').read_text(encoding='utf-8'))
     registered_root_files = set()
     for doc in manifest['documents']:
         for field in ('file', 'pages_file'):
             rel = doc.get(field)
             if not rel:
                 continue
-            full_path = source_root / rel
+            full_path = SOURCE_DOWNLOADS_DIR / rel
             assert full_path.is_file(), f'Missing manifest file: {rel}'
             if '/' not in rel:
                 registered_root_files.add(rel)
         if doc.get('sha256'):
-            digest = hashlib.sha256((source_root / doc['file']).read_bytes()).hexdigest()
+            digest = hashlib.sha256((SOURCE_DOWNLOADS_DIR / doc['file']).read_bytes()).hexdigest()
             assert digest == doc['sha256'], f"Checksum mismatch for {doc['file']}"
 
     actual_root_sources = {
-        path.name for path in source_root.iterdir()
+        path.name for path in SOURCE_DOWNLOADS_DIR.iterdir()
         if path.is_file() and path.name not in {'manifest.json', 'README.md'}
     }
     assert actual_root_sources == registered_root_files

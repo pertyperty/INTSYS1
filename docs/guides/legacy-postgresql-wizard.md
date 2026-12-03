@@ -8,7 +8,7 @@
 
 **Original title: 09 - Easy Operator Cheat Sheet (No RAG Jargon)**
 
-**Adding a default chat answer?** Edit `backend/data/answers/`, not the document upload menu. Validate and restart FastAPI using the [dictionary guide](10-curated-answers.md). Model settings affect Local AI or indexing; search is optional in both answer modes.
+**Adding a default chat answer?** Edit `backend/source-downloads/dictionary/`, not the document upload menu. Validate and restart FastAPI using the [dictionary guide](10-curated-answers.md). Model settings affect Local AI or indexing; search is optional in both answer modes.
 
 Use this 1-page guide when you want to **add a document**, **change a setting**, or **edit a canned response** without memorizing CLI flags.
 
@@ -57,7 +57,7 @@ All backend settings live in the repo-root `.env` file (template: `.env.example`
 
 ### 3. Where to Edit Built-In Safety & Offline Fallback Responses
 
-- **Editable default replies and Local AI offline fallback:** `backend/data/answers/` (English/Filipino prompts, answers, and citations).
+- **Editable default replies and Local AI offline fallback:** `backend/source-downloads/dictionary/` (English/Filipino prompts, answers, and citations alongside their archived PDFs).
 - **Instant emergency alerts, prompt-injection/off-topic refusals, and safety rules:** `backend/sandig/safety.py`
 
 After editing either file, restart FastAPI (`.\.venv\Scripts\python.exe -m uvicorn sandig.llmrag_api:create_app --factory --app-dir backend --host 0.0.0.0 --port 8001 --env-file .env --no-proxy-headers`) and run `.\.venv\Scripts\python.exe -m pytest backend/tests -q` from the repo root to verify everything still passes.
