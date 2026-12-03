@@ -10,3 +10,4 @@ backend/data/source-downloads/README.md text eol=lf
 backend/data/source-downloads/dictionary/README.md text eol=lf
 backend/data/source-downloads/dictionary/*.json text eol=lf
 backend/data/source-downloads/dictionary/**/*.json text eol=lf
+backend/data/source-downloads/provenance/barangay_hazards_129.json text eol=lf

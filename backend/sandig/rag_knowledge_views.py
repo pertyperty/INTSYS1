@@ -376,14 +376,18 @@ class LocalKnowledgeViews:
         # equality filter. Those questions continue to the ordinary RAG path.
         class_question = re.sub(r'\b(?:very\s+)?(?:low|moderate|medium|high)\s+confidence\b', '', text)
         classes = _classes(class_question)
-        collective = bool(re.search(r'\b(?:all|list|which|where|barangay|barangays|brgy|areas|places|locations|lahat|alin)\b', text))
+        collective = bool(re.search(r'\b(?:all|list|which|where|what|barangay|barangays|brgy|areas|places|locations|lugar|lahat|alin|ano|saan)\b', text))
         equality = not bool(re.search(r'\b(?:not|except|excluding|without|above|below|least|unknown|between)\b', text))
         spatial = bool(re.search(r'\b(?:near|nearest|within|meters?|metres?|kilometers?|kilometres?|km|coordinates?|latitude|longitude|gps|parcel|lot|property|house)\b', text))
         explicit_range = len(classes) == 2 and bool(re.search(
             r'\b(?:very\s+(?:low|high)|low|moderate|medium|high)\s+(?:to|and)\s+(?:very\s+(?:low|high)|low|moderate|medium|high)\b',
             class_question,
         ))
+        area_or_hazard_cue = bool(re.search(r'\b(?:risk|risks|hazard|hazards|barangay|barangays|brgy|area|areas|places|locations|lugar|panganib|worksheet)\b', text))
         filter_request = collective and len(hazards) == 1 and (len(classes) == 1 or explicit_range) and equality and not spatial
+        multi_hazard_filter_request = (
+            collective and len(hazards) == 0 and len(classes) == 1 and area_or_hazard_cue and equality and not spatial
+        )
         profile_request = bool(re.search(
             r'\b(?:risk|risks|hazard|hazards|profile|worksheet|assessment|panganib|'
             r'info|information|details|about|tell|summary|population|barangay|brgy|impormasyon|tungkol)\b',
@@ -392,7 +396,7 @@ class LocalKnowledgeViews:
         # Displaying a fixed image does not require opening an unrelated XLSX.
         wants_profile_with_map = bool(re.search(r'\b(?:risk|risks|profile|worksheet|assessment|panganib)\b', text))
         worksheet = self._worksheet() if not document_request and (
-            filter_request or (profile_request and (not map_request or wants_profile_with_map))) else None
+            filter_request or multi_hazard_filter_request or (profile_request and (not map_request or wants_profile_with_map))) else None
         if worksheet:
             spec, records = worksheet
             named = [record for record in records if any(_contains(text, alias) for alias in _aliases(record['name']))]
@@ -401,6 +405,82 @@ class LocalKnowledgeViews:
             named = [record for record in named if not any(
                 other is not record and _contains(_normal(other['name']), _normal(record['name']))
                 and len(other['name']) > len(record['name']) for other in named)]
+            if multi_hazard_filter_request and not named:
+                requested = classes[0]
+                primary_hazards = [h for h in HAZARDS if h.primary]
+                summary_rows = []
+                matched_by_barangay: dict[int, list[tuple[Hazard, str]]] = {}
+                for h in primary_hazards:
+                    exact_recs = [r for r in records if _single_class(r['fields'].get(h.column, '')) == requested]
+                    mixed_count = sum(
+                        1 for r in records
+                        if (pair := _range_classes(r['fields'].get(h.column, ''))) is not None and requested in pair
+                    )
+                    extra_note = ''
+                    if requested == 'low' and h.id == 'landslide':
+                        very_low = sum(1 for r in records if _single_class(r['fields'].get(h.column, '')) == 'very low')
+                        if very_low:
+                            extra_note = f'Plus {very_low} Very Low Risk'
+                    elif h.id == 'forest-fire':
+                        unclassified = sum(1 for r in records if 'not classified' in r['fields'].get(h.column, '').lower())
+                        if unclassified:
+                            extra_note = f'{unclassified} uncolored/unclassified (not Low)'
+                    elif h.id == 'seismic' and requested in {'very low', 'low', 'moderate'}:
+                        extra_note = 'All 129 barangays are High to Very High'
+                    elif h.id == 'physical-environmental' and requested in {'very low', 'low'}:
+                        extra_note = 'All 129 barangays are Moderate to High'
+                    summary_rows.append((h.column, len(exact_recs), mixed_count, extra_note or '—'))
+                    for rec in exact_recs:
+                        matched_by_barangay.setdefault(rec['row'], []).append((h, rec['fields'].get(h.column, '')))
+
+                record_by_row = {r['row']: r for r in records}
+                ordered_rows = sorted(matched_by_barangay)
+                citations = [self._citation(spec, record_by_row[row_num]) for row_num in ordered_rows]
+                results = []
+                for idx, row_num in enumerate(ordered_rows, 1):
+                    rec = record_by_row[row_num]
+                    hits = matched_by_barangay[row_num]
+                    hazard_names = ', '.join(h.column.replace(' Hazard', '') for h, _ in hits)
+                    val_summary = ' | '.join(f'{h.column.replace(" Hazard", "")}: {val}' for h, val in hits)
+                    results.append({
+                        'barangay': rec['name'], 'row': rec['row'],
+                        'hazard': hazard_names, 'value': val_summary,
+                        'note': WORKSHEET_NOTE, 'source_id': spec.source_id, 'citation': idx,
+                    })
+
+                req_title = requested.title()
+                table_lines = [
+                    f'| Hazard Category | Exact “{req_title}” Barangays | Mixed Ranges Including “{req_title}” | Notes |',
+                    '| --- | --- | --- | --- |',
+                    *[f'| {col} | **{cnt}** | {mix} | {note} |' for col, cnt, mix, note in summary_rows],
+                ]
+                answer_parts = [
+                    f'Here is the complete **{req_title}** hazard breakdown across all **{len(records)} Baguio City barangays** from the current provisional worksheet (**{len(ordered_rows)}** barangays have exact “{req_title}” in at least one hazard category).',
+                    '\n'.join(table_lines),
+                ]
+                if requested == 'low':
+                    both_low = [
+                        r['name'] for r in records
+                        if _single_class(r['fields'].get('Landslide Hazard', '')) in {'low', 'very low'}
+                        and _single_class(r['fields'].get('Sinkhole Hazard', '')) == 'low'
+                    ]
+                    if both_low:
+                        answer_parts.append(
+                            f'### Barangays with Low / Very Low in Both Landslide & Sinkhole ({len(both_low)})\n'
+                            + ', '.join(both_low)
+                            + '.'
+                        )
+                elif ordered_rows:
+                    listed_names = [record_by_row[r]['name'] for r in ordered_rows[:35]]
+                    suffix = f' *(and {len(ordered_rows) - 35} more in the searchable table below)*' if len(ordered_rows) > 35 else ''
+                    answer_parts.append(f'### Matching Barangays ({len(ordered_rows)})\n' + ', '.join(listed_names) + '.' + suffix)
+
+                answer_parts.append(
+                    'Use the searchable table below to filter by barangay, or ask for one specific hazard '
+                    '(for example, *"Show all barangays with Low risk in landslide"* or *"Tell me about Irisan"*). '
+                    'Provisional worksheet labels are not an official property-level safety clearance; note that all 129 barangays carry High to Very High seismic ratings.'
+                )
+                return self._reply('\n\n'.join(answer_parts), results=results, citations=citations, maps=maps)
             if filter_request and not named:
                 hazard = hazards[0]
                 if explicit_range:
@@ -409,10 +489,12 @@ class LocalKnowledgeViews:
                     label_str = f'{classes[0].title()} to {classes[1].title()}'
                     citations = [self._citation(spec, record) for record in selected]
                     results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
+                    names_list = ', '.join(r['name'] for r in selected)
                     answer = (
                         f'The current worksheet has **{len(selected)} of {len(records)}** recorded barangays with '
-                        f'the mixed range “{label_str}” in **{hazard.column}**.\n\n'
-                        'This is an exact filter of provisional worksheet labels, not a citywide safety classification. '
+                        f'the mixed range “{label_str}” in **{hazard.column}**.'
+                        + (f'\n\n**Matching barangays:** {names_list}.' if names_list else '')
+                        + '\n\nThis is an exact filter of provisional worksheet labels, not a citywide safety classification. '
                         'Single-class entries, Not assessed, and Needs validation are excluded.'
                     )
                 else:
@@ -425,10 +507,13 @@ class LocalKnowledgeViews:
                     )
                     citations = [self._citation(spec, record) for record in selected]
                     results = [self._item(spec, record, hazard, index) for index, record in enumerate(selected, 1)]
+                    names_preview = ', '.join(r['name'] for r in selected[:35])
+                    more_suffix = f' *(plus {len(selected) - 35} more in the searchable table below)*' if len(selected) > 35 else ''
                     answer = (
                         f'The current worksheet has {len(selected)} of {len(records)} recorded barangays with '
-                        f'the single class “{requested.title()}” in {hazard.column}. '
-                        'This is an exact filter of provisional worksheet labels, not a citywide safety classification. '
+                        f'the single class “{requested.title()}” in {hazard.column}.'
+                        + (f'\n\n**Matching barangays:** {names_preview}.{more_suffix}\n\n' if names_preview else ' ')
+                        + 'This is an exact filter of provisional worksheet labels, not a citywide safety classification. '
                         'Mixed class ranges, Not assessed and Needs validation are excluded. Supplied ratings need validation; '
                         'map samples and documented exposure describe limited locations or exposure, not every part of a barangay.'
                     )

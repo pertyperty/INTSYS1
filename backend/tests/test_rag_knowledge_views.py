@@ -290,6 +290,23 @@ def test_real_enriched_barangay_workbook_has_all_129_processed_profiles():
     assert low_landslide is not None
     assert len(low_landslide['worksheet_results']) == 28
     assert 'of 129 recorded barangays' in low_landslide['answer']
+    assert '**Matching barangays:**' in low_landslide['answer']
+    assert 'Ambiong' in low_landslide['answer']
+
+    low_all = real_views.query('what are the low risk hazard areas in baguio?')
+    assert low_all is not None
+    assert low_all['evidence_status'] == 'partially_supported'
+    assert len(low_all['worksheet_results']) == 81
+    assert 'Landslide Hazard | **28**' in low_all['answer']
+    assert 'Sinkhole Hazard | **56**' in low_all['answer']
+    assert 'Barangays with Low / Very Low in Both Landslide & Sinkhole (33)' in low_all['answer']
+    assert 'Ambiong' in low_all['answer']
+
+    high_all = real_views.query('what are the high risk areas in baguio?')
+    assert high_all is not None
+    assert len(high_all['worksheet_results']) == 28
+    assert 'Atok Trail' in high_all['answer']
+    assert 'Bayan Park East' in high_all['answer']
 
     irisan = real_views.query('Information about Barangay Irisan')
     assert irisan is not None
