@@ -960,7 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         card.modelPill.textContent = evt.model ? evt.model : '';
                         card.webBanner.hidden = !evt.web_search_used;
                         card.emergencyBox.hidden = !style.isEmergency;
-                        card.localLimitBox.hidden = evt.response_type !== 'hazard_assessment';
+                        card.localLimitBox.hidden = true;
                         if (style.isEmergency) {
                             card.article.setAttribute('role', 'alert');
                             card.article.setAttribute('aria-live', 'assertive');

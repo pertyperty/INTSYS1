@@ -384,16 +384,6 @@
                                     </div>
                                 @endif
 
-                                @if ($message['response_type'] === 'hazard_assessment')
-                                    <div class="mt-4 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
-                                        <x-icon name="map-pin" class="mt-px h-3.5 w-3.5 text-slate-500" />
-                                        <p>
-                                            When Location is enabled, SANDIG matches coordinates locally against PSA/NAMRIA Baguio barangay polygons to show provisional barangay-level ratings (never a parcel-level safety clearance). You can also name your barangay directly.
-                                            <button type="button" data-open-location class="font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950">Open location tools</button>
-                                        </p>
-                                    </div>
-                                @endif
-
                                 @if ($citations !== [])
                                     @php
                                         $localCitations = [];

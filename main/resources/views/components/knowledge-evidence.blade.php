@@ -68,47 +68,52 @@
 @endif
 
 @if ($rows !== [])
-    <section aria-label="Worksheet results" class="mt-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">Worksheet results ({{ count($rows) }})</h3>
-            <div class="flex flex-wrap items-center gap-3 text-xs">
-                @foreach (array_unique(array_column($rows, 'source_id')) as $sourceId)
-                    <a href="{{ route('knowledge.document', ['source' => $sourceId], false) }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">Download XLSX</a>
-                @endforeach
-            </div>
-        </div>
-        <p class="text-xs leading-relaxed text-amber-900">Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.</p>
-        @if (count($rows) > 6)
-            <div class="flex flex-wrap items-center gap-2">
-                <label for="{{ $prefix }}-filter" class="sr-only">Filter barangays in this table</label>
-                <input id="{{ $prefix }}-filter" type="search" data-worksheet-filter="{{ $prefix }}-table" placeholder="Filter barangays..." class="field w-full max-w-xs">
-                <span data-worksheet-count="{{ $prefix }}-table" class="text-xs text-slate-500">Showing {{ count($rows) }} of {{ count($rows) }}</span>
-            </div>
-        @endif
-        <p class="text-xs text-slate-500 sm:hidden">Scroll the table sideways for all columns, and down for more entries.</p>
-        <div tabindex="0" role="region" aria-label="Worksheet results table; scroll for all entries" class="max-h-[36rem] overflow-auto rounded-xl border border-slate-200 bg-white">
-            <table id="{{ $prefix }}-table" class="w-full min-w-[34rem] border-collapse text-left text-xs">
-                <thead><tr class="bg-slate-100 text-slate-700">
-                    @foreach (['Barangay', 'Hazard', 'Recorded value and qualifications', 'Reference'] as $heading)
-                        <th scope="col" class="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 px-3 py-2 font-semibold">{{ $heading }}</th>
+    <details class="group/worksheet mt-4 rounded-xl border border-slate-200 bg-slate-50/40">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 [&::-webkit-details-marker]:hidden">
+            <span>Worksheet results ({{ count($rows) }})</span>
+            <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open/worksheet:rotate-180" />
+        </summary>
+        <section aria-label="Worksheet results" class="space-y-2.5 border-t border-slate-200/70 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs leading-relaxed text-amber-900">Recorded worksheet values and qualifications are shown as supplied. These provisional entries do not establish current safety or an official hazard assessment.</p>
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    @foreach (array_unique(array_column($rows, 'source_id')) as $sourceId)
+                        <a href="{{ route('knowledge.document', ['source' => $sourceId], false) }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">Download XLSX</a>
                     @endforeach
-                </tr></thead>
-                <tbody class="divide-y divide-slate-200">
-                    @foreach ($rows as $row)
-                        <tr data-worksheet-row="{{ strtolower($row['barangay'].' '.$row['hazard'].' '.$row['value']) }}" class="align-top even:bg-slate-50/80">
-                            <th scope="row" class="px-3 py-3 font-semibold text-slate-900">{{ $row['barangay'] }}</th>
-                            <td class="px-3 py-3 text-slate-700">{{ $row['hazard'] }}</td>
-                            <td class="px-3 py-3">
-                                <p class="whitespace-pre-wrap font-medium text-slate-900"><span class="{{ $riskBadgeClass($row['value']) }}">{{ $row['value'] }}</span></p>
-                                @if ($row['note'] !== '')<p class="mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600">{{ $row['note'] }}</p>@endif
-                            </td>
-                            <td class="whitespace-nowrap px-3 py-3"><a data-citation-link href="#{{ $prefix }}-citation-{{ $row['citation'] }}" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">Row {{ $row['row'] }} [{{ $row['citation'] }}]</a></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    </section>
+                </div>
+            </div>
+            @if (count($rows) > 6)
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="{{ $prefix }}-filter" class="sr-only">Filter barangays in this table</label>
+                    <input id="{{ $prefix }}-filter" type="search" data-worksheet-filter="{{ $prefix }}-table" placeholder="Filter barangays..." class="field w-full max-w-xs">
+                    <span data-worksheet-count="{{ $prefix }}-table" class="text-xs text-slate-500">Showing {{ count($rows) }} of {{ count($rows) }}</span>
+                </div>
+            @endif
+            <p class="text-xs text-slate-500 sm:hidden">Scroll the table sideways for all columns, and down for more entries.</p>
+            <div tabindex="0" role="region" aria-label="Worksheet results table; scroll for all entries" class="max-h-[36rem] overflow-auto rounded-xl border border-slate-200 bg-white">
+                <table id="{{ $prefix }}-table" class="w-full min-w-[34rem] border-collapse text-left text-xs">
+                    <thead><tr class="bg-slate-100 text-slate-700">
+                        @foreach (['Barangay', 'Hazard', 'Recorded value and qualifications', 'Reference'] as $heading)
+                            <th scope="col" class="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 px-3 py-2 font-semibold">{{ $heading }}</th>
+                        @endforeach
+                    </tr></thead>
+                    <tbody class="divide-y divide-slate-200">
+                        @foreach ($rows as $row)
+                            <tr data-worksheet-row="{{ strtolower($row['barangay'].' '.$row['hazard'].' '.$row['value']) }}" class="align-top even:bg-slate-50/80">
+                                <th scope="row" class="px-3 py-3 font-semibold text-slate-900">{{ $row['barangay'] }}</th>
+                                <td class="px-3 py-3 text-slate-700">{{ $row['hazard'] }}</td>
+                                <td class="px-3 py-3">
+                                    <p class="whitespace-pre-wrap font-medium text-slate-900"><span class="{{ $riskBadgeClass($row['value']) }}">{{ $row['value'] }}</span></p>
+                                    @if ($row['note'] !== '')<p class="mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-600">{{ $row['note'] }}</p>@endif
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-3"><a data-citation-link href="#{{ $prefix }}-citation-{{ $row['citation'] }}" class="font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-2 hover:text-teal-950">Row {{ $row['row'] }} [{{ $row['citation'] }}]</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </details>
 @endif
 
 @if ($maps !== [])

@@ -197,3 +197,25 @@ def test_web_search_disabled_skips_external_search_and_instructs_model_not_to_li
     assert body['web_search_used'] is False
     assert body['citations'] == []
     assert 'External web search is OFF' in captured_llm[0]['messages'][0]['content']
+
+
+def test_web_search_localizes_to_baguio_first_then_falls_back_to_philippines():
+    seen_queries = []
+
+    def fake_brave(request: httpx.Request):
+        q = request.url.params['q']
+        seen_queries.append((q, request.url.params.get('country')))
+        if 'Baguio City' in q:
+            return httpx.Response(200, json={'web': {'results': []}})
+        return httpx.Response(200, json={'web': {'results': [
+            {'url': 'https://www.pagasa.dost.gov.ph/weather', 'title': 'PAGASA Philippines', 'description': 'Philippine weather info.'},
+        ]}})
+
+    ext = ExternalInformation(brave_key='test-key', transport=httpx.MockTransport(fake_brave))
+    used, citations, snippets = ext.web_search('typhoon wind signal levels')
+    assert used is True
+    assert len(seen_queries) == 2
+    assert seen_queries[0] == ('typhoon wind signal levels Baguio City Philippines', 'PH')
+    assert seen_queries[1] == ('typhoon wind signal levels Philippines', 'PH')
+    assert citations[0]['publisher'] == 'PAGASA'
+    assert 'Philippine weather info' in snippets[0]

@@ -300,7 +300,7 @@ def test_llm_web_toggle_controls_prompt_context_without_private_document_rag(mon
     body = res.json()
     enabled = allow_web_search or auto_web_search
     assert body['web_search_used'] is enabled
-    assert searches == ([question] if enabled else [])
+    assert searches == ([f'{question} Baguio City Philippines'] if enabled else [])
     assert body['evidence_status'] == 'insufficient_evidence'
     assert [cite['kind'] for cite in body['citations']] == (['web_search'] if enabled else [])
     assert body['source_quotes'] == []
